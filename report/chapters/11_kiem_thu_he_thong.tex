@@ -1,0 +1,11 @@
+\subsection{Kịch bản kiểm thử và xử lý lỗi cho kiến trúc đề xuất}
+Hệ multi agent chỉ là thiết kế mở rộng. Trước khi khẳng định lợi ích, có thể xây dựng một bộ kiểm thử chung cho pipeline hiện tại, hệ một Agent và hệ bốn Agent. Cả ba cấu hình cần dùng cùng mô hình, tập đầu vào, tiền xử lý và điều kiện chạy. Ngoài các mẫu hợp lệ, bộ kiểm thử nên gồm dữ liệu thiếu trường, sai kiểu, sai kích thước, giá trị bất thường, mô hình không tồn tại, thời gian chờ quá hạn và đầu ra không hợp lệ.
+
+Với từng kịch bản cần ghi trạng thái mong đợi và thực tế. Ví dụ, yêu cầu thiếu trường bắt buộc phải bị từ chối trước bước suy luận; một vector xác suất có giá trị ngoài $[0,1]$ hoặc tổng lệch quá ngưỡng cho phép phải được đánh dấu không hợp lệ; khi mô hình không sẵn sàng, hệ thống phải trả lỗi rõ ràng hoặc thực hiện fallback đã cấu hình. Kiểm tra tổng bằng một không chứng minh dự đoán đúng, và điểm tự tin cao không bảo đảm mô hình đã được hiệu chỉnh xác suất.
+
+Một lượt xử lý dự kiến gồm: bộ điều phối tạo mã tác vụ; bộ kiểm tra xác nhận dữ liệu; bộ suy luận gọi mô hình và ghi phiên bản; bộ kiểm chứng áp dụng các quy tắc đầu ra; cuối cùng bộ điều phối trả kết quả hoặc lý do thất bại. Mỗi bước cần có giới hạn thời gian và số lần thử lại, đồng thời ghi mã lỗi đủ để truy vết. Chỉ lưu dữ liệu đầu vào khi thực sự cần thiết, có quy định truy cập và thời hạn lưu phù hợp.
+
+\subsection{Phân biệt lỗi hệ thống với chất lượng mô hình}
+Có thể chia lỗi thành bốn nhóm: dữ liệu đầu vào sai hoặc khác phân phối, tiền xử lý khác lúc huấn luyện, lỗi tải/chạy mô hình, và đầu ra hợp lệ về định dạng nhưng dự đoán sai. Các bước xác thực tự động hữu ích cho ba nhóm đầu nhưng không thay thế việc đánh giá mô hình trên dữ liệu có nhãn. Tỷ lệ lỗi phải nêu rõ mẫu số và loại tác vụ; độ trễ p95 cần được đo trên tập yêu cầu và điều kiện tải đã mô tả, không thể suy ra từ một lượt chạy.
+
+Đối với nghiên cứu so sánh, cần báo cáo số trường hợp thành công, số lần cần con người xem xét, các lỗi không phát hiện được, độ trễ và chi phí. Một hệ nhiều Agent chỉ đáng chọn nếu lợi ích đo được phù hợp với chi phí và độ phức tạp tăng thêm; số lượng Agent không tự bảo đảm kết quả tốt hơn. Các kịch bản trong mục này chưa được chạy trong dự án.

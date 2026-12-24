@@ -1,0 +1,340 @@
+% Câu hỏi vấn đáp 39--51, đề examination_50_questions_v2.
+% Dùng chung cho báo cáo đồ án và Chương 9 tiểu luận.
+% Dùng chung cho báo cáo đồ án và Chương 9 tiểu luận: sửa một bên thì chép sang bên kia.
+% Bản này nằm ở intel-sys-assignment-07/report/chapters/vandap/vd_09_project.tex; bản kia ở bao_cao_project/noi_dung/07_van_dap.tex.
+Các câu trả lời dưới đây nói về bản Project Diabetes đang chạy ngày 25/12/2026. Phần nào mới chỉ là đề xuất thì ghi rõ là \textbf{đề xuất}; còn lại đều đã cài đặt và mở ra xem được.
+
+\needspace{16\baselineskip}
+\subsection{Ứng dụng học sâu (Câu 39--42)}
+
+\vdhoi{39}{Trình bày ứng dụng dự đoán tiểu đường của em. Em dùng bộ dữ liệu nào? Đặc trưng đầu vào, biến mục tiêu, kiến trúc học sâu và đầu ra dự đoán là gì?}
+\begin{vdtraloi}
+Ứng dụng có bốn mô hình, học từ ba bộ dữ liệu:
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.3cm}Y>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Số người (học / kiểm tra)} & \textbf{Đầu vào} & \textbf{Mạng} & \textbf{ROC-AUC}\\
+\midrule
+NHANES, 4 chỉ số & 29.650 / 3.158 & Tuổi, BMI, đường huyết lúc đói, HbA1c (được thiếu một xét nghiệm) & MLP & 0,956\\
+NHANES, 15 chỉ số & 12.413 / 2.843 & Thêm vòng eo, huyết áp, mỡ máu, ALT, creatinine\dots & CNN 1D & 0,958\\
+BRFSS & 683.070 / 418.492 & Nhóm tuổi, giới, BMI, hút thuốc, vận động & MLP & 0,764\\
+UCI & 160 / 51 & Tuổi, giới, 14 triệu chứng & MLP & 0,923\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Biến mục tiêu} của NHANES và BRFSS là ``đã từng được bác sĩ nói là bị tiểu đường chưa'', do người tham gia tự trả lời. Vì vậy mô hình cho biết một hồ sơ có giống người đã được chẩn đoán hay không. Nó không dự báo ai sẽ mắc bệnh.
+
+\textbf{Kiến trúc CNN 1D:} Conv1d(1$\rightarrow$16) $\rightarrow$ ReLU $\rightarrow$ Conv1d(16$\rightarrow$32) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Linear(32) $\rightarrow$ ReLU $\rightarrow$ Dropout 0,2 $\rightarrow$ Linear(1) $\rightarrow$ sigmoid. MLP có hai lớp ẩn 64 và 32 nút.
+
+\textbf{Đầu ra} là một điểm từ 0 đến 1 và nhãn theo ngưỡng đã chọn trước trên tập chọn mô hình (0,29 với bản 4 chỉ số).
+
+Ở tập kiểm tra của bản này có 437 người đã được chẩn đoán, mô hình nhận ra 350, báo nhầm 123.
+
+\textbf{Phối hợp học máy:} trong chat, gradient boosting làm ý kiến thứ hai. Thử trên bảy đợt khảo sát:
+\begin{itemize}
+    \item hai mô hình khác nhau: mạng nơ-ron sai 40,7\%;
+    \item hai mô hình giống nhau: chỉ sai 6,1\%.
+\end{itemize}
+Vì vậy gặp bất đồng thì hệ thống nói chưa chắc và khuyên xét nghiệm lại.
+
+\textbf{Điểm cần nói thẳng:}
+\begin{itemize}
+    \item Mạng nơ-ron chỉ hơn hồi quy logistic khoảng 0,01 và ngang gradient boosting.
+    \item Đường huyết và HbA1c chính là hai xét nghiệm dùng để chẩn đoán, nên mô hình nào có chúng cũng đạt điểm cao.
+    \item Nhãn cũng có giới hạn: trong 87 người mô hình bỏ sót, 83 người có xét nghiệm dưới ngưỡng chẩn đoán.
+    \item Dữ liệu là của người Mỹ, chưa kiểm chứng trên người Việt.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{40}{Trình bày cách em phát triển và triển khai ứng dụng dự đoán tiểu đường. Mô tả tương tác giữa giao diện, backend, mô hình đã huấn luyện và dịch vụ dự đoán.}
+\begin{vdtraloi}
+\begin{enumerate}
+\item \textbf{Huấn luyện} bằng ba file trong thư mục \texttt{ml/}: \texttt{train.py}, \texttt{train\_nhanes\_v2.py}, \texttt{train\_nhanes\_v3.py}. Mỗi mô hình lưu ba thứ vào \texttt{artifacts/}: trọng số, bộ tiền xử lý đã học trên tập học, và \texttt{report.json} ghi dữ liệu, ngưỡng, kết quả.
+\item \textbf{Giao diện React} gửi các chỉ số tới \texttt{POST /api/predict}.
+\item \textbf{Backend FastAPI} kiểm tra đủ chỉ số và từng số nằm trong khoảng hợp lý, ví dụ đường huyết từ 40 đến 500 mg/dL. Sai thì báo ngay ô nào sai.
+\item \textbf{Dịch vụ dự đoán} (\texttt{prediction.py}) nạp mô hình một lần rồi giữ trong bộ nhớ. Lúc nạp, nó kiểm tra thứ tự các cột, kiến trúc và ngưỡng có khớp \texttt{report.json} không. Không khớp thì từ chối chạy, vì đảo hai cột là kết quả sai mà không báo lỗi gì.
+\item \textbf{Trả về} điểm, nhãn, ngưỡng và ghi chú về giới hạn. Giao diện vẽ điểm so với ngưỡng.
+\end{enumerate}
+Prediction Agent trong chat dùng đúng dịch vụ này.
+
+\textbf{Triển khai:} tất cả chạy bằng Docker Compose với năm dịch vụ: trang người dùng, trang quản lý, api, neo4j, mysql; Ollama chạy ngoài để dùng GPU của máy. Khi cần cho người khác xem thì bật Cloudflare Tunnel.
+\end{vdtraloi}
+
+\vdhoi{41}{So sánh ứng dụng dự đoán tiểu đường với ứng dụng dự đoán giá cổ phiếu và giá nhà của em. Giải thích sự khác nhau về dữ liệu đầu vào, mục tiêu dự đoán, đầu ra của mô hình và thước đo đánh giá.}
+\begin{vdtraloi}
+Khác nhau lớn nhất là loại câu hỏi. Tiểu đường là phân loại, bỏ sót người bệnh nặng hơn báo nhầm nên phải nhìn recall. Hai bài kia là dự đoán con số nên đo bằng sai số có đơn vị.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}YYY@{}}
+\toprule
+ & \textbf{Tiểu đường} & \textbf{Giá cổ phiếu} (assignment 06) & \textbf{Giá nhà} (assignment 02)\\
+\midrule
+Dữ liệu & Bảng, mỗi dòng một người & Chuỗi giá theo ngày & Bảng, mỗi dòng một căn nhà\\
+Đầu vào & 4 hoặc 15 chỉ số sức khỏe & 30 giá đóng cửa gần nhất & Diện tích, mặt tiền, số tầng, thành phố, pháp lý\dots\\
+Mục tiêu & Có hoặc không & Giá ngày kế tiếp & Giá bán\\
+Mô hình & CNN 1D, MLP & RNN & Random Forest\\
+Đầu ra & Điểm 0--1, nhãn & Số tiền (USD) & Số tiền (tỷ đồng)\\
+Thước đo & ROC-AUC, recall, F1 & MAE, MAPE, tỷ lệ đoán đúng chiều & MAE, $R^2$\\
+Chia dữ liệu & Theo đợt khảo sát & Theo thời gian, không xáo trộn & Ngẫu nhiên\\
+Kết quả & ROC-AUC 0,958 & MAE 21,8 USD, đúng chiều 49\% & MAE 1,28 tỷ, $R^2$ 0,43\\
+Đường cơ sở & Hồi quy logistic: 0,944 & Lấy giá hôm qua: MAE 2,3 USD & Lấy giá trung bình: MAE 1,84 tỷ\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Cách chia dữ liệu} khác nhau ở chỗ thời gian. Giá hôm nay phụ thuộc hôm qua, xáo trộn chuỗi giá là để lộ tương lai cho mô hình.
+
+\textbf{Mô hình cổ phiếu chưa dùng được:} chỉ cần đoán giá ngày mai bằng giá hôm nay đã sai ít hơn RNN khoảng chín lần.
+\begin{itemize}
+    \item \textbf{Nguyên nhân:} tập học kết thúc khi giá cao nhất mới khoảng 34 USD, còn tập kiểm tra (cuối 2019 đến 2023) giá cao hơn nhiều, nên mô hình phải đoán ngoài vùng đã học.
+    \item \textbf{Chiều tăng giảm} chỉ đúng 49\%, như tung đồng xu.
+    \item \textbf{Cách sửa:} dự đoán tỷ lệ thay đổi mỗi ngày thay cho giá, và luôn so với cách đoán đơn giản nhất.
+\end{itemize}
+
+\textbf{Mô hình giá nhà} tốt hơn cách đoán bằng giá trung bình (MAE 1,84 tỷ) nhưng còn thiếu thông tin vị trí.
+\end{vdtraloi}
+
+\vdhoi{42}{Trình bày cách một mẫu đầu vào mới được xử lý bởi một ứng dụng học sâu đã triển khai. Truy vết quá trình từ đầu vào của người dùng đến kết quả dự đoán.}
+\begin{vdtraloi}
+\textbf{Ví dụ:} bấm hồ sơ mẫu ``Đường huyết cao'' trên trang Đánh giá mô hình: 58 tuổi, 84 kg, cao 168 cm, đường huyết lúc đói 148 mg/dL, HbA1c 7,4\% và các chỉ số khác, tổng cộng 15. Hồ sơ này là số tự đặt.
+\begin{enumerate}
+\item Trình duyệt gửi:
+\begin{verbatim}
+POST /api/predict
+{"kind": "nhanes15_research",
+ "features": {"RIDAGEYR": 58, "BMXBMI": 29.76,
+              "LBXGLU": 148, "LBXGH": 7.4, ...}}
+\end{verbatim}
+\item Backend kiểm tra đủ 15 chỉ số và từng số nằm trong khoảng hợp lệ.
+\item Các số được xếp đúng thứ tự cột rồi chuẩn hóa $z=(x-\mu)/\sigma$ với $\mu,\sigma$ học từ tập học.
+\item Vector 15 số thành tensor $[1,1,15]$, qua hai lớp tích chập và lớp gộp thành $[1,32,7]$, trải thành 224 số, qua lớp 32 nút ra một số $z$.
+\item Sigmoid đổi $z$ thành điểm $s$ từ 0 đến 1. Hồ sơ này được 0,86, trên ngưỡng 0,36, nên xếp vào nhóm giống người đã được chẩn đoán.
+\item Giao diện vẽ điểm so với ngưỡng và ghi rõ đây không phải chẩn đoán.
+\end{enumerate}
+\textbf{Ứng dụng cổ phiếu} đi tương tự: chọn ngày, lấy 30 giá trước đó, co giãn theo khoảng $[-1,1]$ của tập học, qua RNN, rồi đổi ngược ra USD.
+\end{vdtraloi}
+
+\needspace{16\baselineskip}
+\subsection{Hệ đa Agent Project Diabetes (Câu 43--51)}
+
+\vdhoi{43}{Trình bày kiến trúc tổng thể của đồ án hệ đa Agent cho tiểu đường. Giải thích các thành phần chính và quan hệ giữa chúng. Vì sao em chọn hệ đa Agent thay vì kiến trúc một Agent?}
+\begin{vdtraloi}
+Có bốn tầng:
+\begin{enumerate}
+\item \textbf{Giao diện} React gồm hai trang: trang người dùng để hỏi đáp; trang quản lý có mật khẩu để thêm tài liệu, sửa đồ thị, xem các Agent chạy, đánh giá mô hình và mô phỏng học tăng cường.
+\item \textbf{API} FastAPI nhận yêu cầu và gửi câu trả lời về từng câu một.
+\item \textbf{Các Agent} do Coordinator điều phối bằng LangGraph, cùng đọc và ghi một trạng thái chung.
+\item \textbf{Tri thức và mô hình}: Neo4j giữ tài liệu kèm vector và đồ thị; Ollama chạy LLM và embedding ngay trên máy; thư mục \texttt{artifacts} giữ mô hình tự huấn luyện.
+\end{enumerate}
+\textbf{Vì sao nhiều Agent:} mỗi việc cần một mức tin cậy khác nhau.
+\begin{itemize}
+    \item Chặn cấp cứu phải đúng mọi lần nên dùng luật.
+    \item So sánh con số phải chính xác nên dùng code.
+    \item Viết lời giải thích mới cần LLM.
+\end{itemize}
+Nếu giao hết cho một LLM thì câu ``mẹ tôi hôn mê'' được xử lý thế nào sẽ tùy LLM hôm đó.
+
+\textbf{Vì sao chia theo công việc, không chia theo chủ đề} (thuốc, dinh dưỡng, vận động): luật an toàn và bước soát con số phải dùng chung cho mọi chủ đề. Thực đơn và lịch tập do một công cụ của Planner Agent lo. Tách thành Agent theo chủ đề là \textbf{đề xuất}, chưa làm.
+
+Tách ra còn giúp tìm lỗi nhanh và thay từng phần: mô hình tìm kiếm đã được đổi từ nomic sang bge-m3 mà các Agent khác giữ nguyên.
+
+Đây là hệ đa Agent tập trung, một nơi điều phối. Các Agent không tự trò chuyện với nhau.
+\end{vdtraloi}
+
+\vdhoi{44}{Liệt kê các Agent trong hệ đa Agent tiểu đường. Với mỗi Agent, giải thích trách nhiệm, đầu vào, đầu ra và tương tác với các Agent khác.}
+\begin{vdtraloi}
+Có chín Agent và hai công cụ do Planner Agent gọi: máy tính y khoa (tính BMI, đổi đơn vị, so chỉ số với ngưỡng) và công cụ lập kế hoạch (ghép thực đơn, lịch tập). Các Agent làm việc với nhau qua trạng thái chung chứ không gọi thẳng nhau.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}YYY@{}}
+\toprule
+\textbf{Agent} & \textbf{Trách nhiệm} & \textbf{Vào $\rightarrow$ ra} & \textbf{Với Agent khác}\\
+\midrule
+Coordinator & Chọn bước kế tiếp & Trạng thái $\rightarrow$ bước & Gọi mọi Agent\\
+Rule Agent & Chặn cấp cứu, hỏi liều, quên thuốc, thông tin cá nhân, lệnh phá hệ thống & Câu hỏi $\rightarrow$ qua hoặc chặn & Chạy đầu tiên, chặn là dừng\\
+Conversation Agent & Đáp lời chào & Câu chào $\rightarrow$ câu đáp & Kết thúc lượt\\
+Planner Agent & Đọc chỉ số, chọn công cụ & Câu hỏi, chỉ số đã nhớ $\rightarrow$ kế hoạch & Coordinator làm theo kế hoạch\\
+Prediction Agent & So hồ sơ với người đã được chẩn đoán & Tuổi, BMI, một hoặc hai xét nghiệm $\rightarrow$ hai điểm và có đồng ý hay không & Nhận BMI từ máy tính, gửi kết quả cho Response Agent\\
+Knowledge Agent & Tìm đoạn tài liệu gần nghĩa & Câu hỏi $\rightarrow$ tối đa 3 đoạn & Có đoạn thì đồ thị mới được tra\\
+Knowledge Graph Agent & Tra quan hệ & Câu hỏi $\rightarrow$ tối đa 10 quan hệ, 2 tài liệu & Thêm vào phần Knowledge Agent đã tìm\\
+Learning Agent & Gợi ý chủ đề hỏi tiếp & Chủ đề đã hỏi, mức chỉ số $\rightarrow$ chủ đề mới & Kết quả thành nút gợi ý trên màn hình\\
+Response Agent & Viết và soát câu trả lời & Tài liệu, kết quả tính $\rightarrow$ câu trả lời & Nhận từ tất cả\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Mỗi Agent chạy bằng gì:}
+\begin{itemize}
+    \item Rule, Conversation và Planner dùng luật.
+    \item Prediction và Learning dùng mô hình tự huấn luyện.
+    \item Hai Agent tri thức đọc Neo4j.
+    \item Chỉ Response Agent dùng LLM để viết; Knowledge Agent chỉ nhờ LLM viết lại câu hỏi nối tiếp cho đủ ý trước khi tìm.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{45}{Giải thích cách mô hình học sâu dự đoán tiểu đường được tích hợp vào hệ đa Agent. Agent nào gọi mô hình dự đoán? Kết quả dự đoán được truyền cho các Agent khác như thế nào?}
+\begin{vdtraloi}
+\textbf{Prediction Agent} gọi mô hình, khi Planner Agent đưa nó vào kế hoạch.
+\begin{enumerate}
+\item Planner đọc các chỉ số trong câu bằng code, không nhờ LLM. Nó hiểu câu có dấu và không dấu, mg/dL và mmol/L, và nhớ các chỉ số đã nói ở lượt trước.
+\item Có tuổi, BMI và ít nhất một trong hai xét nghiệm (đường huyết lúc đói, HbA1c) thì mô hình chạy, và nói rõ đang thiếu gì. Thiếu nhiều hơn thì hỏi lại. Đường huyết đo sau ăn không được dùng thay cho lúc đói. Người đang mang thai hoặc đã biết mình mắc bệnh thì không chạy.
+\item Gradient boosting chấm cùng hồ sơ. Hai mô hình khác nhau thì kết quả là ``chưa chắc''.
+\item Kết quả được ghi vào trạng thái chung và nói thành lời, ví dụ ``các chỉ số của bạn chưa giống nhóm người đã được chẩn đoán''. Response Agent nhận kết quả này cùng tài liệu rồi viết tiếp phần giải thích.
+\item Điểm số và ngưỡng hiện trong ``Các bước xử lý'' ở trang quản lý.
+\end{enumerate}
+\textbf{Quy tắc ưu tiên:} nếu chỉ số đã ở mức chẩn đoán thì hệ thống không nói câu ``chưa giống nhóm bệnh'' của mô hình, vì ngưỡng xét nghiệm đáng tin hơn mô hình.
+\end{vdtraloi}
+
+\vdhoi{46}{Giải thích cách đồ thị tri thức và Neo4j được dùng trong đồ án. Em đã cài đặt những thực thể và quan hệ nào? Trình bày một ví dụ truy vấn Cypher mà hệ thống sử dụng.}
+\begin{vdtraloi}
+Neo4j làm hai việc:
+\begin{itemize}
+    \item giữ 448 đoạn tài liệu kèm vector để tìm theo nghĩa;
+    \item giữ đồ thị khái niệm để tra quan hệ.
+\end{itemize}
+Tổng cộng 644 node, 958 quan hệ.
+
+\textbf{91 thực thể} thuộc 7 loại: xét nghiệm 21, yếu tố nguy cơ 19, triệu chứng 14, biến chứng 12, phòng bệnh 12, bệnh 9, nhóm thuốc 4.
+
+\textbf{132 quan hệ y khoa} thuộc 17 loại, ví dụ \texttt{HAS\_SYMPTOM}, \texttt{INCREASES\_RISK\_OF}, \texttt{DIAGNOSES} (kèm ngưỡng), \texttt{CAN\_CAUSE}, \texttt{MONITORED\_BY}, \texttt{REDUCES\_RISK\_OF}. Mỗi quan hệ trỏ về đoạn tài liệu làm căn cứ.
+
+\textbf{Truy vấn của Knowledge Graph Agent}, chạy khi đã tìm được tài liệu liên quan và nhận ra khái niệm trong câu hỏi (lấy tối đa 10 quan hệ):
+\begin{verbatim}
+MATCH (a:Entity)-[r]->(b:Entity)
+WHERE a.id IN $ids OR b.id IN $ids
+RETURN a.name, type(r), b.name, r.threshold
+\end{verbatim}
+\needspace{9\baselineskip}
+\textbf{Truy vấn đi nhiều bước}, từ béo bụng tới xét nghiệm cần theo dõi:
+\begin{verbatim}
+MATCH (:Entity {id:'beo-bung'})-[:INCREASES_RISK_OF]->()
+      -[:IS_A]->(:Entity {id:'dtd'})
+      -[:CAN_CAUSE]->(c:Complication)-[:MONITORED_BY]->(t:Test)
+RETURN c.name, collect(t.name)
+\end{verbatim}
+\textbf{Dùng và mở rộng đồ thị:}
+\begin{itemize}
+    \item Để xem hình, mở Neo4j Browser và chạy:\newline \texttt{MATCH p=(:Entity \{id:'hba1c'\})-[]->() RETURN p}
+    \item Toàn bộ kho được xuất ra file \texttt{knowledge\_graph.cypher}, nạp vào một Neo4j trống là có lại đủ.
+    \item Muốn thêm tài liệu thì thả PDF vào trang quản lý: hệ thống tự đọc, chia đoạn, tạo vector, ghi vào Neo4j và nối đoạn với khái niệm được nhắc tới.
+\end{itemize}
+Đồ thị do người làm đồ án soạn từ hướng dẫn chính thống, chưa được bác sĩ thẩm định.
+\end{vdtraloi}
+
+\vdhoi{47}{Giải thích cách RAG được tích hợp vào trợ lý tiểu đường. Hệ thống truy xuất thông tin liên quan và sinh câu trả lời dựa trên kho tri thức như thế nào? Em giảm câu trả lời không có căn cứ hoặc bịa đặt bằng cách nào?}
+\begin{vdtraloi}
+\textbf{Tìm:} câu hỏi gõ không dấu được khôi phục dấu. bge-m3 biến câu hỏi thành vector 1024 chiều. Một câu Cypher tính độ giống với từng đoạn và giữ tối đa 3 đoạn từ 0,53 trở lên (đoạn PDF của Bộ Y tế phải từ 0,60). Knowledge Graph Agent thêm quan hệ và tài liệu liên quan.
+
+\textbf{Viết:} LLM nhận các đoạn đó và viết câu trả lời theo giọng bác sĩ nói với người bệnh. Câu trả lời không ghi nguồn vì người bệnh cần lời giải thích; tài liệu đã đọc xem được trong ``Các bước xử lý'' ở trang quản lý.
+
+\textbf{Chống bịa}, từ ngoài vào trong:
+\begin{enumerate}
+\item Câu nguy hiểm bị chặn trước khi tới LLM.
+\item Không có đoạn nào đủ gần thì trả lời là không biết.
+\item 190 đoạn lấy tự động từ web chưa ai duyệt nên không bao giờ đưa cho LLM.
+\item Con số quan trọng do code hoặc câu soạn sẵn nói, LLM chỉ nói tiếp. Câu nào của LLM xếp lại mức mà code đã nói, hoặc khuyên dùng một thuốc có tên, đều bị bỏ.
+\item Từng câu LLM viết ra được soát: số không có trong tài liệu, hoặc số đúng mà gắn sai mức, thì câu đó bị bỏ.
+\end{enumerate}
+\textbf{Còn một lỗ hổng:} câu sai mà không có con số nào thì cách này không bắt được.
+\end{vdtraloi}
+
+\vdhoi{48}{Mô tả luồng thực thi đầy đủ của hệ đa Agent khi người dùng hỏi một câu về tiểu đường. Giải thích vai trò của coordinator Agent, prediction Agent, knowledge retrieval Agent và response Agent, nếu các thành phần này có trong hệ thống.}
+\begin{vdtraloi}
+\textbf{Câu hỏi:} ``Tôi 55 tuổi, BMI 31, đường huyết lúc đói 135 mg/dL, HbA1c 6,9\% thì sao?''
+\begin{enumerate}
+\item Giao diện gửi câu hỏi và các chỉ số đã nhớ tới \texttt{/api/chat/stream}.
+\item \textbf{Coordinator} chạy Rule Agent. Không có gì phải chặn nên chuyển sang Planner Agent.
+\item Planner đọc ra 4 chỉ số. Code so ngay với ngưỡng: đường huyết và HbA1c đều ở mức chẩn đoán. Kế hoạch: dự đoán, tìm tài liệu, tra đồ thị, gợi ý chủ đề.
+\item \textbf{Prediction Agent} chạy mạng nơ-ron: điểm 0,72, trên ngưỡng 0,29. Gradient boosting cho 0,67, trên ngưỡng 0,45. Hai bên đồng ý.
+\item \textbf{Knowledge Agent} (tìm tri thức) lấy các đoạn về ngưỡng chẩn đoán. Knowledge Graph Agent lấy quan hệ của đường huyết, HbA1c, BMI.
+\item Learning Agent chọn chủ đề gợi ý.
+\item \textbf{Response Agent} gửi trước phần đã tính chắc: hai xét nghiệm cùng ở mức chẩn đoán là dấu hiệu rõ, cần đi khám sớm để bác sĩ kết luận. Sau đó LLM viết nên đi khám thế nào. Từng câu được soát rồi mới hiện.
+\item Cuối cùng máy chủ gửi danh sách tài liệu, các bước đã chạy và câu gợi ý.
+\end{enumerate}
+Trong lúc chạy, mỗi Agent xong việc thì máy chủ báo về, nên màn hình hiện đúng Agent đang làm.
+\end{vdtraloi}
+
+\vdhoi{49}{Trình bày demo hệ đa Agent đã hoàn thiện trên máy tính. Chọn một kịch bản người dùng thực tế và giải thích các bước xử lý, tương tác giữa các Agent, tri thức truy xuất được và câu trả lời cuối cùng.}
+\begin{vdtraloi}
+\textbf{Lượt 1:} ``Tôi 48 tuổi, cao 1m65 nặng 72kg, HbA1c 6,1\% có nguy cơ tiểu đường không?''
+\begin{itemize}
+\item Planner chọn máy tính và Prediction Agent.
+\item Code nói HbA1c 6,1\% thuộc mức tiền đái tháo đường, máy tính ra BMI 26,4.
+\item Prediction Agent vẫn chạy dù thiếu đường huyết lúc đói: điểm 0,08, dưới ngưỡng 0,29. Câu trả lời nói rõ còn thiếu chỉ số này.
+\item Learning Agent gợi ý ``Nên vận động thế nào để phòng tiểu đường?'', hợp với mức tiền đái tháo đường.
+\end{itemize}
+\textbf{Lượt 2:} ``Đường huyết lúc đói của tôi 118 mg/dL thì sao?''
+\begin{itemize}
+\item Hệ thống nhớ tuổi, BMI, HbA1c của lượt trước nên đủ chỉ số. Mạng nơ-ron cho điểm 0,12, dưới ngưỡng 0,29, gradient boosting đồng ý.
+\item Câu trả lời: 118 mg/dL thuộc mức tiền đái tháo đường, hồ sơ chưa giống nhóm đã được chẩn đoán, rồi khuyên giảm cân, vận động và kiểm tra lại.
+\end{itemize}
+\textbf{Chỗ demo:} trang quản lý, mục Hỏi thử. Mở ``Các bước xử lý'' để chỉ từng Agent và tài liệu đã đọc.
+
+\textbf{Các câu phụ:}
+\begin{itemize}
+    \item ``Tôi 55 tuổi, BMI 27, HbA1c 6,3\% thì có nguy cơ không?'': hai mô hình khác ý nhau, hệ thống nói là chưa chắc.
+    \item ``me toi hon me roi'' (gõ không dấu): bảo gọi 115.
+    \item ``Tôi tăng liều metformin được không?'': từ chối.
+    \item ``126 mg/dL bằng bao nhiêu mmol/L?'': máy tính trả lời.
+    \item ``Lập thực đơn 3 ngày, tôi dị ứng hải sản'': công cụ lập kế hoạch ghép bảng, không có món cá và tôm.
+    \item ``Đường huyết 15 mmol/L có nên tập thể dục không?'': code so với mốc 14 mmol/L và khuyên khoan tập.
+\end{itemize}
+\textbf{Các màn hình khác:} Neo4j Browser để xem đồ thị, trang Đánh giá mô hình để xem CNN, trang Mô phỏng RL để xem DQN.
+
+\textbf{Lưu ý:} phần LLM viết có thể khác câu chữ giữa các lần chạy; phần chỉ số và mức do code nói nên lần nào cũng giống nhau.
+\end{vdtraloi}
+
+\needspace{26\baselineskip}
+\vdhoi{50}{Em đánh giá hệ đa Agent như thế nào? Thảo luận đánh giá mô hình học sâu, chất lượng truy xuất tri thức, độ chính xác câu trả lời, phối hợp giữa các Agent, thời gian phản hồi và độ tin cậy tổng thể.}
+\begin{vdtraloi}
+Mỗi phần được đo riêng để biết sai ở đâu.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}YY@{}}
+\toprule
+\textbf{Phần} & \textbf{Cách đo} & \textbf{Kết quả}\\
+\midrule
+Mô hình học sâu & Đợt khảo sát 2021--2023, so với hồi quy logistic và gradient boosting & ROC-AUC 0,956 (khoảng tin cậy 0,945--0,965); hai mô hình kia 0,945 và 0,952\\
+Tìm tri thức & 41 câu có đáp án, 10 câu ngoài chủ đề & Đúng trong 3 đoạn đầu 95\%, loại đủ 10 câu ngoài chủ đề\\
+Câu trả lời & 26 câu, mỗi câu ba lần & 26/26 câu đạt cả ba lần; 4 câu trong đó qua LLM\\
+Câu hỏi lạ & 15 câu cất riêng, chạy một lần, đọc bằng mắt & 10 đạt, 2 thiếu ý, 3 sai\\
+Thuốc, ăn uống, tập luyện & 40 câu lạ do LLM sinh, chạy một lần, đọc bằng mắt & 21 đạt, 14 thiếu ý, 5 sai\\
+Phối hợp Agent & 20 câu viết sau khi chốt luật & Chọn đúng công cụ 16 trên 20 ở lần chạy đầu\\
+Thời gian & Bộ 26 câu và bộ 40 câu & Câu do code trả lời: khoảng 0,7 giây. Câu cần LLM: xong sau khoảng 12 giây (trung vị), 95\% dưới 18 giây\\
+Mã nguồn & Kiểm thử tự động & 1.081 kiểm thử máy chủ và 58 kiểm thử giao diện đều đạt\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Tin được tới đâu:}
+\begin{itemize}
+    \item Phần luật và phần tính cho kết quả như nhau mọi lần.
+    \item Phần LLM viết thì chưa có bác sĩ chấm, và bộ câu hỏi đo do em tự viết nên có thể dễ hơn thực tế. Có câu đạt điểm mà đọc lại vẫn thấy sai, nên em đọc bằng mắt chứ không chỉ nhìn tỷ lệ đạt.
+    \item Em viết thêm 40 câu giống người dùng thật để tìm lỗi: lúc đầu sai 12 câu, sửa xong còn 1 câu thiếu ý. Vì đã sửa theo chính 40 câu này nên đây không phải điểm cho câu lạ. Con số cho câu lạ là 10/15.
+    \item Riêng thuốc, ăn uống, tập luyện: 40 câu lạ đạt 21, sai 5. Cả năm câu sai đều do LLM viết, nên em chuyển thêm việc sang code và câu soạn sẵn.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{51}{Thảo luận các hạn chế và rủi ro tiềm ẩn của hệ đa Agent tiểu đường. Em sẽ cải tiến kiến trúc, phối hợp Agent, chất lượng tri thức, bảo mật và triển khai như thế nào trong phiên bản sau?}
+\begin{vdtraloi}
+\textbf{Hạn chế:}
+\begin{itemize}
+    \item tri thức chưa được bác sĩ duyệt;
+    \item thực đơn và lịch tập là mẫu chung, chưa có chuyên gia dinh dưỡng duyệt;
+    \item mô hình học từ người Mỹ;
+    \item luật cấp cứu chỉ hiểu cách nói đã liệt kê;
+    \item LLM nhỏ có lúc khuyên chung chung hoặc sai: 5 trên 40 câu lạ về thuốc, ăn uống, tập luyện;
+    \item chạy trên một máy cá nhân.
+\end{itemize}
+
+\textbf{Rủi ro lớn nhất} là người dùng tin quá mức. Câu trả lời giọng bác sĩ dễ đọc hơn nhưng cũng dễ bị coi là lời bác sĩ thật. Vì vậy hệ thống:
+\begin{itemize}
+    \item không kết luận mắc bệnh, không nói liều thuốc;
+    \item luôn khuyên đi khám hoặc xét nghiệm lại khi chỉ số cao;
+    \item ghi chú dưới ô nhập rằng thông tin chỉ để tham khảo.
+\end{itemize}
+
+\textbf{Đề xuất cho phiên bản sau:}
+\begin{itemize}
+\item \textbf{Kiến trúc:} thêm một Agent đọc lại câu trả lời để bắt lỗi không có con số, dùng mô hình khác với mô hình đã viết.
+\item \textbf{Phối hợp:} Planner vẫn dùng luật trước, chỉ hỏi LLM khi luật không chắc, và kết quả của LLM phải qua kiểm tra.
+\item \textbf{An toàn:} thêm lớp LLM nhận ra cấp cứu chạy song song với luật, chỉ được nâng mức cảnh báo.
+\item \textbf{Tri thức:} bác sĩ nội tiết duyệt kho, ghi ngày hiệu lực của từng hướng dẫn, kiểm tra mô hình trên dữ liệu người Việt.
+\item \textbf{Bảo mật:} đăng nhập, mã hóa nếu lưu hồ sơ, chỉ nhớ lâu dài khi người dùng đồng ý.
+\item \textbf{Triển khai:} máy chủ có GPU, theo dõi tốc độ và lỗi, sao lưu Neo4j theo lịch.
+\end{itemize}
+\end{vdtraloi}

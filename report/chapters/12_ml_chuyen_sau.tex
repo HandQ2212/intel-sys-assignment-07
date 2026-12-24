@@ -1,0 +1,12 @@
+\subsection{Phân tích sâu quá trình học và tổng quát hóa}
+Với phân loại nhị phân, hồi quy logistic tính điểm $z=\mathbf w^\top\mathbf x+b$ và xác suất $p=1/(1+e^{-z})$. Trên $m$ mẫu, hàm mất mát log được viết
+\begin{equation}
+L=-\frac1m\sum_{i=1}^{m}\left[y_i\log p_i+(1-y_i)\log(1-p_i)\right]+\lambda\lVert\mathbf w\rVert_2^2.
+\end{equation}
+Số hạng thứ nhất phạt dự đoán tự tin nhưng sai; số hạng thứ hai hạn chế trọng số lớn. Khi tăng $\lambda$, mô hình thường đơn giản hơn nhưng có thể bỏ sót quy luật; khi giảm quá nhiều, mô hình dễ khớp nhiễu. Hệ số và mức phạt phụ thuộc thang đo đặc trưng, do đó chuẩn hóa có ý nghĩa với logistic có điều chuẩn. Hệ số dương làm tăng log-odds khi các biến khác giữ nguyên, nhưng không chứng minh quan hệ nhân quả.
+
+Gradient descent cập nhật $\mathbf w\leftarrow\mathbf w-\eta\nabla_{\mathbf w}L$, với $\eta$ là tốc độ học. Tốc độ quá lớn có thể làm mất mát dao động hoặc phân kỳ; quá nhỏ khiến hội tụ chậm. Cần theo dõi mất mát train và validation theo epoch: nếu cả hai đều cao, mô hình có thể chưa học đủ; nếu train tiếp tục giảm nhưng validation tăng, cần xem xét quá khớp. Những dấu hiệu này còn phụ thuộc chất lượng dữ liệu và cách chia, không tự xác định được nguyên nhân.
+
+Trong bài Diabetes, một mô hình luôn dự đoán lớp đa số là đường cơ sở tối thiểu. So sánh tiếp logistic và MLP trên cùng đặc trưng, cùng tập chia và quy trình tiền xử lý; chọn siêu tham số trên validation hoặc cross-validation phân tầng trong train. Nếu một người xuất hiện nhiều lần, các bản ghi của người đó cần nằm cùng một phía của phân chia để tránh đánh giá lạc quan. Cuối cùng kiểm tra test một lần và báo cáo cả số mẫu từng lớp, ma trận nhầm lẫn và macro-F1. Xác suất dự đoán cũng cần được kiểm tra hiệu chỉnh trước khi diễn giải như xác suất rủi ro cá nhân.
+
+Đối với giá nhà, dữ liệu có thể lệch mạnh và chứa ngoại lệ. Hồi quy tuyến tính giả định quan hệ tuyến tính theo tham số, không yêu cầu từng đặc trưng có phân phối chuẩn; giả định về sai số cần được xem xét khi muốn suy luận thống kê. Nên phân tích phần dư theo mức giá, khu vực và thời gian, so sánh dự báo với giá trung vị của tập train, và tránh đưa thông tin chỉ xuất hiện sau thời điểm dự báo vào đặc trưng. Kết quả trên một cách chia không bảo đảm mô hình hoạt động tương tự tại khu vực hoặc thời kỳ khác.

@@ -1,0 +1,71 @@
+% Câu hỏi vấn đáp 11--14 (Phần 2: CNN), đề examination_50_questions_v2.
+\needspace{16\baselineskip}
+\subsection{Câu hỏi ôn tập vấn đáp: Mạng nơ-ron tích chập (Câu 11--14)}
+\label{sec:vandap-cnn}
+
+\vdhoi{11}{Trình bày kiến trúc của mạng nơ-ron tích chập (CNN). Lớp tích chập, bộ lọc, bản đồ đặc trưng, hàm kích hoạt và lớp gộp là gì?}
+\begin{vdtraloi}
+Một CNN điển hình gồm các khối [Tích chập $\rightarrow$ Kích hoạt $\rightarrow$ Gộp] lặp lại, sau đó làm phẳng và đi qua các lớp kết nối đầy đủ để phân loại.
+\begin{itemize}
+    \item \textbf{Lớp tích chập:} trượt nhiều bộ lọc nhỏ trên đầu vào, mỗi vị trí tính tích vô hướng giữa bộ lọc và vùng ảnh cục bộ. Hai tính chất chính là \emph{kết nối cục bộ} và \emph{chia sẻ trọng số}, nhờ đó số tham số ít hơn rất nhiều so với lớp đầy đủ.
+    \item \textbf{Bộ lọc (kernel):} tensor trọng số kích thước $k\times k\times C_{in}$ học được, mỗi bộ lọc phát hiện một mẫu (cạnh, góc, kết cấu).
+    \item \textbf{Bản đồ đặc trưng (feature map):} đầu ra của một bộ lọc trên toàn ảnh, cho biết mẫu đó xuất hiện mạnh ở đâu. Lớp có $F$ bộ lọc cho $F$ bản đồ đặc trưng.
+    \item \textbf{Hàm kích hoạt:} thường là ReLU $g(z)=\max(0,z)$, đưa tính phi tuyến vào và giảm hiện tượng gradient biến mất so với sigmoid.
+    \item \textbf{Lớp gộp (pooling):} max pooling $2\times2$ lấy giá trị lớn nhất trong mỗi ô, giảm kích thước không gian một nửa, giảm tính toán và tăng tính bất biến với dịch chuyển nhỏ. Lớp gộp không có tham số.
+\end{itemize}
+\textbf{Ví dụ CNN cho MNIST:} Conv(32, $3\times3$) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Conv(64, $3\times3$) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Flatten $\rightarrow$ Dense(128) $\rightarrow$ Dense(10, softmax).
+\end{vdtraloi}
+
+\vdhoi{12}{Giải thích phép tích chập hoạt động như thế nào. Mô tả vai trò của kích thước kernel, bước trượt (stride), phần đệm (padding) và số lượng bộ lọc.}
+\begin{vdtraloi}
+Với ảnh một kênh $X$ và kernel $K$ kích thước $k\times k$, giá trị bản đồ đặc trưng tại $(i,j)$ là
+\begin{equation*}
+Y(i,j)=\sum_{u=0}^{k-1}\sum_{v=0}^{k-1}X(i\cdot s+u,\; j\cdot s+v)\,K(u,v)+b .
+\end{equation*}
+(Thư viện học sâu thực chất tính tương quan chéo, không lật kernel.)
+
+\textbf{Ví dụ:} vùng $\begin{psmallmatrix}1&2\\3&4\end{psmallmatrix}$ nhân từng phần tử với kernel $\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$ cho $1-4=-3$.
+
+\textbf{Kích thước đầu ra mỗi chiều:} $\;n_{out}=\left\lfloor\dfrac{n+2p-k}{s}\right\rfloor+1$.
+\begin{itemize}
+    \item \textbf{Kích thước kernel $k$:} vùng nhìn cục bộ; $3\times3$ phổ biến vì hai lớp $3\times3$ xếp chồng có vùng tiếp nhận $5\times5$ nhưng ít tham số hơn.
+    \item \textbf{Stride $s$:} bước nhảy của kernel; $s=2$ giảm kích thước khoảng một nửa (thay cho pooling).
+    \item \textbf{Padding $p$:} thêm viền 0 để giữ kích thước (``same'': $p=(k-1)/2$ với $s=1$) và không bỏ mất thông tin ở biên.
+    \item \textbf{Số bộ lọc $F$:} số bản đồ đặc trưng đầu ra, tức số mẫu khác nhau lớp có thể học. Số tham số của lớp: $(k\cdot k\cdot C_{in}+1)\cdot F$.
+\end{itemize}
+\textbf{Ví dụ:} ảnh $32\times32\times3$ (CIFAR-10), 32 bộ lọc $3\times3$, $p=1$, $s=1$ cho đầu ra $32\times32\times32$ với $(3\cdot3\cdot3+1)\cdot32=896$ tham số.
+\end{vdtraloi}
+
+\vdhoi{13}{Vì sao CNN hiệu quả cho bài toán phân loại ảnh? Giải thích cách CNN học đặc trưng ở các mức khác nhau, từ mẫu cơ bản đến cấu trúc phức tạp.}
+\begin{vdtraloi}
+\textbf{Lý do hiệu quả:}
+\begin{enumerate}
+    \item \textbf{Khai thác tính cục bộ:} điểm ảnh gần nhau có liên quan mạnh; kernel nhỏ nắm bắt quan hệ này.
+    \item \textbf{Chia sẻ trọng số:} một bộ phát hiện cạnh dùng được ở mọi vị trí, nên số tham số ít, ít quá khớp và có tính \emph{đồng biến với phép tịnh tiến}. Một lớp đầy đủ trên ảnh $224\times224\times3$ với 1000 nơ-ron cần khoảng 150 triệu trọng số, trong khi một lớp tích chập 64 bộ lọc $3\times3$ chỉ cần $1.792$.
+    \item \textbf{Pooling} tạo khả năng bất biến với dịch chuyển và biến dạng nhỏ.
+    \item \textbf{Học đặc trưng tự động} từ dữ liệu thay vì thiết kế đặc trưng thủ công (SIFT, HOG).
+\end{enumerate}
+\textbf{Học phân cấp:} vùng tiếp nhận tăng theo độ sâu, nên mỗi lớp tổ hợp đặc trưng của lớp trước:
+\begin{itemize}
+    \item Lớp đầu: cạnh, đường thẳng theo các hướng, vết màu (giống bộ lọc Gabor).
+    \item Lớp giữa: góc, đường cong, kết cấu, các phần như mắt, bánh xe.
+    \item Lớp sâu: đối tượng hoặc phần lớn đối tượng (khuôn mặt, con mèo), đủ trừu tượng để phân loại.
+\end{itemize}
+Zeiler và Fergus (2014) trực quan hóa các bản đồ đặc trưng và xác nhận sự phân cấp này.
+
+\textbf{Ví dụ MNIST:} lớp đầu phát hiện nét ngang, dọc, cong; lớp sau tổ hợp thành vòng tròn của số 0 hay nét móc của số 2.
+\end{vdtraloi}
+
+\vdhoi{14}{Mô tả quy trình phát triển một ứng dụng phân loại ảnh dựa trên CNN. Giải thích tiền xử lý ảnh, huấn luyện, kiểm định, suy luận và triển khai.}
+\begin{vdtraloi}
+\begin{enumerate}
+    \item \textbf{Dữ liệu:} thu thập và gán nhãn, kiểm tra cân bằng lớp, chia train/validation/test (CIFAR-10: 50.000 ảnh train, 10.000 ảnh test; tách thêm validation từ train).
+    \item \textbf{Tiền xử lý:} đưa về cùng kích thước, chuyển về tensor, chuẩn hóa điểm ảnh về $[0,1]$ hoặc theo trung bình và độ lệch chuẩn của tập train. \textbf{Tăng cường dữ liệu} chỉ trên train: lật ngang, cắt ngẫu nhiên, xoay nhẹ, với điều kiện phép biến đổi không làm đổi nhãn (không lật số 6 thành 9).
+    \item \textbf{Thiết kế mô hình:} CNN tự xây hoặc học chuyển giao từ mô hình tiền huấn luyện (ResNet, MobileNet) rồi tinh chỉnh.
+    \item \textbf{Huấn luyện:} categorical cross-entropy, Adam, mini-batch, có BatchNorm, dropout; theo dõi mất mát và accuracy trên train và validation.
+    \item \textbf{Kiểm định:} chọn siêu tham số, dừng sớm theo validation; xem ma trận nhầm lẫn để biết lớp nào hay bị nhầm (mèo và chó trong CIFAR-10).
+    \item \textbf{Kiểm thử:} đánh giá một lần trên test.
+    \item \textbf{Suy luận:} ảnh người dùng phải qua \emph{đúng} các bước tiền xử lý (trừ tăng cường), chạy \texttt{model.eval()} và \texttt{torch.no\_grad()}, lấy softmax và lớp có xác suất lớn nhất.
+    \item \textbf{Triển khai:} lưu trọng số và cấu hình tiền xử lý, viết API (FastAPI) nhận ảnh tải lên, kiểm tra định dạng và kích thước, trả nhãn và xác suất; đóng gói Docker; có thể chuyển sang ONNX hoặc lượng tử hóa để chạy nhanh hơn; giám sát độ chính xác trên dữ liệu thật.
+\end{enumerate}
+\end{vdtraloi}

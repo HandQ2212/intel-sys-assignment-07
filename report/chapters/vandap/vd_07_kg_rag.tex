@@ -1,0 +1,233 @@
+% Câu hỏi vấn đáp 19--28 (Phần 3: Knowledge Graphs, Neo4j and RAG), đề examination_50_questions_v2.
+% Ví dụ Cypher dùng đúng nhãn và loại quan hệ của knowledge/graph_entities.json trong Project Diabetes.
+\needspace{16\baselineskip}
+\subsection{Câu hỏi ôn tập vấn đáp: Đồ thị tri thức, Neo4j và RAG (Câu 19--28)}
+\label{sec:vandap-kg}
+
+\vdhoi{19}{Đồ thị tri thức là gì? Giải thích thực thể, quan hệ, thuộc tính và đặc tính. Cho ví dụ trong lĩnh vực tiểu đường.}
+\begin{vdtraloi}
+Đồ thị tri thức (Knowledge Graph, KG) biểu diễn tri thức dưới dạng mạng các \textbf{thực thể} (nút) nối với nhau bằng các \textbf{quan hệ} có kiểu và có hướng (cạnh), kèm ngữ nghĩa thống nhất (lược đồ hoặc ontology) để máy có thể truy vấn và suy luận.
+\begin{itemize}
+    \item \textbf{Thực thể:} đối tượng cụ thể hoặc khái niệm, có định danh và loại: \emph{Đái tháo đường típ 2} (Disease), \emph{HbA1c} (Test), \emph{Béo bụng} (RiskFactor), \emph{Khát nhiều} (Symptom).
+    \item \textbf{Quan hệ:} liên kết có hướng giữa hai thực thể: Béo bụng \texttt{INCREASES\_RISK\_OF} ĐTĐ típ 2; HbA1c \texttt{DIAGNOSES} Đái tháo đường.
+    \item \textbf{Thuộc tính (property):} cặp khóa--giá trị gắn trên nút hoặc cạnh: nút HbA1c có \texttt{name}, \texttt{aliases}; cạnh \texttt{DIAGNOSES} có \texttt{threshold = "$\ge$ 6,5\%"} và \texttt{source\_url}.
+    \item \textbf{Đặc tính (attribute):} thường dùng đồng nghĩa với thuộc tính; có thể phân biệt thuộc tính là giá trị dữ liệu (văn bản, số, ngày), trong khi quan hệ nối tới một thực thể khác. Ví dụ ``tuổi của bệnh nhân = 52'' là thuộc tính; ``bệnh nhân \texttt{HAS\_CONDITION} tăng huyết áp'' là quan hệ.
+\end{itemize}
+\textbf{Trong Project Diabetes:} KG có 91 thực thể thuộc 7 loại (Test 21, RiskFactor 19, Symptom 14, Complication 12, Prevention 12, Disease 9, Medication 4) và 132 quan hệ thuộc 17 loại; mỗi quan hệ ghi nguồn tài liệu.
+\end{vdtraloi}
+
+\vdhoi{20}{Giải thích cách biểu diễn tri thức bằng bộ ba chủ thể--vị từ--đối tượng. Xây dựng ít nhất năm bộ ba cho một đồ thị tri thức tiểu đường đơn giản.}
+\begin{vdtraloi}
+Mỗi dữ kiện là một bộ ba $(s,p,o)$:
+\begin{itemize}
+    \item \textbf{Chủ thể} $s$: thực thể được mô tả.
+    \item \textbf{Vị từ} $p$: loại quan hệ.
+    \item \textbf{Đối tượng} $o$: thực thể khác hoặc một giá trị.
+\end{itemize}
+Tập các bộ ba chính là tập cạnh có nhãn của đồ thị (mô hình RDF); các bộ ba có chung thực thể tự nối thành mạng nên có thể đi nhiều bước.
+
+\textbf{Các bộ ba lấy từ đồ thị của dự án:}
+\begin{enumerate}
+    \item (Đái tháo đường típ 2, \texttt{IS\_A}, Đái tháo đường)
+    \item (Tiền đái tháo đường, \texttt{PROGRESSES\_TO}, Đái tháo đường típ 2)
+    \item (Béo bụng, \texttt{INCREASES\_RISK\_OF}, Đái tháo đường típ 2)
+    \item (Đái tháo đường, \texttt{HAS\_SYMPTOM}, Khát nhiều)
+    \item (HbA1c, \texttt{DIAGNOSES}, Đái tháo đường) với thuộc tính cạnh ngưỡng $\ge 6{,}5\%$
+    \item (Đái tháo đường, \texttt{CAN\_CAUSE}, Bệnh thận đái tháo đường)
+    \item (Bệnh thận đái tháo đường, \texttt{MONITORED\_BY}, UACR)
+    \item (Vận động 150 phút mỗi tuần, \texttt{REDUCES\_RISK\_OF}, Đái tháo đường típ 2)
+\end{enumerate}
+\textbf{Suy luận:} từ bộ ba 6 và 7, hệ thống suy ra chuỗi ``người bệnh đái tháo đường nên được theo dõi UACR vì có nguy cơ bệnh thận'' mà không cần dữ kiện này được ghi trực tiếp.
+\end{vdtraloi}
+
+\vdhoi{21}{Neo4j là gì? Giải thích mô hình đồ thị thuộc tính (property graph). Nút, quan hệ và thuộc tính được lưu trữ và biểu diễn như thế nào?}
+\begin{vdtraloi}
+Neo4j là hệ quản trị cơ sở dữ liệu đồ thị gốc (native graph database), hỗ trợ giao dịch ACID, dùng ngôn ngữ truy vấn Cypher.
+
+Neo4j cài đặt \textbf{mô hình đồ thị thuộc tính có nhãn}:
+\begin{itemize}
+    \item \textbf{Nút (node):} có một hoặc nhiều \emph{nhãn} (label) chỉ loại, ví dụ \texttt{(:Entity:Test \{id:'hba1c', name:'HbA1c'\})}.
+    \item \textbf{Quan hệ (relationship):} luôn có \emph{đúng một kiểu}, có hướng, nối hai nút, ví dụ \texttt{-[:DIAGNOSES \{threshold:'...'\}]->}; có thể duyệt theo cả hai chiều.
+    \item \textbf{Thuộc tính:} cặp khóa--giá trị trên cả nút và quan hệ; kiểu dữ liệu gồm chuỗi, số, boolean, ngày giờ, danh sách. Neo4j~5 còn lưu được vector số thực, nên dự án lưu embedding 1024 chiều của bge-m3 trực tiếp trong thuộc tính \texttt{embedding} của nút \texttt{Document}.
+\end{itemize}
+\textbf{Lưu trữ:} bản Neo4j Community mà dự án dùng lưu nút, quan hệ và thuộc tính trong các tệp bản ghi kích thước cố định; bản ghi quan hệ chứa con trỏ tới nút đầu, nút cuối và các quan hệ kế tiếp của mỗi nút.
+
+Nhờ đó có \emph{index-free adjacency}: đi từ một nút sang láng giềng là theo con trỏ, chi phí không phụ thuộc kích thước toàn đồ thị, khác với phép JOIN trên bảng của CSDL quan hệ.
+
+\textbf{Chỉ mục} (RANGE, TEXT, VECTOR) và ràng buộc duy nhất dùng để tìm nút xuất phát nhanh; dự án tạo ràng buộc duy nhất trên \texttt{Document.id}, \texttt{Entity.id}, \texttt{Topic.name}.
+\end{vdtraloi}
+
+\vdhoi{22}{Giải thích ngôn ngữ truy vấn Cypher cơ bản. Viết truy vấn Cypher để tạo một Patient, một Disease và quan hệ giữa chúng, sau đó truy xuất thông tin tương ứng.}
+\begin{vdtraloi}
+Cypher là ngôn ngữ khai báo dựa trên \emph{so khớp mẫu} viết bằng ``nghệ thuật ASCII'': \texttt{()} là nút, \texttt{-[]->} là quan hệ có hướng, \texttt{:Label}, \texttt{\{key: value\}} là nhãn và thuộc tính.
+
+\textbf{Các mệnh đề chính:}
+\begin{itemize}
+    \item \texttt{CREATE}: tạo; \texttt{MERGE}: tạo nếu chưa có, dùng để nạp dữ liệu lặp lại an toàn;
+    \item \texttt{MATCH}: tìm mẫu; \texttt{WHERE}: lọc; \texttt{RETURN}: trả kết quả;
+    \item \texttt{SET}, \texttt{DELETE}: sửa, xóa; \texttt{WITH}: nối các bước;
+    \item \texttt{ORDER BY}, \texttt{LIMIT}: sắp xếp, giới hạn số dòng.
+\end{itemize}
+\textbf{Ví dụ:}
+\begin{lstlisting}[language={},caption={Tạo Patient, Disease, quan hệ và truy xuất},numbers=none]
+// 1. Create (MERGE avoids duplicates when re-run)
+MERGE (p:Patient {id: 'P001'})
+  SET p.name = 'Nguyen Van A', p.age = 52, p.bmi = 27.4
+MERGE (d:Disease {id: 'dtd-typ2'})
+  SET d.name = 'Type 2 diabetes'
+MERGE (p)-[r:HAS_DISEASE]->(d)
+  SET r.diagnosed_on = date('2025-03-10'), r.hba1c = 7.1;
+
+// 2. Retrieve the patient and the disease
+MATCH (p:Patient {id: 'P001'})-[r:HAS_DISEASE]->(d:Disease)
+RETURN p.name, p.age, d.name, r.diagnosed_on, r.hba1c;
+
+// 3. Reverse direction: all patients with this disease
+MATCH (p:Patient)-[:HAS_DISEASE]->(:Disease {id: 'dtd-typ2'})
+WHERE p.age >= 45
+RETURN p.id, p.name ORDER BY p.age DESC;
+\end{lstlisting}
+\textbf{Lưu ý:} truy vấn nên dùng tham số (\texttt{\$id}) thay vì ghép chuỗi để tránh tấn công chèn mã (Cypher injection) và để Neo4j tái sử dụng kế hoạch thực thi.
+\end{vdtraloi}
+
+\vdhoi{23}{Thiết kế một đồ thị tri thức đơn giản cho tiểu đường. Xác định các thực thể và quan hệ phù hợp giữa bệnh nhân, triệu chứng, yếu tố nguy cơ, chỉ số đo, bệnh và khuyến nghị.}
+\begin{vdtraloi}
+\textbf{Các loại nút:}
+\begin{itemize}
+    \item \texttt{Patient} (id, tuổi, giới) và \texttt{Measurement} (loại, giá trị, đơn vị, thời điểm);
+    \item \texttt{Test} (HbA1c, glucose lúc đói, OGTT), \texttt{Symptom}, \texttt{RiskFactor}, \texttt{Disease}, \texttt{Complication};
+    \item \texttt{Recommendation} (giảm cân, vận động 150 phút/tuần) và \texttt{Document} (nguồn).
+\end{itemize}
+
+\textbf{Các quan hệ:}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Từ & Quan hệ & Đến\\
+\midrule
+Patient & \texttt{HAS\_MEASUREMENT} & Measurement\\
+Measurement & \texttt{OF\_TEST} & Test\\
+Patient & \texttt{REPORTS} & Symptom\\
+Patient & \texttt{HAS\_RISK\_FACTOR} & RiskFactor\\
+Test & \texttt{DIAGNOSES} \{threshold\} & Disease\\
+Disease & \texttt{HAS\_SYMPTOM} & Symptom\\
+RiskFactor & \texttt{INCREASES\_RISK\_OF} & Disease\\
+Disease & \texttt{CAN\_CAUSE} & Complication\\
+Complication & \texttt{MONITORED\_BY} & Test\\
+Recommendation & \texttt{REDUCES\_RISK\_OF} & Disease / Complication\\
+Entity, Recommendation & \texttt{DESCRIBED\_IN} & Document\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Nguyên tắc thiết kế:}
+\begin{itemize}
+    \item Xuất phát từ câu hỏi cần trả lời.
+    \item Tách \emph{tri thức chung} (Test, Disease, RiskFactor: dùng chung cho mọi người) khỏi \emph{dữ liệu cá nhân} (Patient, Measurement: nhạy cảm, cần phân quyền).
+    \item Ngưỡng chẩn đoán đặt trên cạnh \texttt{DIAGNOSES} cùng nguồn (ADA hoặc Bộ Y tế) vì mỗi tổ chức có thể khác nhau.
+    \item Mỗi quan hệ có \texttt{source\_url}.
+\end{itemize}
+\textbf{Phần đã cài:} Project Diabetes đã cài phần tri thức chung (7 loại thực thể, 17 loại quan hệ, nối \texttt{DESCRIBED\_IN} tới 44 tài liệu); phần Patient và Measurement không được cài vì hệ thống không lưu hồ sơ người bệnh.
+\end{vdtraloi}
+
+\vdhoi{24}{Giải thích cách Neo4j hỗ trợ truy xuất và suy luận tri thức. Cho ví dụ duyệt nhiều quan hệ để lấy thông tin liên quan.}
+\begin{vdtraloi}
+Neo4j hỗ trợ truy xuất bằng so khớp mẫu và hỗ trợ \emph{suy luận} theo nghĩa suy ra tri thức gián tiếp từ đường đi: nếu A--B và B--C thì có thể trả lời câu hỏi về A và C.
+
+\textbf{Các công cụ:} mẫu nhiều bước, đường đi độ dài thay đổi \texttt{-[*1..3]->}, \texttt{shortestPath}, tổng hợp (\texttt{count}, \texttt{collect}) và thư viện thuật toán đồ thị GDS (PageRank, cộng đồng).
+
+\textbf{Ví dụ 1, nhiều bước:} người hỏi ``béo bụng dẫn đến biến chứng gì và theo dõi bằng xét nghiệm nào?''
+\begin{lstlisting}[language={},numbers=none]
+MATCH (r:RiskFactor {id:'beo-bung'})
+      -[:INCREASES_RISK_OF]->(d:Disease)
+MATCH (d)-[:IS_A*0..1]->(:Disease)-[:CAN_CAUSE]->(c:Complication)
+OPTIONAL MATCH (c)-[:MONITORED_BY]->(t:Test)
+RETURN d.name AS disease, c.name AS complication,
+       collect(t.name) AS tests;
+\end{lstlisting}
+\textbf{Đường đi:} Béo bụng $\rightarrow$ ĐTĐ típ 2 $\xrightarrow{\texttt{IS\_A}}$ Đái tháo đường $\rightarrow$ Bệnh thận ĐTĐ $\rightarrow$ UACR, eGFR.
+
+Không có cạnh trực tiếp ``béo bụng -- UACR'', nhưng đồ thị suy ra được qua bốn bước; \texttt{IS\_A} cho phép kế thừa: biến chứng của ``đái tháo đường'' cũng áp dụng cho ``típ 2''.
+
+\textbf{Ví dụ 2, độ dài thay đổi:}
+\begin{quote}\small\texttt{MATCH p=(:Disease \{id:'tien-dtd'\})-[*1..3]->(x) RETURN p}\end{quote}
+Truy vấn này liệt kê mọi tri thức trong vòng ba bước từ tiền đái tháo đường. Mỗi đường đi trả về có thể kèm \texttt{source\_url} của từng cạnh nên câu trả lời kiểm chứng được.
+
+\textbf{Lưu ý:} quan hệ không có trong đồ thị không có nghĩa là không tồn tại trong thực tế.
+\end{vdtraloi}
+
+\vdhoi{25}{Retrieval-Augmented Generation (RAG) là gì? Vì sao hệ thống RAG kết hợp truy xuất thông tin với mô hình ngôn ngữ lớn (LLM)?}
+\begin{vdtraloi}
+RAG (Lewis và cộng sự, 2020) là kiến trúc trong đó, trước khi sinh câu trả lời, hệ thống \textbf{truy xuất} các đoạn tài liệu liên quan từ kho tri thức bên ngoài rồi đưa chúng vào ngữ cảnh (prompt) để LLM \textbf{sinh} câu trả lời dựa trên các đoạn đó. Có thể viết $p(y\mid q)\approx p_{LLM}\big(y\mid q, \text{top-}k(q)\big)$.
+
+\textbf{Vì sao cần kết hợp:} LLM đơn thuần có bốn điểm yếu:
+\begin{enumerate}
+    \item \textbf{Ảo giác (hallucination):} sinh câu trôi chảy nhưng sai, nhất là với con số (ngưỡng đường huyết, liều thuốc).
+    \item \textbf{Tri thức đóng băng} tại thời điểm huấn luyện; hướng dẫn y khoa thay đổi (ADA cập nhật hằng năm).
+    \item \textbf{Thiếu tri thức chuyên ngành và địa phương}, ví dụ QĐ 5481/QĐ-BYT của Bộ Y tế Việt Nam.
+    \item \textbf{Không trích dẫn được nguồn}, khó kiểm chứng.
+\end{enumerate}
+Ngược lại, truy xuất đơn thuần chỉ trả về tài liệu chứ không trả lời đúng câu hỏi.
+
+\textbf{Lợi ích:} RAG kết hợp \emph{độ chính xác, khả năng cập nhật, truy vết nguồn} của truy xuất với \emph{khả năng hiểu và diễn đạt ngôn ngữ} của LLM, mà không cần tinh chỉnh (fine-tune) mô hình: muốn cập nhật tri thức chỉ cần thêm tài liệu vào kho.
+
+\textbf{Giới hạn:} RAG giảm nhưng không loại bỏ hoàn toàn ảo giác, nên vẫn cần kiểm tra đầu ra.
+\end{vdtraloi}
+
+\vdhoi{26}{Mô tả kiến trúc đầy đủ của một hệ thống RAG. Giải thích nạp tài liệu, chia đoạn, sinh embedding, lưu trữ vector, truy xuất và sinh câu trả lời.}
+\begin{vdtraloi}
+\textbf{Giai đoạn lập chỉ mục (offline):}
+\begin{enumerate}
+    \item \textbf{Nạp tài liệu (ingestion):} thu thập PDF, trang web, văn bản; trích chữ, làm sạch (bỏ số trang, ghép chữ bị tách), lưu siêu dữ liệu: tiêu đề, URL, trang, ngày, giấy phép, mã băm SHA-256 để biết tài liệu có đổi không.
+    \item \textbf{Chia đoạn (chunking):} cắt thành đoạn 200--1000 ký tự hoặc theo câu, đoạn văn, tiêu đề; có thể chồng lấn 10--20\% để không cắt rời ý. Đoạn quá dài làm loãng embedding, quá ngắn mất ngữ cảnh.
+
+    \emph{Trong dự án:} chia PDF QĐ 5481 theo mục, mỗi đoạn tối đa 1000 ký tự (bảng được tới 1500 để không cắt giữa bảng), giữ tên mục và số trang, được 197 đoạn.
+    \item \textbf{Sinh embedding:} mô hình mã hóa biến mỗi đoạn thành vector $\mathbf e\in\mathbb R^d$ sao cho đoạn gần nghĩa có vector gần nhau (dự án dùng bge-m3, $d=1024$, đa ngôn ngữ).
+    \item \textbf{Lưu trữ vector:} lưu vector cùng văn bản và siêu dữ liệu vào CSDL vector (FAISS, pgvector, Milvus) hoặc thuộc tính nút trong Neo4j; dùng chỉ mục ANN (HNSW) khi kho lớn.
+\end{enumerate}
+\textbf{Giai đoạn trả lời (online):}
+\begin{enumerate}\setcounter{enumi}{4}
+    \item \textbf{Truy xuất:} embed câu hỏi bằng \emph{cùng} mô hình, tính độ tương đồng cosine $\cos(\mathbf q,\mathbf e)=\frac{\mathbf q\cdot\mathbf e}{\lVert\mathbf q\rVert\lVert\mathbf e\rVert}$, lấy top-$k$ vượt ngưỡng; có thể kết hợp BM25 (hybrid) và xếp hạng lại (re-ranking).
+    \item \textbf{Tạo prompt:} ghép câu hỏi, các đoạn đã đánh số [1], [2], \dots{} và chỉ dẫn ``chỉ trả lời dựa trên nguồn, trích dẫn, nói không biết nếu nguồn không có''.
+    \item \textbf{Sinh và hậu kiểm:} LLM sinh câu trả lời kèm trích dẫn; kiểm tra lại (ví dụ con số có trong nguồn không) rồi trả cho người dùng cùng danh sách nguồn.
+\end{enumerate}
+\end{vdtraloi}
+
+\needspace{26\baselineskip}
+\vdhoi{27}{So sánh truy xuất theo từ khóa truyền thống, tìm kiếm tương đồng vector và truy xuất bằng đồ thị tri thức. Nêu ưu điểm và hạn chế của từng cách.}
+\begin{vdtraloi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2cm}YYY@{}}
+\toprule
+ & \textbf{Cách hoạt động} & \textbf{Ưu điểm} & \textbf{Hạn chế}\\
+\midrule
+Từ khóa (BM25, TF-IDF) & Chấm điểm theo tần suất từ trùng, trọng số IDF, chuẩn hóa độ dài & Nhanh, giải thích được, chính xác với mã, tên riêng, số (``QĐ 5481'', ``HbA1c'') & Không hiểu đồng nghĩa: ``tiểu đường'' và ``đái tháo đường''; nhạy với không dấu\\
+Vector (dense) & So cosine giữa embedding câu hỏi và đoạn & Hiểu ngữ nghĩa, đồng nghĩa, đa ngôn ngữ & Khó giải thích; dễ lẫn khái niệm gần (ngưỡng ``bình thường'' và ``mục tiêu điều trị''); cần chọn ngưỡng\\
+Đồ thị tri thức & Nhận thực thể trong câu hỏi, duyệt quan hệ bằng Cypher & Chính xác, có cấu trúc, đi nhiều bước, truy vết nguồn từng cạnh & Tốn công xây và bảo trì; chỉ trả lời được điều đã mô hình hóa; cần nhận diện thực thể\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ba cách bổ sung cho nhau, nên hệ thống thực tế thường kết hợp (hybrid retrieval, GraphRAG):
+\begin{itemize}
+    \item vector tìm đoạn văn gần nghĩa;
+    \item đồ thị cung cấp dữ kiện có cấu trúc và quan hệ nhiều bước;
+    \item từ khóa bắt chính xác thuật ngữ.
+\end{itemize}
+\textbf{Project Diabetes} dùng vector và đồ thị; truy xuất đồ thị chỉ chạy khi vector đã tìm được nguồn vượt ngưỡng (cổng liên quan), để câu hỏi ngoài chủ đề không lọt qua đồ thị.
+\end{vdtraloi}
+
+\vdhoi{28}{Làm thế nào để tích hợp đồ thị tri thức Neo4j và RAG vào một trợ lý thông minh về tiểu đường? Giải thích cách hệ thống truy xuất tri thức liên quan và sinh câu trả lời có căn cứ.}
+\begin{vdtraloi}
+\textbf{Thiết kế một kho chung:} Neo4j lưu cả đồ thị thực thể y khoa (\texttt{Entity}) lẫn tài liệu (\texttt{Document} có thuộc tính \texttt{embedding}), nối bằng \texttt{(Entity)-[:DESCRIBED\_IN]->(Document)} và \texttt{(Document)-[:ABOUT]->(Topic)}. Một ngôn ngữ (Cypher) phục vụ cả tìm vector lẫn duyệt quan hệ.
+
+\textbf{Luồng xử lý một câu hỏi} (đã cài trong Project Diabetes):
+\begin{enumerate}
+    \item \textbf{Kiểm tra an toàn trước:} câu cấp cứu, xin liều thuốc, thông tin cá nhân, tấn công prompt bị chặn bằng luật, không đi tới LLM.
+    \item \textbf{Truy xuất vector:} chuẩn hóa câu hỏi (khôi phục dấu), embed bằng bge-m3, chạy Cypher \texttt{vector.similarity.cosine}; hàm này trả điểm trong $[0,1]$ nên đổi về cosine bằng $2s-1$; giữ tối đa 3 đoạn có điểm $\ge 0{,}53$ (riêng đoạn PDF Bộ Y tế phải $\ge 0{,}60$ để câu ngoài chủ đề không lọt vào).
+    \item \textbf{Truy xuất đồ thị:} nhận thực thể trong câu hỏi theo tên và bí danh (``béo bụng'', ``vòng eo lớn''), lấy tối đa 10 quan hệ liên quan kèm ngưỡng và nguồn, và tối đa 2 tài liệu nối qua \texttt{DESCRIBED\_IN}.
+    \item \textbf{Sinh có căn cứ:} đưa các đoạn văn, dữ kiện đồ thị và kết quả tính vào prompt; LLM chỉ được dùng những gì có ở đó và viết theo giọng bác sĩ nói với người bệnh, không ghi nguồn trong câu trả lời. Không có đoạn nào phù hợp thì nói là chưa đủ thông tin.
+    \item \textbf{Hậu kiểm:} câu có con số không nằm trong tài liệu, hoặc số đúng mà gắn sai mức, thì bị bỏ. Tài liệu đã đọc và các bước đã chạy xem được trong phần ``Các bước xử lý'' ở trang quản lý.
+\end{enumerate}
+\textbf{Vai trò của hai bên:} đồ thị giúp trả lời chính xác các câu hỏi quan hệ (``béo bụng có làm tăng nguy cơ không'', ``ngưỡng HbA1c chẩn đoán''), còn RAG văn bản bổ sung giải thích chi tiết.
+
+Câu trả lời luôn mang tính giáo dục, không thay chẩn đoán của bác sĩ.
+\end{vdtraloi}

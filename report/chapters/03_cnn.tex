@@ -252,14 +252,14 @@ model = SimpleCNN_CIFAR()
 \subsubsection{Mô tả Dữ liệu}
 MNIST (Modified National Institute of Standards and Technology) là tập dữ liệu hình ảnh kinh điển nhất trong cộng đồng học sâu dùng để phân loại chữ số viết tay.
 \begin{itemize}
-    \item \textbf{Liên kết (Link):} \url{http://yann.lecun.com/exdb/mnist/}
+    \item \textbf{Liên kết (Link):} \url{https://huggingface.co/datasets/ylecun/mnist}
     \item \textbf{Kích thước (Size):} Chứa 70,000 ảnh xám (grayscale) kích thước $28 \times 28$ pixel. Bao gồm 60,000 ảnh tập huấn luyện và 10,000 ảnh tập kiểm thử.
     \item \textbf{Phân phối (Distribution):} Chứa các chữ số từ 0 đến 9. Dữ liệu khá cân bằng (mỗi lớp có khoảng hơn 6000 mẫu trong tập train).
     \item \textbf{Phân tích (Analysis):} Dữ liệu chỉ có 1 kênh màu (grayscale). Các chữ số được đặt ở trung tâm khung hình. Độ phức tạp của bài toán tương đối thấp so với CIFAR-10. Các mô hình CNN đơn giản có thể dễ dàng đạt độ chính xác trên 99\% trên tập dữ liệu này. Nó phù hợp để dùng làm Proof-of-Concept cho các kiến trúc mạng mới.
 \end{itemize}
 
 \subsubsection{Cài đặt Tích chập - Từ cơ bản (NumPy)}
-Áp dụng cùng các hàm `conv2d_forward` và `max_pool_forward` đã định nghĩa ở phần trước, với ảnh đầu vào MNIST có $C=1$ thay vì $C=3$.
+Áp dụng cùng các hàm \texttt{conv2d\_forward} và \texttt{max\_pool\_forward} đã định nghĩa ở phần trước, với ảnh đầu vào MNIST có $C=1$ thay vì $C=3$.
 
 \subsubsection{Triển khai trên Keras (MNIST)}
 
@@ -329,7 +329,7 @@ model_mnist_pt = SimpleCNN_MNIST()
 \subsubsection{Mô tả Dữ liệu}
 Bên cạnh ảnh 2 chiều, mạng nơ-ron tích chập hoàn toàn có thể được ứng dụng cho dữ liệu 1 chiều (1D Convolution) như tín hiệu sinh học, âm thanh, chuỗi thời gian hay dữ liệu dạng bảng. Ở đây ta xem xét bài toán phân loại chuẩn đoán bệnh tiểu đường (Diabetes) sử dụng dữ liệu 1 chiều, điển hình là bộ dữ liệu Pima Indians Diabetes Database.
 \begin{itemize}
-    \item \textbf{Liên kết (Link):} \url{https://www.kaggle.com/uciml/pima-indians-diabetes-database} (Được xem như dữ liệu dạng bảng 1D).
+    \item \textbf{Liên kết (Link):} \url{https://www.openml.org/d/37} (Được xem như dữ liệu dạng bảng 1D).
     \item \textbf{Kích thước (Size):} Gồm 768 bệnh nhân (mẫu) với 8 đặc trưng/biến dự đoán lâm sàng (như số lần mang thai, nồng độ glucose, huyết áp, độ dày nếp gấp da, insulin, BMI, chức năng di truyền tiểu đường, độ tuổi).
     \item \textbf{Phân phối (Distribution):} Có 2 lớp: Mắc bệnh (Positive - lớp 1, 268 mẫu) và Không mắc bệnh (Negative - lớp 0, 500 mẫu). Dữ liệu khá mất cân bằng.
     \item \textbf{Phân tích (Analysis):} Dữ liệu này vốn là dữ liệu dạng bảng, nhưng ta có thể biểu diễn mỗi mẫu như một chuỗi 1D (sequence) có chiều dài bằng 8, và số kênh (channels) bằng 1. Việc áp dụng Conv1D trên dữ liệu này giúp mạng tự động học được tổ hợp các nhóm đặc trưng gần kề nhau một cách hiệu quả hơn so với mạng Fully Connected truyền thống.

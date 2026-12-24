@@ -1,0 +1,91 @@
+% Câu hỏi vấn đáp 15--18 (Phần 2: RNN và LSTM), đề examination_50_questions_v2.
+\needspace{16\baselineskip}
+\subsection{Câu hỏi ôn tập vấn đáp: RNN và LSTM (Câu 15--18)}
+\label{sec:vandap-rnn}
+
+\vdhoi{15}{Mạng nơ-ron hồi quy (RNN) là gì? Giải thích trạng thái ẩn và cách thông tin được lan truyền qua một chuỗi.}
+\begin{vdtraloi}
+RNN là mạng nơ-ron xử lý dữ liệu tuần tự $x_1,\dots,x_T$ bằng cách dùng lại \emph{cùng một bộ trọng số} ở mọi bước thời gian và giữ một \textbf{trạng thái ẩn} $h_t$ đóng vai trò bộ nhớ tóm tắt quá khứ:
+\begin{equation*}
+h_t=\tanh\!\big(W_{xh}x_t+W_{hh}h_{t-1}+b_h\big),\qquad \hat y_t=W_{hy}h_t+b_y .
+\end{equation*}
+\textbf{Lan truyền thông tin:} ở mỗi bước, $h_t$ kết hợp đầu vào hiện tại $x_t$ với trạng thái trước $h_{t-1}$; vì $h_{t-1}$ lại phụ thuộc $h_{t-2}$, nên $h_t$ về nguyên tắc chứa thông tin của toàn bộ $x_1..x_t$.
+
+Khi ``trải'' (unroll) theo thời gian, RNN là một mạng sâu $T$ lớp có chung trọng số, và được huấn luyện bằng lan truyền ngược theo thời gian (BPTT).
+
+\textbf{Các dạng:}
+\begin{itemize}
+    \item nhiều--một: cửa sổ 30 ngày giá AMZN $\rightarrow$ giá ngày 31;
+    \item nhiều--nhiều: gán nhãn từng từ;
+    \item một--nhiều: sinh chú thích ảnh.
+\end{itemize}
+\textbf{Ví dụ:} với cửa sổ giá đã chuẩn hóa $[0{,}52;\,0{,}55;\,0{,}53]$, RNN đọc lần lượt từng giá, cập nhật $h_1,h_2,h_3$ và dùng $h_3$ để dự báo giá tiếp theo.
+\end{vdtraloi}
+
+\vdhoi{16}{Hiện tượng gradient biến mất và gradient bùng nổ trong RNN là gì? Vì sao chúng ảnh hưởng đến việc học phụ thuộc dài hạn?}
+\begin{vdtraloi}
+Theo BPTT, gradient của mất mát ở bước $t$ đối với trạng thái ở bước $k<t$ chứa tích
+\begin{equation*}
+\frac{\partial h_t}{\partial h_k}=\prod_{j=k+1}^{t}\frac{\partial h_j}{\partial h_{j-1}}=\prod_{j=k+1}^{t}\operatorname{diag}\!\big(1-h_j^2\big)\,W_{hh}.
+\end{equation*}
+\begin{itemize}
+    \item \textbf{Gradient biến mất:} nếu chuẩn của các thừa số nhỏ hơn 1 (giá trị kỳ dị lớn nhất của $W_{hh}$ nhỏ hơn 1, trong khi đạo hàm $\tanh'\le1$), tích giảm theo cấp số mũ, ví dụ $0{,}9^{50}\approx0{,}005$. Thông tin từ 50 bước trước gần như không đóng góp gradient, mô hình không học được phụ thuộc xa.
+    \item \textbf{Gradient bùng nổ:} nếu chuẩn lớn hơn 1, ví dụ $1{,}1^{50}\approx117$, gradient rất lớn làm tham số nhảy mạnh, mất mát thành NaN.
+\end{itemize}
+\textbf{Ảnh hưởng tới phụ thuộc dài hạn:} để học quan hệ giữa $x_k$ và $y_t$ khi $t-k$ lớn, tín hiệu sai số phải đi ngược qua $t-k$ bước; tín hiệu này hoặc tắt dần hoặc bùng nổ, nên RNN cơ bản thực tế chỉ nhớ được khoảng vài chục bước.
+
+\textbf{Khắc phục:}
+\begin{itemize}
+    \item \textbf{Bùng nổ:} cắt gradient (gradient clipping).
+    \item \textbf{Biến mất:} dùng LSTM/GRU, khởi tạo trực giao, ReLU, chuẩn hóa lớp, hoặc cơ chế chú ý (attention).
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{17}{Trình bày kiến trúc LSTM. Mô tả chức năng của cổng quên, cổng vào, cổng ra, trạng thái ô nhớ (cell state) và trạng thái ẩn.}
+\begin{vdtraloi}
+LSTM (Hochreiter và Schmidhuber, 1997) thêm một \textbf{trạng thái ô nhớ} $c_t$ và ba cổng sigmoid điều khiển dòng thông tin. Với $[h_{t-1},x_t]$ là ghép hai vector:
+\begin{align*}
+f_t&=\sigma(W_f[h_{t-1},x_t]+b_f) &&\text{cổng quên: giữ bao nhiêu phần của } c_{t-1}\\
+i_t&=\sigma(W_i[h_{t-1},x_t]+b_i) &&\text{cổng vào: ghi bao nhiêu thông tin mới}\\
+\tilde c_t&=\tanh(W_c[h_{t-1},x_t]+b_c) &&\text{nội dung ứng viên}\\
+c_t&=f_t\odot c_{t-1}+i_t\odot\tilde c_t &&\text{cập nhật ô nhớ}\\
+o_t&=\sigma(W_o[h_{t-1},x_t]+b_o) &&\text{cổng ra: lộ ra bao nhiêu}\\
+h_t&=o_t\odot\tanh(c_t) &&\text{trạng thái ẩn}
+\end{align*}
+\begin{itemize}
+    \item \textbf{Cell state $c_t$:} ``băng chuyền'' bộ nhớ dài hạn, chỉ bị biến đổi bởi phép nhân và cộng từng phần tử.
+    \item \textbf{Hidden state $h_t$:} bộ nhớ ngắn hạn, là đầu ra tại bước $t$ và được dùng cho dự báo.
+    \item \textbf{Cổng quên:} xóa thông tin cũ không còn liên quan (ví dụ xu hướng giá đã đảo chiều).
+    \item \textbf{Cổng vào:} quyết định ghi thông tin mới.
+    \item \textbf{Cổng ra:} quyết định phần bộ nhớ dùng cho đầu ra hiện tại.
+\end{itemize}
+\textbf{Vì sao giảm gradient biến mất:} $\partial c_t/\partial c_{t-1}=f_t$ (bỏ qua các đường gián tiếp); khi $f_t\approx1$, gradient đi qua nhiều bước mà gần như không suy giảm.
+
+\textbf{Số tham số:} mỗi lớp LSTM có $4\big(n_h(n_h+n_x)+n_h\big)$ tham số, gấp 4 lần RNN cùng kích thước. GRU là biến thể gọn hơn với 2 cổng (cập nhật, đặt lại).
+\end{vdtraloi}
+
+\vdhoi{18}{So sánh RNN, LSTM và CNN về điểm mạnh, hạn chế và ứng dụng phù hợp. Giải thích vì sao RNN hoặc LSTM có thể phù hợp cho dự báo chuỗi thời gian giá cổ phiếu.}
+\begin{vdtraloi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.2cm}YYY@{}}
+\toprule
+ & \textbf{Điểm mạnh} & \textbf{Hạn chế} & \textbf{Ứng dụng}\\
+\midrule
+RNN & Đơn giản, ít tham số, xử lý chuỗi độ dài thay đổi & Gradient biến mất/bùng nổ, nhớ ngắn, tính tuần tự khó song song & Chuỗi ngắn, cảm biến\\
+LSTM & Nhớ phụ thuộc dài nhờ cổng và cell state; ổn định hơn khi huấn luyện & Gấp 4 lần tham số RNN, chậm, vẫn tuần tự & Dự báo chuỗi thời gian, văn bản, giọng nói\\
+CNN & Song song tốt, chia sẻ trọng số, trích đặc trưng cục bộ rất tốt & Vùng nhìn hữu hạn theo kernel và độ sâu; không có bộ nhớ trạng thái & Ảnh, tín hiệu 1D, mẫu ngắn hạn trong chuỗi\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Vì sao RNN/LSTM hợp với dự báo giá cổ phiếu:} \begin{itemize}
+    \item Giá là chuỗi có thứ tự, giá trị hiện tại phụ thuộc mạnh vào lịch sử (tự tương quan cao như đã phân tích với AMZN).
+    \item LSTM nhận cửa sổ $w$ ngày, giữ trạng thái và tự học xu hướng, chu kỳ, mức biến động mà không cần thiết kế đặc trưng trễ thủ công.
+    \item Nhận được nhiều biến đầu vào (Open, High, Low, Volume).
+\end{itemize}
+
+\textbf{Lưu ý khi bảo vệ:} giá cổ phiếu gần với bước ngẫu nhiên nên dự báo ngây thơ $\hat P_{t+1}=P_t$ là đường cơ sở rất mạnh; LSTM chỉ có giá trị khi thắng đường cơ sở này trên tập test chia theo thời gian, với bộ chuẩn hóa chỉ fit trên train.
+
+\textbf{Số đo thật của em:} ứng dụng cổ phiếu dùng RNN, chia theo thời gian, bộ chuẩn hóa chỉ học trên train. Trên tập test, RNN sai trung bình 21,8 USD, còn dự báo ngây thơ chỉ sai 2,3 USD, tức là mô hình \emph{chưa} thắng đường cơ sở (giải thích ở câu 41). Em chưa huấn luyện LSTM để so sánh nên không kết luận LSTM tốt hơn.
+
+\textbf{Hướng kết hợp:} có thể kết hợp CNN 1D trích mẫu ngắn hạn rồi LSTM mô hình hóa phụ thuộc dài.
+\end{vdtraloi}

@@ -1,0 +1,235 @@
+% Câu hỏi vấn đáp 29--38 (Phần 4: Intelligent Agents and Multi-Agent Systems), đề examination_50_questions_v2.
+\needspace{16\baselineskip}
+\subsection{Câu hỏi ôn tập vấn đáp: Agent thông minh và hệ đa Agent (Câu 29--38)}
+\label{sec:vandap-mas}
+
+\vdhoi{29}{Agent thông minh là gì? Giải thích các khái niệm môi trường, nhận thức, trạng thái, hành động, mục tiêu và ra quyết định.}
+\begin{vdtraloi}
+Theo Russell và Norvig, \textbf{Agent} là bất cứ thứ gì \emph{nhận thức} môi trường qua cảm biến và \emph{tác động} lên môi trường qua cơ cấu chấp hành.
+
+Agent \textbf{thông minh (hợp lý)} chọn hành động được kỳ vọng tối đa hóa thước đo hiệu năng dựa trên chuỗi nhận thức và tri thức sẵn có.
+
+Wooldridge và Jennings (1995) nêu bốn tính chất: tự chủ, phản ứng, chủ động hướng mục tiêu, và khả năng xã hội.
+
+\textbf{Các khái niệm:}
+\begin{itemize}
+    \item \textbf{Môi trường:} thế giới Agent hoạt động, được phân loại theo: quan sát đầy đủ hay một phần, tất định hay ngẫu nhiên, tĩnh hay động, rời rạc hay liên tục, một hay nhiều Agent.
+    \item \textbf{Nhận thức (percept):} dữ liệu đầu vào tại một thời điểm: câu hỏi người dùng, chỉ số xét nghiệm, giá cổ phiếu.
+    \item \textbf{Trạng thái:} biểu diễn bên trong về tình hình hiện tại, cập nhật từ nhận thức và lịch sử (bộ nhớ) khi môi trường chỉ quan sát được một phần.
+    \item \textbf{Hành động:} việc Agent làm để thay đổi môi trường: trả lời, gọi công cụ, chặn yêu cầu, gợi ý chủ đề.
+    \item \textbf{Mục tiêu:} trạng thái mong muốn hoặc hàm tiện ích/phần thưởng cần tối đa.
+    \item \textbf{Ra quyết định:} ánh xạ (chính sách) từ trạng thái sang hành động, cài bằng luật, tìm kiếm và lập kế hoạch, mô hình học được hoặc LLM.
+\end{itemize}
+\textbf{Ví dụ:} Rule Agent trong dự án nhận câu hỏi (nhận thức), xác định câu đó có dấu hiệu cấp cứu không (trạng thái), mục tiêu là an toàn người dùng, và quyết định chặn kèm hướng dẫn gọi 115 (hành động).
+\end{vdtraloi}
+
+\vdhoi{30}{Mô tả kiến trúc tổng quát của một Agent thông minh. Vai trò của đầu vào, xử lý bên trong, tri thức, cơ chế quyết định và đầu ra là gì?}
+\begin{vdtraloi}
+Kiến trúc tổng quát là vòng lặp \textbf{nhận thức $\rightarrow$ suy luận $\rightarrow$ hành động}:
+\begin{itemize}
+    \item \textbf{Đầu vào (bộ cảm nhận):} thu nhận và chuẩn hóa dữ liệu từ môi trường: văn bản, số đo, thông điệp của Agent khác; kiểm tra hợp lệ (đơn vị, miền giá trị).
+    \item \textbf{Xử lý bên trong:} cập nhật trạng thái niềm tin từ nhận thức mới và trạng thái cũ, trích đặc trưng, nhận diện thực thể, ý định.
+    \item \textbf{Tri thức:} kiến thức miền và mô hình thế giới: luật, cơ sở tri thức, đồ thị tri thức, mô hình học máy đã huấn luyện, bộ nhớ hội thoại.
+    \item \textbf{Cơ chế quyết định:} chọn hành động theo mục tiêu, bằng một trong các cách:
+\begin{itemize}
+    \item luật điều kiện--hành động (Agent phản xạ);
+    \item tìm kiếm hoặc lập kế hoạch (Agent dựa mục tiêu);
+    \item tối đa tiện ích kỳ vọng (Agent dựa tiện ích);
+    \item chính sách học được (học tăng cường);
+    \item LLM suy luận và gọi công cụ (ReAct).
+\end{itemize}
+    \item \textbf{Đầu ra (cơ cấu chấp hành):} thực hiện hành động: trả lời, gọi API hoặc công cụ, gửi thông điệp cho Agent khác.
+\end{itemize}
+\textbf{Các mô hình kinh điển:} Agent phản xạ đơn, phản xạ có mô hình, dựa mục tiêu, dựa tiện ích, Agent học; kiến trúc BDI (Belief--Desire--Intention) đã trình bày ở chương này.
+
+Thêm một \textbf{thành phần học} để cải thiện quyết định từ phản hồi.
+\end{vdtraloi}
+
+\vdhoi{31}{Phân biệt hệ thống một Agent với hệ đa Agent (MAS). Những bài toán nào được giải quyết hiệu quả hơn bằng nhiều Agent hợp tác?}
+\begin{vdtraloi}
+\textbf{Một Agent:} một thực thể duy nhất nhận thức, ra quyết định và hành động; môi trường chỉ có nó là chủ thể chủ động. Hệ này dễ thiết kế và gỡ lỗi nhưng mọi năng lực dồn vào một chỗ, khó mở rộng, một điểm lỗi.
+
+\textbf{Hệ đa Agent:} nhiều Agent tự chủ cùng hoạt động trong một môi trường, mỗi Agent có góc nhìn và năng lực cục bộ, tương tác bằng giao tiếp, hợp tác hoặc cạnh tranh. Môi trường trở nên động và không tất định từ góc nhìn của từng Agent vì các Agent khác cũng hành động.
+
+\textbf{Bài toán phù hợp với MAS:}
+\begin{itemize}
+    \item Bài toán \textbf{phân rã được} thành nhiệm vụ cần chuyên môn khác nhau: kiểm tra an toàn, truy xuất tài liệu, truy vấn đồ thị, dự đoán, sinh câu trả lời.
+    \item Bài toán \textbf{phân tán tự nhiên}: dữ liệu, tài nguyên hoặc quyền quyết định nằm ở nhiều nơi (lưới điện, chuỗi cung ứng, robot nhóm, giao thông).
+    \item Cần \textbf{song song} để giảm thời gian, \textbf{bền vững} (một Agent lỗi thì Agent khác thay thế), \textbf{mở rộng} (thêm Agent mới mà không viết lại hệ).
+    \item Cần \textbf{kiểm tra chéo}: một Agent sinh, Agent khác kiểm định (giảm ảo giác của LLM).
+    \item Mô phỏng hệ có nhiều chủ thể có lợi ích riêng: đấu giá, thương lượng, thị trường.
+\end{itemize}
+Không nên dùng MAS chỉ vì ``thời thượng'': nếu một pipeline tuần tự giải được bài toán thì thêm Agent chỉ tăng chi phí giao tiếp.
+\end{vdtraloi}
+
+\vdhoi{32}{Trình bày kiến trúc của hệ đa Agent. Mô tả vai trò Agent, giao tiếp, điều phối, hợp tác và phân công nhiệm vụ.}
+\begin{vdtraloi}
+\begin{itemize}
+    \item \textbf{Vai trò:} mỗi Agent có trách nhiệm, đầu vào, đầu ra và công cụ được phép dùng; định nghĩa rõ vai trò giúp tránh chồng chéo (ví dụ Knowledge Agent chỉ truy xuất, không sinh câu trả lời).
+    \item \textbf{Giao tiếp:} trao đổi thông điệp có cấu trúc (JSON, ngôn ngữ ACL như FIPA-ACL với các hành vi ngôn ngữ \texttt{request}, \texttt{inform}, \texttt{propose}) hoặc qua trạng thái/bảng đen dùng chung.
+    \item \textbf{Điều phối (coordination):} quản lý sự phụ thuộc giữa các hành động: thứ tự thực hiện, đồng bộ, tránh xung đột tài nguyên; có thể tập trung (một coordinator) hoặc phân tán (theo giao thức).
+    \item \textbf{Hợp tác (cooperation):} các Agent cùng hướng tới mục tiêu chung, chia sẻ kết quả trung gian; khác với cạnh tranh, nơi các Agent có mục tiêu riêng và cần thương lượng.
+    \item \textbf{Phân công nhiệm vụ:} phân rã nhiệm vụ lớn thành nhiệm vụ con và giao cho Agent phù hợp, bằng định tuyến tĩnh theo luật, Contract Net (quản lý thông báo nhiệm vụ, các Agent gửi đề xuất, quản lý chọn và trao hợp đồng), đấu giá, hoặc để một LLM lập kế hoạch.
+\end{itemize}
+\textbf{Ví dụ trong Project Diabetes:}
+\begin{itemize}
+    \item Coordinator là đồ thị LangGraph; các Agent là các nút của đồ thị.
+    \item Các Agent giao tiếp qua trạng thái dùng chung \texttt{CoordinatorState}.
+    \item Phân công bằng cạnh có điều kiện: kết quả của Rule Agent quyết định đi tới nhánh chặn, trò chuyện hay Planner Agent; sau đó Coordinator gọi lần lượt các Agent mà Planner đã chọn.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{33}{Kiến trúc đa Agent tập trung, phi tập trung và phân cấp khác nhau thế nào? Thảo luận ưu và nhược điểm của từng kiến trúc.}
+\begin{vdtraloi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}YYY@{}}
+\toprule
+ & \textbf{Đặc điểm} & \textbf{Ưu điểm} & \textbf{Nhược điểm}\\
+\midrule
+Tập trung & Một coordinator (orchestrator) nhận yêu cầu, giao việc và tổng hợp kết quả & Dễ thiết kế, dễ kiểm soát và truy vết, nhất quán, dễ đảm bảo an toàn & Điểm lỗi đơn, nút cổ chai khi tải lớn, khó mở rộng\\
+Phi tập trung & Các Agent ngang hàng tự thương lượng, không có điều khiển trung tâm & Bền vững, mở rộng tốt, không có nút cổ chai & Khó dự đoán hành vi tổng thể, chi phí giao tiếp cao, khó gỡ lỗi, có thể không hội tụ\\
+Phân cấp & Cây quản lý: Agent cấp trên phân rã và giao cho nhóm cấp dưới, mỗi nhóm có trưởng nhóm & Cân bằng kiểm soát và mở rộng; phân rã bài toán lớn tự nhiên & Độ trễ qua nhiều tầng; lỗi ở cấp trên lan xuống; thiết kế phức tạp hơn\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Project Diabetes chọn \textbf{tập trung} vì:
+\begin{itemize}
+    \item số Agent nhỏ (9, kể cả Coordinator), luồng xử lý chủ yếu tuần tự;
+    \item yêu cầu y tế cần kiểm soát và truy vết chặt (Rule Agent luôn chạy trước);
+    \item chạy trên một máy với LLM 4B nên không cần phân tán.
+\end{itemize}
+Khi hệ lớn lên (nhiều nguồn dữ liệu, nhiều bệnh viện) có thể chuyển sang phân cấp.
+\end{vdtraloi}
+
+\vdhoi{34}{Giải thích cách các Agent giao tiếp và trao đổi thông tin. Mô tả giao tiếp dựa trên thông điệp, tri thức dùng chung và ủy thác nhiệm vụ.}
+\begin{vdtraloi}
+\begin{itemize}
+    \item \textbf{Giao tiếp bằng thông điệp:} Agent gửi thông điệp trực tiếp hoặc qua hàng đợi (message broker: RabbitMQ, Kafka). Thông điệp chuẩn FIPA-ACL gồm người gửi, người nhận, hành vi ngôn ngữ (\texttt{inform}, \texttt{request}, \texttt{agree}, \texttt{refuse}), nội dung, ontology và mã hội thoại.
+
+    \emph{Ưu điểm:} tách rời các Agent, chạy bất đồng bộ, phân tán.
+
+    \emph{Nhược điểm:} phải định nghĩa giao thức, xử lý mất hoặc trùng thông điệp, thời gian chờ.
+    \item \textbf{Tri thức dùng chung:} các Agent đọc và ghi vào một không gian chung: kiến trúc bảng đen (blackboard), cơ sở dữ liệu, trạng thái chia sẻ.
+
+    \emph{Ưu điểm:} đơn giản, mọi Agent thấy cùng dữ liệu.
+
+    \emph{Nhược điểm:} cần kiểm soát truy cập đồng thời, các Agent phụ thuộc lược đồ chung.
+
+    \emph{Dự án dùng cách này:} \texttt{CoordinatorState} (câu hỏi, kết quả luật, chỉ số đã biết, kế hoạch, nguồn truy xuất, câu trả lời, trace) truyền qua các nút LangGraph; Neo4j là kho tri thức chung của Knowledge Agent và Knowledge Graph Agent.
+    \item \textbf{Ủy thác nhiệm vụ:} một Agent giao nhiệm vụ con cho Agent khác có năng lực phù hợp và nhận kết quả về (Contract Net, gọi công cụ, gọi Agent con như một hàm).
+
+    \emph{Cần xác định} rõ đầu vào, đầu ra, thời hạn, quyền hạn và cách xử lý khi thất bại.
+\end{itemize}
+\textbf{Ví dụ ủy thác:} Coordinator giao câu hỏi cho Knowledge Agent; Knowledge Agent trả danh sách nguồn có điểm; Coordinator chuyển nguồn cho Response Agent sinh câu trả lời.
+\end{vdtraloi}
+
+\vdhoi{35}{Học tăng cường là gì? Giải thích các khái niệm trạng thái, hành động, phần thưởng, chính sách và môi trường. Agent học qua tương tác như thế nào?}
+\begin{vdtraloi}
+Học tăng cường (Reinforcement Learning, RL) là cách Agent học hành vi tối ưu bằng \emph{thử và sai} khi tương tác với môi trường, chỉ dựa vào tín hiệu phần thưởng.
+\begin{itemize}
+    \item \textbf{Môi trường:} hệ thống Agent tác động vào, trả về trạng thái mới và phần thưởng.
+    \item \textbf{Trạng thái $s_t$:} mô tả tình hình tại thời điểm $t$.
+    \item \textbf{Hành động $a_t$:} lựa chọn của Agent trong tập hành động cho phép.
+    \item \textbf{Phần thưởng $r_{t+1}$:} số vô hướng đánh giá ngay hành động vừa làm. Mục tiêu là tối đa hóa \emph{lợi tức} $G_t=\sum_{k\ge0}\gamma^k r_{t+k+1}$, $\gamma\in[0,1)$.
+    \item \textbf{Chính sách $\pi(a\mid s)$:} quy tắc chọn hành động theo trạng thái.
+\end{itemize}
+\textbf{Học qua tương tác:} vòng lặp quan sát $s_t$ $\rightarrow$ chọn $a_t$ $\rightarrow$ nhận $r_{t+1}, s_{t+1}$ $\rightarrow$ cập nhật ước lượng giá trị hoặc chính sách. Q-learning cập nhật
+\begin{equation*}
+Q(s_t,a_t)\leftarrow Q(s_t,a_t)+\alpha\big[r_{t+1}+\gamma\max_{a'}Q(s_{t+1},a')-Q(s_t,a_t)\big].
+\end{equation*}
+Agent cân bằng \emph{khám phá} (thử hành động mới, $\varepsilon$-greedy) và \emph{khai thác} (chọn hành động tốt nhất đã biết).
+
+DQN thay bảng $Q$ bằng mạng nơ-ron, dùng bộ nhớ phát lại và mạng mục tiêu để ổn định.
+
+\textbf{Ví dụ:} Learning Agent của dự án dùng DQN, mỗi tập tối đa 4 bước:
+\begin{itemize}
+    \item \textbf{Trạng thái:} vector nhị phân 4 chiều (1 = chủ đề giáo dục còn cần học).
+    \item \textbf{Hành động:} chọn một trong 4 chủ đề.
+    \item \textbf{Phần thưởng:} $+1$ khi chọn đúng chủ đề còn thiếu, $-0{,}25$ khi chọn chủ đề đã học.
+\end{itemize}
+\textbf{Kết quả trung thực:} DQN chỉ bằng chiến lược tham lam (cùng 2,026 điểm mỗi lượt) vì môi trường quá đơn giản; RL ở đây mang tính minh họa.
+\end{vdtraloi}
+
+\vdhoi{36}{Mô tả quá trình quyết định Markov (MDP). Giải thích không gian trạng thái, không gian hành động, xác suất chuyển trạng thái, hàm phần thưởng và chính sách.}
+\begin{vdtraloi}
+MDP là mô hình toán học của bài toán ra quyết định tuần tự, là bộ $(\mathcal S,\mathcal A,P,R,\gamma)$, thỏa \textbf{tính Markov}: tương lai chỉ phụ thuộc trạng thái hiện tại:
+\begin{equation*}
+P(s_{t+1}\mid s_t,a_t,s_{t-1},\dots)=P(s_{t+1}\mid s_t,a_t).
+\end{equation*}
+\begin{itemize}
+    \item \textbf{Không gian trạng thái $\mathcal S$:} tập mọi trạng thái (rời rạc hoặc liên tục).
+    \item \textbf{Không gian hành động $\mathcal A$:} tập hành động, có thể phụ thuộc trạng thái $\mathcal A(s)$.
+    \item \textbf{Xác suất chuyển $P(s'\mid s,a)$:} xác suất sang $s'$ khi làm $a$ ở $s$, thể hiện tính ngẫu nhiên của môi trường.
+    \item \textbf{Hàm phần thưởng $R(s,a)$} hoặc $R(s,a,s')$: phần thưởng kỳ vọng tức thời.
+    \item \textbf{Hệ số chiết khấu $\gamma$:} mức coi trọng phần thưởng tương lai.
+    \item \textbf{Chính sách $\pi(a\mid s)$:} tất định hoặc ngẫu nhiên.
+\end{itemize}
+Hàm giá trị thỏa \textbf{phương trình Bellman}:
+\begin{align*}
+V^\pi(s)&=\sum_a\pi(a\mid s)\sum_{s'}P(s'\mid s,a)\big[R(s,a,s')+\gamma V^\pi(s')\big],\\
+V^*(s)&=\max_a\sum_{s'}P(s'\mid s,a)\big[R(s,a,s')+\gamma V^*(s')\big].
+\end{align*}
+\textbf{Chính sách tối ưu:} $\pi^*(s)=\arg\max_a Q^*(s,a)$. Có hai cách tìm:
+\begin{itemize}
+    \item biết $P$ và $R$: giải bằng quy hoạch động (lặp giá trị, lặp chính sách);
+    \item không biết $P$ và $R$: dùng RL không mô hình (Q-learning, DQN).
+\end{itemize}
+\textbf{Ví dụ nhỏ:}
+\begin{itemize}
+    \item trạng thái: ``đường huyết cao'', ``bình thường'';
+    \item hành động: ``vận động'', ``không vận động'';
+    \item xác suất chuyển: ước lượng từ dữ liệu;
+    \item phần thưởng: $+1$ khi ở trạng thái bình thường.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{37}{Agent AI khác gì một thành phần phần mềm truyền thống? Thảo luận tính tự chủ, hành vi hướng mục tiêu, suy luận, sử dụng công cụ và tương tác với các Agent khác.}
+\begin{vdtraloi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}YY@{}}
+\toprule
+ & \textbf{Thành phần phần mềm truyền thống} & \textbf{Agent AI}\\
+\midrule
+Tự chủ & Chỉ chạy khi được gọi, làm đúng thuật toán đã viết & Tự quyết định làm gì và khi nào dựa trên trạng thái; có thể từ chối yêu cầu\\
+Hướng mục tiêu & Thực thi chức năng, không biết mục tiêu & Có mục tiêu, tự chọn chuỗi hành động để đạt, đổi kế hoạch khi môi trường đổi\\
+Suy luận & Luồng điều khiển cố định, tất định & Suy luận trên tri thức, xử lý bất định và đầu vào mới (luật, mô hình học, LLM)\\
+Dùng công cụ & Gọi hàm khác theo mã cứng & Tự chọn công cụ và tham số phù hợp (gọi hàm, API, tìm kiếm)\\
+Tương tác & Giao diện API cố định, quan hệ gọi--trả & Giao tiếp, đàm phán, hợp tác, ủy thác với Agent khác\\
+Kiểm thử & Dễ kiểm thử, kết quả lặp lại & Khó dự đoán hơn, cần đánh giá thống kê và rào chắn an toàn\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Ranh giới không tuyệt đối:} một hàm có luật vẫn có thể được gọi là Agent phản xạ đơn giản.
+
+\textbf{Trong Project Diabetes:} Rule Agent và Conversation Agent gần với thành phần truyền thống (luật tất định). Tính ``Agent'' thể hiện rõ hơn ở Planner Agent (tự chọn công cụ theo câu hỏi, bằng luật chứ không bằng LLM), Coordinator (rẽ nhánh theo trạng thái chung), Learning Agent (chính sách học được) và Response Agent (dùng LLM để viết, rồi tự soát từng câu).
+
+Việc giữ các quyết định nguy hiểm (cấp cứu, liều thuốc) ở luật tất định là chủ ý, vì tự chủ cao không phải lúc nào cũng tốt trong y tế.
+\end{vdtraloi}
+
+\vdhoi{38}{Nêu các thách thức chính khi phát triển hệ đa Agent. Thảo luận về điều phối, giao tiếp, quyết định xung đột, độ tin cậy, bảo mật và đánh giá hiệu năng.}
+\begin{vdtraloi}
+\begin{itemize}
+    \item \textbf{Điều phối:} xác định ai làm gì, theo thứ tự nào; tránh bế tắc, vòng lặp vô hạn giữa các Agent LLM, làm trùng việc.
+
+    \emph{Giải pháp:} đồ thị luồng rõ ràng, giới hạn số bước, coordinator.
+    \item \textbf{Giao tiếp:} chi phí và độ trễ thông điệp; hiểu sai ý nhau khi trao đổi bằng ngôn ngữ tự nhiên.
+
+    \emph{Giải pháp:} lược đồ thông điệp có cấu trúc và kiểm tra định dạng.
+    \item \textbf{Quyết định xung đột:} hai Agent đưa kết luận trái ngược (ví dụ nguồn ADA và Bộ Y tế khác ngưỡng).
+
+    \emph{Giải pháp:} thứ tự ưu tiên (an toàn trước), bỏ phiếu, Agent trọng tài, hoặc nói rõ là chưa chắc.
+
+    \emph{Dự án làm như sau:} ngưỡng xét nghiệm được ưu tiên hơn mô hình; hai mô hình dự đoán khác ý nhau thì nói là chưa chắc và khuyên xét nghiệm lại; hai hướng dẫn đưa hai mức khác nhau thì nói cả hai mức.
+    \item \textbf{Độ tin cậy:} lỗi lan truyền dây chuyền, LLM không tất định, dịch vụ ngoài hết thời gian chờ.
+
+    \emph{Giải pháp:} kiểm định đầu ra từng Agent, thử lại có giới hạn, phương án dự phòng (không có nguồn thì trả lời ``chưa đủ căn cứ''), ghi trace.
+    \item \textbf{Bảo mật:} tấn công chèn lệnh (prompt injection) qua câu hỏi hoặc qua nội dung tài liệu truy xuất; Agent bị cấp quyền quá rộng; lộ dữ liệu cá nhân.
+
+    \emph{Giải pháp:} quyền tối thiểu, coi nội dung nguồn là dữ liệu không phải lệnh, lọc PII, giới hạn tốc độ.
+    \item \textbf{Đánh giá hiệu năng:} khó tách đóng góp của từng Agent.
+
+    \emph{Giải pháp:} đánh giá cả từng thành phần (độ chính xác dự đoán, Recall@k truy xuất, tỷ lệ chặn đúng) và toàn hệ (độ đúng câu trả lời, thời gian phản hồi, chi phí), so với đường cơ sở một Agent hoặc pipeline trên cùng bộ dữ liệu.
+
+    Nghiên cứu của Cemri và cộng sự (2025) cho thấy nhiều lỗi của hệ đa Agent LLM đến từ đặc tả vai trò và phối hợp, không chỉ từ mô hình.
+\end{itemize}
+\end{vdtraloi}

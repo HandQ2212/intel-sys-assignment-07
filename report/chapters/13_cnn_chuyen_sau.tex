@@ -1,0 +1,12 @@
+\subsection{Ví dụ tính tích chập và phân tích kiến trúc}
+Xét một ảnh xám $3\times3$, bộ lọc $2\times2$, stride 1, không padding và bias bằng 0:
+\begin{equation}
+X=\begin{bmatrix}1&2&0\\0&1&2\\1&0&1\end{bmatrix},\quad
+K=\begin{bmatrix}1&0\\0&-1\end{bmatrix},\quad
+Y=\begin{bmatrix}0&0\\0&0\end{bmatrix}.
+\end{equation}
+Ở góc trên trái, $Y_{11}=1\cdot1+2\cdot0+0\cdot0+1\cdot(-1)=0$; ba vị trí còn lại được tính tương tự. Các thư viện học sâu thường thực hiện phép tương quan chéo, tức không lật kernel như tích chập theo định nghĩa toán học. Bộ lọc trên chỉ là ví dụ số học; trong huấn luyện, các hệ số được cập nhật từ gradient của hàm mất mát.
+
+Với ảnh MNIST $28\times28\times1$, lớp Conv2D có 16 bộ lọc $3\times3$, stride 1 và padding 1 tạo đặc trưng $28\times28\times16$ với 160 tham số. Max pooling $2\times2$ stride 2 giảm kích thước còn $14\times14\times16$. Nếu làm phẳng rồi nối trực tiếp tới 10 đầu ra, lớp tuyến tính cần $3136\cdot10+10=31\,370$ tham số. Điều này cho thấy lớp kết nối đầy đủ cũng có thể chiếm phần lớn tham số. Global average pooling giảm mỗi kênh xuống một giá trị, giúp giảm số tham số, nhưng làm mất một phần thông tin vị trí; cần đo tác động trên validation.
+
+Trong phân loại ảnh, nên phân tích ma trận nhầm lẫn và các ảnh dự đoán sai theo từng lớp, thay vì chỉ báo cáo accuracy. CNN có tính tương đương tịnh tiến gần đúng trong các điều kiện phù hợp, không tự bảo đảm bất biến với mọi phép dịch, xoay hay thay đổi ánh sáng. Tăng cường dữ liệu cần giữ nguyên nhãn: chẳng hạn phép lật hoặc xoay mạnh chữ số có thể biến đổi ý nghĩa. Với Diabetes, các cột không có thứ tự không gian tự nhiên: đổi thứ tự cột làm thay đổi vùng lân cận của bộ lọc 1D và có thể thay đổi kết quả. Bởi vậy cần thử nhiều thứ tự hợp lý và đối chiếu với mô hình dữ liệu bảng trên cùng tập chia.

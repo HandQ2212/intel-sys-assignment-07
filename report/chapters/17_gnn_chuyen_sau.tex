@@ -1,0 +1,16 @@
+\subsection{Ví dụ số và so sánh cơ chế tổng hợp}
+Xét đồ thị vô hướng A--B--C, mỗi nút có một đặc trưng: $X=[1,2,3]^\top$. Thêm cạnh tự nối, ma trận kề và ma trận bậc là
+\begin{equation}
+\tilde A=\begin{bmatrix}1&1&0\\1&1&1\\0&1&1\end{bmatrix},\qquad
+\tilde D=\operatorname{diag}(2,3,2).
+\end{equation}
+Với một lớp GCN có trọng số $W=1$ và kích hoạt đồng nhất, đặc trưng mới của A là
+\begin{equation}
+h_A'=\frac{1}{\sqrt{2\cdot2}}\cdot1+
+\frac{1}{\sqrt{2\cdot3}}\cdot2=\frac12+\frac{2}{\sqrt6}\approx1{,}316.
+\end{equation}
+A chỉ nhận thông tin của chính nó và B ở lớp này; C có thể ảnh hưởng đến A qua B sau lớp thứ hai. Hệ số $1/\sqrt{d_i d_j}$ là trọng số chuẩn hóa theo bậc sau khi thêm cạnh tự nối. Đây là phép tính minh họa với trọng số cố định, chưa phải mô hình được học từ dữ liệu.
+
+GCN áp dụng phép tổng hợp chuẩn hóa theo cấu trúc đồ thị. GraphSAGE thường lấy mẫu láng giềng và học hàm tổng hợp, hữu ích khi số láng giềng lớn hoặc cần suy diễn cho nút mới có đặc trưng và quan hệ phù hợp. GAT tính trọng số chú ý phụ thuộc biểu diễn nút và láng giềng; hệ số chú ý có thể thay đổi theo dữ liệu nhưng không tự chứng minh quan hệ nhân quả hay cung cấp lời giải thích đầy đủ. Lựa chọn phụ thuộc kích thước đồ thị, kiểu quan hệ, khả năng có nút mới và ngân sách tính toán.
+
+Khi đánh giá phân loại nút, cần nêu rõ thiết lập transductive hay inductive: ở thiết lập transductive có thể biết cấu trúc và đặc trưng của nút test trong lúc huấn luyện nhưng không dùng nhãn test; ở thiết lập inductive, mô hình phải xử lý nút hoặc đồ thị chưa thấy theo quy ước thí nghiệm. Với dự báo tài chính, yêu cầu thời gian thường chặt hơn: cạnh và đặc trưng tại $t$ chỉ được xây dựng từ dữ liệu đã có đến $t$. Đường cơ sở không dùng cạnh và phép thử xáo trộn cạnh giúp đánh giá liệu cấu trúc có cung cấp thông tin bổ sung. Mọi kết luận phụ thuộc cách xây đồ thị và cần được kiểm chứng bằng thực nghiệm.

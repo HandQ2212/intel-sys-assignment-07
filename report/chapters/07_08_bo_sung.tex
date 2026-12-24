@@ -1,0 +1,73 @@
+\section{Knowledge Graph và RAG}
+\subsection{Cơ sở tri thức và đồ thị tri thức}
+Cơ sở tri thức (Knowledge Base, KB) lưu trữ thông tin để tra cứu và suy luận. Đồ thị tri thức (Knowledge Graph, KG) biểu diễn các thực thể bằng nút, quan hệ bằng cạnh và thường dùng bộ ba $(\text{chủ thể},\text{quan hệ},\text{đối tượng})$. Chẳng hạn, một bộ ba minh họa là (Amazon, niêm yết tại, Nasdaq). KG là một cách tổ chức tri thức; KB còn có thể chứa tài liệu, bảng và quy tắc không được biểu diễn thành đồ thị.
+
+Quy trình xây dựng gồm chọn nguồn có quyền sử dụng, xác định lược đồ, trích xuất và chuẩn hóa thực thể, kiểm tra quan hệ, lưu nguồn và thời điểm cập nhật. Truy vấn có thể tìm quan hệ trực tiếp hoặc đi qua nhiều cạnh. Quan hệ thiếu trong đồ thị không đồng nghĩa với quan hệ đó sai; độ tin cậy của câu trả lời phụ thuộc chất lượng và tính cập nhật của nguồn.
+
+\subsection{Xây dựng, truy vấn và quản lý nguồn gốc của KG}
+Quá trình xây dựng một KG có thể chia thành các bước sau:
+\begin{enumerate}
+    \item \textbf{Xác định mục đích:} Liệt kê câu hỏi hệ thống cần trả lời để xác định loại thực thể, quan hệ và thuộc tính cần lưu. Chẳng hạn, câu hỏi về báo cáo của doanh nghiệp cần các thực thể doanh nghiệp, báo cáo, kỳ và chỉ tiêu.
+    \item \textbf{Thu thập và chuẩn hóa:} Trích xuất dữ liệu từ các nguồn được phép sử dụng; chuẩn hóa tên, đơn vị, thời gian và gắn mã định danh. Hai tên gọi khác nhau có thể cùng chỉ một thực thể, nhưng không nên gộp chỉ vì tên tương tự.
+    \item \textbf{Tạo và kiểm tra quan hệ:} Chuyển thông tin thành các bộ ba, kiểm tra kiểu thực thể, loại quan hệ và tính nhất quán. Ví dụ một báo cáo phải gắn với đúng doanh nghiệp và kỳ công bố.
+    \item \textbf{Ghi nguồn gốc:} Lưu đường dẫn hoặc mã nguồn tài liệu, ngày xuất bản, ngày thu thập và phiên bản cho mỗi thông tin; dữ kiện bị thay đổi cần có lịch sử cập nhật.
+    \item \textbf{Truy vấn và hiệu chỉnh:} Kiểm tra các câu hỏi mẫu, xử lý kết quả mâu thuẫn hoặc thiếu, rồi bổ sung dữ liệu có kiểm chứng.
+\end{enumerate}
+Truy vấn một bước lấy quan hệ trực tiếp; truy vấn nhiều bước kết nối các quan hệ. Ví dụ, từ doanh nghiệp tìm báo cáo, từ báo cáo tìm chỉ tiêu doanh thu. Từng bước cần giữ lại nguồn để có thể kiểm tra. Nếu báo cáo chưa có trong đồ thị, hệ thống cần báo thiếu dữ liệu thay vì kết luận doanh nghiệp không có báo cáo.
+
+\subsection{Truy hồi tăng cường sinh (RAG)}
+RAG kết hợp truy hồi thông tin bên ngoài với mô hình sinh~\cite{lewis2020rag}. Luồng lập chỉ mục gồm thu thập tài liệu, chia đoạn, lưu văn bản cùng nguồn và lập chỉ mục. Khi có câu hỏi, hệ thống truy hồi các đoạn phù hợp, đưa chúng vào ngữ cảnh rồi sinh câu trả lời kèm căn cứ. BM25 dựa trên mức độ khớp từ; dense retrieval so sánh các vector biểu diễn ngữ nghĩa; hybrid kết hợp hai danh sách, chẳng hạn bằng reciprocal rank fusion. Lựa chọn kích thước đoạn và số lượng kết quả ảnh hưởng trực tiếp đến chất lượng và chi phí.
+
+Đánh giá cần tách hai bước: dùng Recall@k hoặc MRR để đo truy hồi trên tập câu hỏi có tài liệu liên quan được gán nhãn; kiểm tra độ đúng, mức độ có căn cứ, trích dẫn và khả năng từ chối khi thiếu thông tin đối với câu trả lời. So sánh BM25, vector và hybrid phải dùng cùng dữ liệu, câu hỏi và điều kiện đánh giá. Việc đưa sẵn tài liệu đúng vào ngữ cảnh là điều kiện oracle giúp kiểm tra bước sinh, không phải kết quả truy hồi thực tế.
+
+\subsection{Thiết kế luồng xử lý và ví dụ truy hồi}
+\textbf{Giai đoạn lập chỉ mục:} Tài liệu được tách thành các đoạn đủ ngắn để tìm kiếm nhưng vẫn giữ được ngữ cảnh. Mỗi đoạn nên đi kèm tên tài liệu, số trang hoặc vị trí, thời gian và phiên bản. Với văn bản dài, các đoạn có thể chồng lấn một phần để không cắt rời thông tin quan trọng; với bảng tài chính cần giữ tiêu đề cột, đơn vị và kỳ kế toán cùng ô dữ liệu.
+
+\textbf{Giai đoạn trả lời:} Câu hỏi được chuẩn hóa, chuyển thành truy vấn từ khóa hoặc vector, sau đó truy hồi các đoạn phù hợp. Một bước xếp hạng lại có thể ưu tiên đoạn liên quan nhất. Mô hình sinh nhận câu hỏi và các đoạn này, trình bày câu trả lời cùng nguồn. Nếu không có bằng chứng phù hợp, đầu ra cần nêu rõ chưa đủ thông tin. Khi dùng cả KG và văn bản, truy vấn KG có thể xác định thực thể hoặc quan hệ trước, sau đó truy hồi tài liệu gốc để kiểm chứng.
+
+Ví dụ giả định, người dùng hỏi doanh thu năm sau tăng bao nhiêu so với năm trước. Hệ thống phải xác định đúng doanh nghiệp, hai kỳ, cùng đơn vị và cùng loại doanh thu, rồi lấy hai số từ nguồn đã truy hồi. Giả sử hai giá trị minh họa là 100 và 120, công cụ tính cho kết quả $(120-100)/100=20\%$. Đây là ví dụ phương pháp, không phải số liệu của một doanh nghiệp trong dự án. Nếu thiếu giá trị năm trước hoặc giá trị đó bằng không, hệ thống không nên tự tạo phần trăm thay thế.
+
+\subsection{Đánh giá truy hồi và câu trả lời}
+Giả sử mỗi câu hỏi $q$ có tập tài liệu liên quan $R_q$ được gán nhãn và $T_q^k$ là $k$ kết quả đầu. Khi $|R_q|>0$, Recall@k cho câu hỏi là $|R_q\cap T_q^k|/|R_q|$. MRR lấy trung bình nghịch đảo thứ hạng của tài liệu liên quan đầu tiên; nếu không tìm thấy tài liệu liên quan thì điểm của câu hỏi đó bằng 0. Recall phản ánh mức độ thu hồi tài liệu liên quan, còn MRR phản ánh tốc độ xuất hiện của kết quả liên quan đầu tiên.
+
+Bộ kiểm thử cần gồm câu hỏi thông thường, câu hỏi nhiều bước, câu hỏi có từ đồng nghĩa và câu hỏi không có đáp án trong kho. Ngoài chất lượng truy hồi, người đánh giá cần đối chiếu từng phát biểu trong câu trả lời với nguồn được trích dẫn, kiểm tra phép tính, đo tỷ lệ từ chối đúng khi thiếu bằng chứng và thời gian xử lý. Một hệ thống có Recall@k tốt vẫn có thể trả lời sai nếu mô hình sinh diễn giải hoặc tính toán sai. Không nên chỉ dùng chính mô hình sinh để tự chấm mà thiếu kiểm tra độc lập.
+
+\subsection{Ví dụ ứng dụng và giới hạn}
+Với bệnh tiểu đường, một KB có thể lưu tài liệu y khoa đã kiểm duyệt và truy hồi nguồn cho câu hỏi về thuật ngữ; không suy ra hướng điều trị cá nhân từ tập dữ liệu phân loại của dự án. Với báo cáo tài chính, cần giữ đơn vị, kỳ báo cáo và nguồn của từng ô bảng. Câu hỏi nhiều bước như thay đổi doanh thu có thể truy hồi hai giá trị đúng kỳ rồi gọi công cụ tính $(\text{giá trị mới}-\text{giá trị cũ})/\text{giá trị cũ}$, kèm kiểm tra mẫu số khác không.
+
+RAG không loại bỏ hoàn toàn ảo giác, nguồn cũ hoặc sai sót truy hồi. Cần ghi nguồn, thời điểm cập nhật, kiểm soát quyền truy cập và cho phép từ chối khi bằng chứng không đủ. Một agent có thể gọi công cụ truy hồi và máy tính qua API, nhưng cần giới hạn quyền và kiểm tra đầu ra. Các ví dụ này là thiết kế đề xuất: kho mã hiện chưa có bộ dữ liệu hỏi đáp, notebook, API RAG hay kết quả đánh giá cho hai miền trên.
+
+\input{chapters/16_rag_chuyen_sau.tex}
+
+\input{chapters/vandap/vd_07_kg_rag.tex}
+
+\section{Deep Graph và mạng nơ-ron đồ thị}
+\subsection{Dữ liệu đồ thị và lớp GCN}
+Dữ liệu đồ thị gồm tập nút $V$, tập cạnh $E$ và có thể kèm đặc trưng cho nút hoặc cạnh. Mạng nơ-ron đồ thị (GNN) cập nhật biểu diễn nút bằng cách tổng hợp thông tin từ các nút lân cận. Với GCN~\cite{kipf2017gcn}, một lớp thường được viết:
+\begin{equation}
+H^{(l+1)}=\sigma\!\left(\tilde D^{-1/2}\tilde A\tilde D^{-1/2}H^{(l)}W^{(l)}\right),
+\end{equation}
+trong đó $\tilde A=A+I$ thêm cạnh tự nối, $\tilde D$ là ma trận bậc, $H^{(0)}=X$ là đặc trưng nút, $W^{(l)}$ là trọng số học được và $\sigma$ là hàm kích hoạt. GraphSAGE lấy mẫu và tổng hợp láng giềng, còn GAT học trọng số chú ý trên các cạnh. Mạng quá sâu có thể làm biểu diễn các nút trở nên quá giống nhau (oversmoothing).
+
+\subsection{Các bước truyền thông điệp và ví dụ}
+Đối với mỗi lớp, một GNN tập hợp biểu diễn của các nút láng giềng, kết hợp với biểu diễn hiện tại của nút rồi áp dụng phép biến đổi có tham số. Thông tin từ các nút cách hai cạnh thường chỉ đến được sau ít nhất hai lớp truyền thông điệp. Việc thêm cạnh tự nối trong GCN giúp đặc trưng của chính nút tham gia vào phép tổng hợp. Chuẩn hóa theo bậc làm thay đổi đóng góp của từng láng giềng, giúp hạn chế việc tổng đơn thuần tăng theo số cạnh.
+
+Xét ba nút A, B, C nối thành chuỗi A--B--C. Sau một lớp, A nhận thông tin của A và B; sau hai lớp, A có thể chịu ảnh hưởng gián tiếp từ C. Tuy nhiên, kết nối không tự chứng minh quan hệ nhân quả và các cạnh không phù hợp có thể đưa nhiễu vào dự báo. Khi số lớp tăng, biểu diễn các nút có thể dần giống nhau; cần theo dõi chất lượng dự báo theo độ sâu thay vì mặc định mạng càng sâu càng tốt.
+
+\subsection{Các bài toán và nguy cơ rò rỉ}
+Phân loại nút dự đoán nhãn của từng nút, dự đoán liên kết ước lượng khả năng tồn tại một cạnh, còn phân loại đồ thị dự đoán nhãn cho toàn bộ đồ thị. Lựa chọn cách chia dữ liệu phụ thuộc vào mục đích: trong bài toán tĩnh có thể giữ lại một phần nhãn nút để kiểm thử; trong dự báo theo thời gian, toàn bộ đặc trưng và cạnh phải được chốt tại thời điểm dự báo.
+
+Ví dụ, dự đoán lợi suất năm phiên tiếp theo tại thời điểm $t$ có thể dùng nhãn $r_{t,5}=P_{t+5}/P_t-1$, với điều kiện $P_t$ khác không và quy ước giá được xác định rõ. Nhãn chỉ được dùng để huấn luyện sau khi kỳ dự báo đã kết thúc. Các cửa sổ chồng lấn tại ranh giới train/test cần được xử lý để nhãn huấn luyện không chứa giá từ kỳ kiểm thử. Không dùng tương quan tính trên toàn bộ chuỗi làm cạnh tại thời điểm quá khứ, vì việc này đưa thông tin tương lai vào mô hình.
+
+\subsection{Thiết kế thực nghiệm đề xuất}
+Một thí nghiệm tài chính có thể coi doanh nghiệp là nút và dùng quan hệ ngành hoặc quan hệ đã biết tại thời điểm dự báo làm cạnh. Hai bài toán có thể xét là dự đoán lợi suất sau năm phiên và phân loại ngành; bài toán ngành phải loại thông tin ngành khỏi đặc trưng và cạnh nếu chúng tiết lộ trực tiếp nhãn. Dùng đường cơ sở MLP chỉ nhận đặc trưng nút, so sánh với GCN trên cùng phân chia, đặc trưng và ngân sách huấn luyện. Với lợi suất cần chia theo thời gian, không dùng tương quan tính từ tương lai, báo cáo MAE/RMSE cùng đường cơ sở đơn giản; với phân loại dùng accuracy và macro-F1.
+
+Cần lưu nguồn, ngày chốt của đặc trưng và đồ thị, số nút/cạnh, seed, tham số và kết quả từng lần chạy; thay đổi số lớp để kiểm tra oversmoothing. Chỉ đề xuất triển khai API nhận đặc trưng và phiên bản đồ thị sau khi có mô hình được huấn luyện và kiểm thử. Dự án hiện chưa có dữ liệu đồ thị, notebook GCN, demo hoặc kết quả cho các thí nghiệm này.
+
+
+\subsection{Quy trình kiểm chứng và định hướng triển khai}
+Trước hết, lập bảng thống kê số nút, cạnh, tỷ lệ thiếu và thời điểm của từng nguồn; sau đó tách train, validation, test theo thời gian. Huấn luyện MLP và GCN trên cùng đặc trưng, sử dụng validation để chọn siêu tham số và chỉ đánh giá test sau khi cố định cấu hình. Nên chạy nhiều seed, báo cáo trung bình và độ biến thiên, đồng thời thử đồ thị không cạnh hoặc xáo trộn cạnh để kiểm tra đóng góp của cấu trúc. Các phép kiểm tra này cần được thực hiện trước khi kết luận rằng thông tin láng giềng hữu ích.
+
+Nếu phát triển dịch vụ, đầu vào cần chỉ rõ mã nút, thời điểm, phiên bản đặc trưng và đồ thị; đầu ra cần nêu phiên bản mô hình, dự báo và trạng thái lỗi. Hệ thống cần từ chối khi thiếu nút hoặc dữ liệu đầu vào không tương thích. Việc triển khai và các kết quả nêu trên hiện chỉ là kế hoạch, chưa có bằng chứng thực nghiệm trong kho mã.
+
+\input{chapters/17_gnn_chuyen_sau.tex}

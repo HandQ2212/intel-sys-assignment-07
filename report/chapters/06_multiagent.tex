@@ -1,0 +1,376 @@
+\begin{updated}
+\section{Hệ đa Agent (Multi-Agent Systems)}
+\label{sec:multiagent}
+
+Chương này trình bày toàn diện nền tảng lý thuyết của Hệ multi agent (Multi-Agent Systems -- MAS), sau đó nghiên cứu và đề xuất phương án kiến trúc mở rộng hệ thống triển khai mô hình AI của Bài tập lớn 07 thành một hệ multi agent thông minh, tự chủ, tin cậy và có khả năng truy vết hoàn chỉnh. Toàn bộ các công trình nghiên cứu kinh điển và hiện đại nhất trong lĩnh vực (từ lý thuyết trò chơi, chuẩn FIPA, kiến trúc BDI, học củng cố multi agent MARL cho đến hệ Agent trên nền tảng LLM) đã được khảo sát kỹ lưỡng nhằm cung cấp cơ sở khoa học vững chắc cho báo cáo.
+
+\subsection{Tổng quan và Cơ sở Lý luận về Agent và Hệ multi agent}
+
+\subsubsection{Khái niệm Agent Thông minh (Intelligent Agent)}
+Theo định nghĩa học thuật chuẩn mực của Michael Wooldridge và Nicholas Jennings (1995)~\cite{wooldridge1995}, một \textbf{Agent} là một thực thể tính toán được đặt trong một môi trường cụ thể, có khả năng nhận thức môi trường thông qua các cảm biến (sensors) và tác động lên môi trường đó thông qua các cơ cấu chấp hành (actuators) nhằm theo đuổi các mục tiêu đã được giao.
+
+Một Agent thông minh thực thụ cần thỏa mãn bốn đặc tính cốt lõi:
+\begin{enumerate}
+    \item \textbf{Tính tự chủ (Autonomy):} Agent có khả năng tự vận hành và đưa ra quyết định dựa trên trạng thái nội tại và kinh nghiệm tích lũy mà không cần sự can thiệp trực tiếp hay điều khiển thường trực của con người.
+    \item \textbf{Tính phản ứng (Reactivity):} Agent nhận biết kịp thời các thay đổi trong môi trường và phản ứng tương thích để đạt được hiệu quả mong muốn.
+    \item \textbf{Tính chủ động (Pro-activeness):} Agent không chỉ thụ động phản ứng theo các kích thích mà còn chủ động khởi tạo các hành vi hướng tới mục tiêu dài hạn.
+    \item \textbf{Khả năng tương tác xã hội (Social Ability):} Agent có khả năng giao tiếp, thương lượng, phối hợp và giải quyết xung đột với các Agent khác (hoặc con người) thông qua một ngôn ngữ giao tiếp Agent (Agent Communication Language).
+\end{enumerate}
+
+\subsubsection{Phân biệt Agent với các Khái niệm Công nghệ Liên quan}
+Nhằm tránh việc lạm dụng thuật ngữ "Agent" theo phong trào công nghệ, Bảng~\ref{tab:agent_distinction} phân biệt rạch ròi 5 cấp độ kỹ thuật trong việc thiết kế hệ thống thông minh:
+
+\begin{table}[H]
+\centering
+\caption{Phân biệt rõ ràng các cấp độ kỹ thuật trong thiết kế hệ thống.}
+\label{tab:agent_distinction}
+\small
+\begin{tabularx}{\linewidth}{p{2.6cm}p{4.2cm}X}
+\toprule
+\textbf{Khái niệm} & \textbf{Cơ chế hoạt động cốt lõi} & \textbf{Vai trò trong đề tài triển khai AI}\\
+\midrule
+\textbf{Mô hình ML/DL} & Hàm ánh xạ toán học tĩnh $f: X \to Y$ theo tham số trọng số đã học. & Mô hình CNN phân loại ảnh chữ số MNIST hoặc mô hình LSTM dự báo giá vàng.\\
+\textbf{Công cụ (Tool/API)} & Hàm thực thi xác định tuân theo hợp đồng đầu vào/đầu ra, không có trạng thái. & Hàm tiền xử lý ảnh (resize, normalize) hoặc hàm trích xuất dữ liệu từ cơ sở dữ liệu.\\
+\textbf{Vi dịch vụ (Microservice)} & Kiến trúc phân rã dịch vụ phần mềm, giao tiếp qua HTTP/gRPC, tập trung vào hạ tầng. & Dịch vụ Backend FastAPI đóng gói trong Docker container lắng nghe request.\\
+\textbf{Agent Đơn lẻ (Single Agent)} & Thực thể duy trì trạng thái, có mục tiêu, tự lựa chọn hành động và công cụ dựa trên phản hồi. & Agent tự kiểm tra kích thước ảnh, nếu sai chuẩn tự gọi công cụ chuyển đổi phù hợp.\\
+\textbf{Hệ multi agent (MAS)} & Tập hợp nhiều Agent có vai trò chuyên biệt, tương tác phối hợp hoặc thương lượng để giải quyết bài toán lớn. & Hệ thống gồm Agent Điều phối, Agent Kiểm tra Dữ liệu, Agent Suy luận và Agent Thẩm định.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cơ sở Toán học và Lý thuyết Trò chơi trong Hệ multi agent}
+
+\subsubsection{Mô hình hóa Hình thức Agent}
+Để mô tả toán học chính quy cho hệ gồm $N$ Agent ($i \in \{1, \dots, N\}$), đặt:
+\begin{itemize}
+    \item $S$ là không gian trạng thái toàn cục của môi trường.
+    \item $A_i$ là không gian hành động khả dĩ của Agent $i$. Hành động chung tại thời điểm $t$ là $\mathbf{a}^t = (a_1^t, \dots, a_N^t) \in \mathbf{A}$.
+    \item $P(s^{t+1} | s^t, \mathbf{a}^t)$ là xác suất chuyển trạng thái của môi trường.
+    \item $\Omega_i$ là không gian quan sát cục bộ của Agent $i$, với hàm sinh quan sát $O_i(s^t, \mathbf{a}^t) \to o_i^t$.
+    \item $h_i^t = (o_i^0, a_i^0, o_i^1, a_i^1, \dots, o_i^t)$ là lịch sử quan sát -- hành động cục bộ của Agent $i$.
+\end{itemize}
+
+Chính sách ra quyết định của Agent $i$ là một hàm phân phối xác suất:
+\begin{equation}
+a_i^t \sim \pi_i(\cdot \mid h_i^t)
+\end{equation}
+và lịch sử được cập nhật theo cơ chế hồi quy: $h_i^{t+1} = \operatorname{Update}(h_i^t, a_i^t, o_i^{t+1})$.
+
+\subsubsection{Lý thuyết Trò chơi và Cân bằng Nash}
+Trong môi trường multi agent, hành động của Agent này ảnh hưởng trực tiếp đến kết quả của Agent khác. Lý thuyết trò chơi (Game Theory) cung cấp nền tảng toán học chuẩn mực để phân tích các quyết định tương thuộc~\cite{shoham2009}.
+
+Theo cấu trúc lợi ích, tương tác giữa các Agent được phân thành ba loại:
+\begin{itemize}
+    \item \textbf{Hợp tác thuần túy (Fully Cooperative):} Mọi Agent cùng chia sẻ một hàm mục tiêu chung $R_1 = R_2 = \dots = R_N$.
+    \item \textbf{Đối kháng thuần túy (Zero-Sum / Fully Competitive):} Lợi ích của Agent này là thiệt hại của Agent khác ($\sum_{i=1}^N R_i = 0$).
+    \item \textbf{Lợi ích hỗn hợp (General-Sum / Mixed-Motive):} Các Agent có mục tiêu riêng biệt, vừa có động cơ hợp tác vừa có động cơ cạnh tranh tài nguyên.
+\end{itemize}
+
+Xét một trò chơi hữu hạn ở dạng chuẩn (Normal-Form Game) với tập Agent $\{1, \dots, N\}$, không gian chiến lược hỗn hợp $\Sigma_i$ và hàm hữu dụng kỳ vọng $u_i(\sigma_1, \dots, \sigma_N)$. 
+Một tập hợp chiến lược $\mathbf{\sigma}^* = (\sigma_1^*, \dots, \sigma_N^*)$ được gọi là một \textbf{Cân bằng Nash (Nash Equilibrium)} khi và chỉ khi:
+\begin{equation}
+u_i(\sigma_i^*, \mathbf{\sigma}_{-i}^*) \geq u_i(\sigma_i, \mathbf{\sigma}_{-i}^*), \quad \forall i \in \{1, \dots, N\}, \quad \forall \sigma_i \in \Sigma_i
+\end{equation}
+trong đó $\mathbf{\sigma}_{-i}^*$ là vector chiến lược của tất cả các Agent ngoại trừ Agent $i$. Tại điểm cân bằng Nash, không có bất kỳ Agent nào có động cơ đơn phương thay đổi chiến lược của mình nếu các Agent còn lại giữ nguyên chiến lược~\cite{shoham2009}.
+
+\textit{Ý nghĩa đối với đề tài:} Trong hệ thống triển khai AI đề xuất ở mục~\ref{sec:mas_proposal}, các Agent được thiết kế theo mô hình \textbf{hợp tác hoàn toàn} nhằm tối đa hóa độ chính xác và độ tin cậy của kết quả suy luận. Cân bằng Nash là công cụ lý thuyết để bảo đảm rằng các giao thức phân công nhiệm vụ đạt tính ổn định, không bị tắc nghẽn hay suy thoái.
+
+\subsection{Kiến trúc Agent và Các Mô hình Tổ chức Hệ thống}
+
+\subsubsection{Kiến trúc BDI (Beliefs -- Desires -- Intentions)}
+Kiến trúc BDI do Anand Rao và Michael Georgeff (1995) đề xuất~\cite{rao1995} là mô hình nhận thức kinh điển nhất trong kỹ thuật Agent, dựa trên triết học hành động của Michael Bratman:
+\begin{itemize}
+    \item \textbf{Beliefs (Niềm tin):} Đại diện cho kho thông tin, tri thức mà Agent đang nắm giữ về môi trường và chính bản thân nó. Niềm tin có thể không hoàn hảo hoặc bị lỗi thời.
+    \item \textbf{Desires (Mong muốn):} Các trạng thái mục tiêu lý tưởng mà Agent mong muốn đạt được, có thể chứa đựng các mục tiêu xung đột nhau.
+    \item \textbf{Intentions (Ý định):} Tập con các mong muốn mà Agent đã cân nhắc, chọn lọc và cam kết thực hiện thông qua một kế hoạch hành động cụ thể.
+\end{itemize}
+
+Chu trình vận hành BDI liên tục lặp lại: Tiếp nhận quan sát $\to$ Cập nhật niềm tin $\to$ Lọc và sinh mong muốn $\to$ Lựa chọn ý định $\to$ Thực thi bước kế hoạch $\to$ Xem xét lại cam kết nếu môi trường thay đổi đột ngột~\cite{rao1995}.
+
+\subsubsection{So sánh các Mô hình Tổ chức Hệ thống multi agent}
+Cách thức kết nối và phân bổ quyền lực giữa các Agent quyết định trực tiếp đến hiệu năng và độ tin cậy của toàn hệ thống (Bảng~\ref{tab:mas_topologies}).
+
+\begin{table}[H]
+\centering
+\caption{So sánh các cấu trúc tổ chức trong Hệ multi agent.}
+\label{tab:mas_topologies}
+\small
+\begin{tabularx}{\linewidth}{p{2.8cm}p{4.2cm}X}
+\toprule
+\textbf{Mô hình tổ chức} & \textbf{Cơ chế vận hành} & \textbf{Đánh đổi kỹ thuật}\\
+\midrule
+\textbf{Điều phối tập trung (Centralized)} & Một Agent Điều phối trưởng (Orchestrator) phân chia nhiệm vụ và tổng hợp kết quả. & Dễ theo dõi và kiểm soát trạng thái; tồn tại điểm nghẽn lỗi đơn (SPOF) tại Agent điều phối.\\
+\textbf{Phân cấp hình cây (Hierarchical)} & Điều phối cấp cao giao chỉ tiêu cho các quản lý nhóm, quản lý nhóm chia việc cho Agent thợ. & Mở rộng tốt cho bài toán lớn; có thể suy giảm thông tin qua các cấp trung gian.\\
+\textbf{Mạng ngang hàng (Peer-to-Peer)} & Các Agent bình đẳng, tự thương lượng và ký hợp đồng trực tiếp theo cặp. & Khử điểm lỗi đơn, tính linh hoạt cao; chi phí thông điệp tăng $O(N^2)$, khó kiểm soát đồng thuận.\\
+\textbf{Bảng tin chung (Blackboard)} & Các Agent cùng đọc/ghi trạng thái và tri thức lên một kho lưu trữ tập trung. & Thuận tiện chia sẻ tri thức phức tạp; cần cơ chế khóa và giải quyết xung đột đọc/ghi đồng thời.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Với quy mô của dự án triển khai mô hình học máy, mô hình \textbf{Điều phối tập trung kết hợp Kho hiện vật phiên bản (Centralized Orchestrator with Versioned Artifacts)} là sự lựa chọn tối ưu về mặt cân bằng giữa độ phức tạp và khả năng kiểm soát truy vết.
+
+\subsection{Giao tiếp, Thương lượng và Giao thức Contract Net}
+
+\subsubsection{Chuẩn Giao tiếp FIPA ACL}
+Hiệp hội Các Agent Vật lý Thông minh (FIPA -- Foundation for Intelligent Physical Agents) đã chuẩn hóa ngôn ngữ giao tiếp Agent FIPA ACL dựa trên lý thuyết Hành động Ngôn từ (Speech Acts Theory). Mỗi thông điệp giao tiếp đều chứa một \textbf{động từ hành động (performative)} thể hiện ý định giao tiếp rõ ràng: \texttt{cfp} (kêu gọi đề xuất), \texttt{propose} (đề xuất), \texttt{accept-proposal} (chấp thuận), \texttt{reject-proposal} (từ chối), \texttt{inform} (thông báo kết quả), \texttt{failure} (báo lỗi).
+
+\subsubsection{Giao thức Đấu thầu Hợp đồng FIPA Contract Net Protocol}
+Giao thức Contract Net Interaction Protocol (FIPA Standard SC00029H)~\cite{fipa_contractnet} là quy chuẩn vàng để phân công nhiệm vụ động trong hệ multi agent, gồm 4 pha:
+\begin{enumerate}
+    \item \textbf{Call for Proposals (CFP):} Agent Điều phối (Manager) phát thông điệp kêu gọi đấu thầu tới các Agent thực thi, nêu rõ yêu cầu kỹ thuật và thời hạn phản hồi.
+    \item \textbf{Propose / Refuse:} Các Agent tham gia đánh giá năng lực nội tại và gửi lại bản đề xuất chi phí/thời gian, hoặc từ chối tham gia.
+    \item \textbf{Accept / Reject Proposal:} Agent Điều phối đánh giá các đề xuất nhận được và gửi quyết định chấp thuận cho đề xuất tối ưu nhất, đồng thời từ chối các đề xuất còn lại.
+    \item \textbf{Inform / Failure:} Agent trúng thầu thực thi nhiệm vụ và gửi thông điệp báo cáo kết quả hoàn thành hoặc báo lỗi nếu có sự cố.
+\end{enumerate}
+
+\subsubsection{Đặc tả Giao thức Thông điệp JSON cho Dịch vụ AI}
+Để ứng dụng trong hệ thống FastAPI hiện đại, chúng tôi thiết kế chuẩn thông điệp JSON tương thích với ngữ nghĩa Contract Net:
+
+\begin{lstlisting}[language={}, caption={Đặc tả Schema thông điệp giao tiếp chuẩn giữa các Agent}]
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "task_id": "task-mnist-2026-001",
+  "message_id": "msg-seq-004",
+  "timestamp": "2026-10-22T04:20:00Z",
+  "sender": "coordinator_agent",
+  "receiver": "inference_agent",
+  "performative": "REQUEST",
+  "operation": "predict_digit",
+  "payload": {
+    "artifact_uri": "artifact://mnist/task-001/input.png",
+    "preprocessed_tensor_ref": "memory://tensor/task-001/normalized",
+    "target_framework": "pytorch",
+    "model_tag": "cnn-mnist-v1",
+    "timeout_ms": 3000
+  },
+  "audit_trail": {
+    "validated_by": "data_validator_agent",
+    "validation_timestamp": "2026-10-22T04:19:59Z"
+  }
+}
+\end{lstlisting}
+
+\subsection{Học Củng cố multi agent (Multi-Agent Reinforcement Learning -- MARL)}
+
+Khi môi trường có nhiều Agent cùng tương tác và học hỏi đồng thời, bài toán được mô hình hóa thành \textbf{Trò chơi Markov (Markov Games)}. 
+Thách thức lớn nhất trong MARL là \textbf{Vấn đề Môi trường Không dừng (Non-stationarity Problem)}: Từ góc nhìn của một Agent $i$, khi các Agent khác liên tục cập nhật chính sách $\pi_{-i}$, môi trường động lực học $P(s' | s, a_i, \mathbf{a}_{-i})$ liên tục thay đổi theo thời gian, làm vi phạm giả định cơ bản của phương trình Bellman trong học củng cố đơn Agent.
+
+\subsubsection{Khung kiến trúc CTDE và Thuật toán MADDPG}
+Để giải quyết bài toán môi trường không dừng, Ryan Lowe và cộng sự (2017) đã đề xuất kiến trúc \textbf{Huấn luyện Tập trung -- Thực thi Phân tán (Centralized Training with Decentralized Execution -- CTDE)} trong thuật toán MADDPG (Multi-Agent Deep Deterministic Policy Gradient)~\cite{lowe2017}.
+
+\begin{figure}[H]
+\centering
+\caption{Kiến trúc CTDE: Critic tập trung hỗ trợ cập nhật gradient khi huấn luyện, Actor phân tán thực thi theo quan sát cục bộ.}
+\label{fig:ctde_architecture}
+\begin{tikzpicture}[
+    agent_box/.style={draw=red, text=black, rounded corners, minimum height=0.9cm, align=center, font=\footnotesize, thick},
+    critic_box/.style={draw=red!70!black, fill=red!5, text=black, rounded corners, minimum height=0.9cm, align=center, font=\footnotesize, thick},
+    arrow/.style={->, >=stealth, red, thick}
+]
+\node[agent_box] (actor1) at (-4, 2) {Actor $\mu_1$\\Thực thi: $a_1 = \mu_1(o_1)$};
+\node[agent_box] (actor2) at (0, 2) {Actor $\mu_2$\\Thực thi: $a_2 = \mu_2(o_2)$};
+\node[agent_box] (actorn) at (4, 2) {Actor $\mu_N$\\Thực thi: $a_N = \mu_N(o_N)$};
+
+\node[critic_box, minimum width=11cm] (critic) at (0, -0.5) {
+    \textbf{Tầng Huấn luyện Tập trung (Centralized Critic)}\\
+    $Q_i^\mu(\mathbf{x}, a_1, a_2, \dots, a_N)$ có quyền truy cập toàn bộ trạng thái $\mathbf{x} = (o_1, \dots, o_N)$ và hành động chung
+};
+
+\draw[arrow] (actor1) -- (-4, 0.2);
+\draw[arrow] (actor2) -- (0, 0.2);
+\draw[arrow] (actorn) -- (4, 0.2);
+\draw[arrow, dashed] (-4, -1.2) -- node[left, font=\tiny]{$\nabla Q_1$} (actor1);
+\draw[arrow, dashed] (0, -1.2) -- node[right, font=\tiny]{$\nabla Q_2$} (actor2);
+\draw[arrow, dashed] (4, -1.2) -- node[right, font=\tiny]{$\nabla Q_N$} (actorn);
+\end{tikzpicture}
+\end{figure}
+
+Nguyên lý hoạt động của MADDPG:
+\begin{itemize}
+    \item \textbf{Khi huấn luyện (Centralized Training):} Hàm giá trị hành động Critic $Q_i^\mu(\mathbf{x}, a_1, \dots, a_N)$ của từng Agent được cung cấp toàn bộ trạng thái môi trường $\mathbf{x}$ và vector hành động chung của mọi Agent. Điều này giúp môi trường trở nên dừng dưới góc nhìn của Critic.
+    \item \textbf{Khi thực thi (Decentralized Execution):} Critic được loại bỏ; mỗi Actor $\mu_i(o_i)$ chỉ sử dụng duy nhất quan sát cục bộ $o_i$ của chính nó để tính toán hành động, phù hợp hoàn hảo với môi trường phân tán thực tế~\cite{lowe2017}.
+\end{itemize}
+
+\subsection{Hệ multi agent Dựa trên Mô hình Ngôn ngữ Lớn (LLM-based Multi-Agent Systems)}
+
+Sự xuất hiện của các Mô hình Ngôn ngữ Lớn đã tạo ra một phân nhánh đột phá: \textbf{LLM-based Multi-Agent Systems}.
+
+\subsubsection{Cơ chế ReAct (Reasoning and Acting)}
+Yao và cộng sự (2023) đề xuất cơ chế ReAct~\cite{yao2023}, kết hợp vòng lặp chặt chẽ giữa:
+\begin{equation}
+\text{Thought (Suy luận logic)} \;\to\; \text{Action (Gọi công cụ API)} \;\to\; \text{Observation (Nhận thức kết quả)}
+\end{equation}
+Cơ chế này khắc phục triệt để điểm yếu "suy nghĩ suông" gây ảo giác của CoT (Chain-of-Thought) truyền thống, đồng thời vượt qua hạn chế "hành động mù quáng" không có kế hoạch.
+
+\subsubsection{Các Framework multi agent Hiện Đại và Phân vai}
+Các framework hàng đầu thế giới như \textbf{Microsoft AutoGen} (Wu et al., 2024)~\cite{wu2024}, \textbf{MetaGPT} và \textbf{CrewAI} đã chứng minh sức mạnh của mô hình multi agent đóng vai (Role-playing). Bằng cách gán cho mỗi Agent một bản mô tả chức năng (system prompt), bộ công cụ riêng và quy trình chuẩn (SOP), các Agent có thể hội thoại nhiều lượt để giải quyết các bài toán lập trình và phân tích phức tạp.
+
+\subsubsection{Nghiên cứu MAST: Phân loại Rủi ro và Lỗi Hệ thống trong LLM-MAS}
+Nghiên cứu đột phá mới nhất MAST (Why Do Multi-Agent LLM Systems Fail? -- Cemri et al., 2025)~\cite{cemri2025} đã khảo sát thực nghiệm sâu rộng và phân loại \textbf{14 dạng lỗi cốt lõi} trong hệ multi agent LLM thành 3 nhóm lớn:
+\begin{enumerate}
+    \item \textbf{Lỗi thiết kế hệ thống (System Design Failures):} Phân bổ vai trò bị chồng chéo; thiếu cơ chế kiểm soát ngân sách token; bùng nổ độ trễ và chi phí; vòng lặp vô hạn (Infinite Loops) khi không có điều kiện dừng tường minh.
+    \item \textbf{Lỗi mất liên kết giữa các Agent (Inter-agent Misalignment):} Hiện tượng \textit{Ảo giác lây lan (Cascading Hallucination)} -- một Agent tạo ra thông tin sai lệch, các Agent sau tin tưởng và suy luận tiếp trên thông tin sai đó khiến lỗi nhân lên theo cấp số nhân; hiện tượng \textit{Đồng thuận sai lầm (False Consensus)} khi các Agent tâng bốc lẫn nhau mà không thực sự kiểm chứng.
+    \item \textbf{Lỗi kiểm chứng nhiệm vụ (Task Verification Failures):} Agent kiểm tra chỉ đánh giá hình thức văn bản thay vì thẩm định tính đúng đắn của dữ liệu đầu ra; thiếu bằng chứng độc lập từ thế giới thực.
+\end{enumerate}
+
+\textit{Bài học phòng ngừa rủi ro cho dự án:} Không bao giờ phó mặc tính đúng đắn cho sự đồng thuận của LLM. Mọi kiểm tra kiểu dữ liệu, kích thước tensor và ràng buộc xác suất phải được thực thi bằng \textbf{mã nguồn xác định (Deterministic Code)} và các bộ kiểm tra độc lập.
+
+\subsection{Đề xuất Kiến trúc Hệ multi agent cho Dự án AI Model Deployment}
+\label{sec:mas_proposal}
+
+\subsubsection{Hiện trạng Dự án và Động lực Mở rộng}
+Hệ thống hiện tại của dự án (Chương 5) triển khai trên FastAPI đóng vai trò như một dịch vụ đơn lẻ (monolith endpoint). Khi nhận request tại \texttt{/predict}, mã nguồn xử lý tuần tự mà không có cơ chế quản lý trạng thái, thiếu kiểm tra rò rỉ dữ liệu, và không có bước kiểm chứng kết quả độc lập trước khi trả về cho người dùng.
+
+Nhằm giải quyết triệt để các hạn chế trên, chúng tôi đề xuất \textbf{Kiến trúc Hệ multi agent gồm 4 vai trò chuyên biệt} phối hợp giải quyết quy trình suy luận AI:
+
+\begin{figure}[H]
+\centering
+\caption{Sơ đồ Kiến trúc Hệ multi agent đề xuất cho Dịch vụ Triển khai Mô hình AI.}
+\label{fig:mas_architecture}
+\begin{tikzpicture}[
+    box/.style={draw=red, text=black, rounded corners=2mm, align=center, font=\small, thick, minimum height=1.1cm},
+    coord_box/.style={draw=red!90!black, fill=red!10, text=black, rounded corners=2mm, align=center, font=\bfseries\small, thick, minimum height=1.2cm},
+    arrow/.style={stealth-stealth, red, thick},
+    flow_arrow/.style={->, >=stealth, red, thick}
+]
+\node[box, minimum width=3.5cm] (client) at (0, 3.5) {Khách hàng / Web UI / API Gateway\\Gửi yêu cầu dự đoán kèm dữ liệu};
+
+\node[coord_box, minimum width=8.5cm] (coordinator) at (0, 1.8) {
+    AGENT ĐIỀU PHỐI (COORDINATOR AGENT)\\
+    Quản lý Máy trạng thái FSM, Ngân sách thời gian/tính toán, Lập kế hoạch
+};
+
+\node[box, minimum width=3.4cm] (validator) at (-5, -0.6) {
+    \textbf{Agent Kiểm tra Dữ liệu}\\
+    \textit{(Data Validator)}\\
+    Kiểm tra Schema, Phạm vi,\\
+    Tiền xử lý, Ngăn rò rỉ
+};
+
+\node[box, minimum width=3.4cm] (inference) at (0, -0.6) {
+    \textbf{Agent Suy luận}\\
+    \textit{(Inference Agent)}\\
+    Quản lý kho mô hình,\\
+    Chạy dự đoán, Fallback
+};
+
+\node[box, minimum width=3.4cm] (verifier) at (5, -0.6) {
+    \textbf{Agent Kiểm chứng}\\
+    \textit{(Verification Agent)}\\
+    Thẩm định biên xác suất,\\
+    Kiểm tra ngoại lai, Ký duyệt
+};
+
+\node[coord_box, minimum width=13.6cm, fill=red!5] (audit) at (0, -2.8) {
+    \textbf{KHO HIỆN VẬT VÀ NHẬT KÝ KIỂM TOÁN CÓ PHIÊN BẢN (AUDIT LOG \& REPOSITORY)}\\
+    Lưu vết toàn bộ: Đầu vào gốc, Tensor tiền xử lý, Hash mô hình, Kết quả suy luận và Biên bản kiểm chứng
+};
+
+\draw[arrow] (client) -- (coordinator);
+\draw[arrow] (-3, 1.2) -| (validator.north);
+\draw[arrow] (0, 1.2) -- (inference.north);
+\draw[arrow] (3, 1.2) -| (verifier.north);
+
+\draw[flow_arrow, dashed] (validator.south) |- (audit.west);
+\draw[flow_arrow, dashed] (inference.south) -- (audit.north);
+\draw[flow_arrow, dashed] (verifier.south) |- (audit.east);
+\end{tikzpicture}
+\end{figure}
+
+\subsubsection{Đặc tả Chi tiết Bốn Vai trò Agent}
+\begin{enumerate}
+    \item \textbf{Coordinator Agent (Điều phối):} Tiếp nhận yêu cầu từ HTTP gateway, tạo định danh duy nhất (\texttt{task\_id}), thiết lập ngân sách thời gian thực thi (Time-to-Live budget, ví dụ 5000ms), khởi tạo máy trạng thái hữu hạn (FSM) và giám sát thứ tự thực thi của các Agent.
+    \item \textbf{Data Validator Agent (Kiểm tra Dữ liệu):} Tiếp nhận dữ liệu thô, xác thực tính toàn vẹn (định dạng ảnh PNG/JPEG, kích thước tensor), kiểm tra miền giá trị, loại bỏ các trường gây rò rỉ dữ liệu (như biến \texttt{glyhb} đã phân tích ở Chương 2), thực hiện tiền xử lý chuẩn và lưu tensor vào kho hiện vật.
+    \item \textbf{Inference Agent (Suy luận):} Quản lý danh mục mô hình đã sẵn sàng phục vụ; lựa chọn phiên bản tối ưu theo yêu cầu (NumPy, Keras, PyTorch, ONNX); nạp tensor đã được kiểm định từ kho hiện vật; thực thi tính toán và xử lý lỗi tạm thời (retry có giới hạn).
+    \item \textbf{Verification \& Audit Agent (Kiểm chứng và Kiểm toán):} Nhận vector kết quả từ Agent Suy luận; thẩm định các ràng buộc toán học (ví dụ: các giá trị đầu ra Softmax phải thuộc $[0, 1]$ và tổng bằng $1{,}0 \pm 10^{-5}$); tính độ bất định (Uncertainty); nếu độ tự tin dưới ngưỡng an toàn sẽ yêu cầu fallback sang mô hình phụ hoặc đánh dấu cần người dùng xem xét (\texttt{NEEDS\_HUMAN\_REVIEW}); lập biên bản kiểm toán có chữ ký số.
+\end{enumerate}
+
+\subsubsection{Quy trình Tương tác Tuần tự (Sequence Diagram)}
+Hình~\ref{fig:mas_sequence} mô tả luồng tương tác chuẩn hóa theo giao thức Contract Net giữa bốn Agent:
+
+\begin{figure}[H]
+\centering
+\caption{Biểu đồ tuần tự luồng phối hợp khép kín giữa các Agent trong hệ thống đề xuất.}
+\label{fig:mas_sequence}
+\begin{tikzpicture}[
+    lifeline/.style={draw=red!50!black, dashed},
+    actor/.style={draw=red, fill=red!10, text=black, rounded corners=1mm, font=\scriptsize\bfseries, minimum height=0.7cm, align=center},
+    msg/.style={->, >=stealth, red, thick, font=\tiny},
+    reply/.style={<-, >=stealth, red!80!black, dashed, thick, font=\tiny}
+]
+\node[actor] (user) at (0, 0) {User / API};
+\node[actor] (coord) at (3.2, 0) {Coordinator};
+\node[actor] (data) at (6.5, 0) {Data Validator};
+\node[actor] (infer) at (10, 0) {Inference};
+\node[actor] (verify) at (13.2, 0) {Verification};
+
+\draw[lifeline] (user) -- (0, -6.5);
+\draw[lifeline] (coord) -- (3.2, -6.5);
+\draw[lifeline] (data) -- (6.5, -6.5);
+\draw[lifeline] (infer) -- (10, -6.5);
+\draw[lifeline] (verify) -- (13.2, -6.5);
+
+\draw[msg] (0, -0.8) -- node[above]{1. POST /predict (raw\_data)} (3.2, -0.8);
+\draw[msg] (3.2, -1.4) -- node[above]{2. Validate \& Preprocess} (6.5, -1.4);
+\draw[reply] (3.2, -2.0) -- node[above]{3. Validated Tensor Ref} (6.5, -2.0);
+
+\draw[msg] (3.2, -2.7) -- node[above]{4. Request Inference (Model v1)} (10, -2.7);
+\draw[reply] (3.2, -3.3) -- node[above]{5. Raw Prediction Output} (10, -3.3);
+
+\draw[msg] (3.2, -4.0) -- node[above]{6. Verify Output Constraints} (13.2, -4.0);
+\draw[reply] (3.2, -4.6) -- node[above]{7. Verification Certificate} (13.2, -4.6);
+
+\draw[reply] (0, -5.4) -- node[above]{8. 200 OK (Audited Prediction Response)} (3.2, -5.4);
+\end{tikzpicture}
+\end{figure}
+
+\subsubsection{Máy Trạng thái Hữu hạn (Finite State Machine -- FSM)}
+Mỗi vòng đời tác vụ được quản lý chặt chẽ thông qua các trạng thái hữu hạn tường minh:
+\begin{equation}
+\texttt{RECEIVED} \;\to\; \texttt{VALIDATING} \;\to\; \texttt{INFERRING} \;\to\; \texttt{VERIFYING} \;\to\; \begin{cases}
+\texttt{COMPLETED} & \text{(Thẩm định thành công)} \\
+\texttt{FALLBACK} & \text{(Thử lại với mô hình phụ)} \\
+\texttt{FAILED} & \text{(Hết ngân sách / Dữ liệu hỏng)}
+\end{cases}
+\end{equation}
+
+\subsection{Phương pháp Luận Đánh giá và Đo lường Hiệu năng Hệ multi agent}
+
+Để kiểm chứng xem việc triển khai kiến trúc Hệ multi agent có thực sự mang lại lợi ích kỹ thuật vượt trội so với các đường cơ sở đơn lẻ hay không, chúng tôi thiết kế kế hoạch thực nghiệm dựa trên 5 nhóm tiêu chí định lượng (Bảng~\ref{tab:mas_metrics}).
+
+\begin{table}[H]
+\centering
+\caption{Hệ thống tiêu chí đo lường hiệu năng Hệ multi agent.}
+\label{tab:mas_metrics}
+\small
+\begin{tabularx}{\linewidth}{p{3.2cm}p{4.2cm}X}
+\toprule
+\textbf{Nhóm tiêu chí} & \textbf{Đại lượng đo lường} & \textbf{Ý nghĩa đánh giá}\\
+\midrule
+\textbf{Chất lượng dự đoán} & Tỷ lệ thành công (Success Rate), Macro-F1, RMSE & Xác định việc kiểm tra đầu vào và thẩm định đầu ra có giảm tỷ lệ dự đoán sai hay không.\\
+\textbf{Độ trễ hệ thống} & Latency phân vị p50, p95, p99 (ms) & Đo lường độ trễ overhead phát sinh do việc giao tiếp giữa các Agent.\\
+\textbf{Chi phí vận hành} & Bộ nhớ tiêu thụ (MB), Chi phí/tác vụ thành công & Đo lường tài nguyên phần cứng cần thiết để vận hành 4 Agent đồng thời.\\
+\textbf{Độ tin cậy \& Chịu lỗi} & Tỷ lệ phục hồi (Recovery Rate) khi có lỗi giả lập & Đánh giá khả năng tự phục hồi khi mô hình chính crash hoặc dữ liệu bị nhiễu.\\
+\textbf{Tính minh bạch} & Tỷ lệ truy vết kiểm toán (Provenance Rate) & Đảm bảo $100\%$ các dự đoán đều liên kết được với phiên bản mô hình và biên bản kiểm tra.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Với tập $M$ tác vụ thử nghiệm, gọi $z_j \in \{0, 1\}$ là kết quả thẩm định độc lập của tác vụ thứ $j$, tỷ lệ thành công (Success Rate) và chi phí trung bình trên một tác vụ thành công được xác định:
+\begin{equation}
+\mathrm{SuccessRate} = \frac{1}{M} \sum_{j=1}^{M} z_j, \qquad \mathrm{CostPerSuccess} = \frac{\sum_{j=1}^{M} c_j}{\sum_{j=1}^{M} z_j}
+\end{equation}
+trong đó $c_j$ là tổng chi phí tài nguyên (thời gian tính toán CPU/GPU và bộ nhớ) đã tiêu tốn cho tác vụ $j$. 
+
+\textbf{Thiết kế Thử nghiệm Kiểm chứng (Ablation Study):}
+So sánh đồng thời 3 cấu hình kiến trúc trên cùng một tập dữ liệu kiểm thử độc lập:
+\begin{itemize}
+    \item \textbf{Baseline A (Pipeline tuần tự cơ bản):} Request gọi trực tiếp tới một mô hình học máy duy nhất, không qua kiểm tra hay thẩm định.
+    \item \textbf{Baseline B (Agent Đơn lẻ):} Một Agent duy nhất tự thực hiện toàn bộ các bước kiểm tra, suy luận và phản hồi.
+    \item \textbf{Proposed C (Hệ multi agent 4 vai trò):} Kiến trúc phân công lao động chuyên biệt với Coordinator, Data Validator, Inference và Verification Agent.
+\end{itemize}
+Chỉ kết luận kiến trúc MAS vượt trội khi nó chứng minh được sự cải thiện có ý nghĩa thống kê về độ an toàn và tỷ lệ thành công với mức chi phí phụ trội chấp nhận được.
+
+\subsection{Kết luận chương}
+Hệ multi agent (Multi-Agent Systems) đại diện cho bước tiến hóa tất yếu từ các mô hình học máy tĩnh sang các hệ thống thông minh tự chủ, hợp tác và phân tán. Việc tích hợp lý thuyết trò chơi, kiến trúc BDI, giao thức tương tác chuẩn FIPA Contract Net, cùng các kinh nghiệm kiểm soát lỗi từ các nghiên cứu hiện đại nhất (MAST 2025) cung cấp một khung kiến trúc vững chắc để nâng cấp hệ thống AI Model Deployment của đề tài lên một tầm cao mới về độ tin cậy, tính minh bạch và khả năng mở rộng công nghiệp.
+\end{updated}

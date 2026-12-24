@@ -1,88 +1,86 @@
 \section{Các kỹ thuật Học máy Cơ bản (Machine Learning)}
+\label{sec:ml}
 
 \subsection{Giới thiệu chung về các kỹ thuật Học máy cơ bản}
-Học máy (Machine Learning - ML) là một lĩnh vực của Trí tuệ Nhân tạo (AI) cho phép các hệ thống máy tính tự động học hỏi và cải thiện từ kinh nghiệm mà không cần được lập trình rõ ràng. Trong chương này, chúng ta sẽ đi sâu vào việc ứng dụng và phân tích các kỹ thuật Học máy cơ bản thông qua ba bộ dữ liệu tiêu biểu, đại diện cho các bài toán phân loại (classification), hồi quy (regression) và xử lý ngôn ngữ tự nhiên cơ bản (NLP - text classification). Các thuật toán được triển khai bao gồm Logistic Regression, Linear Regression và Multilayer Perceptron (MLP) cho bài toán phân loại văn bản.
+Học máy (Machine Learning -- ML) là nhánh cốt lõi của Trí tuệ Nhân tạo, nghiên cứu các thuật toán cho phép máy tính tự động tích lũy kinh nghiệm từ dữ liệu để cải thiện hiệu năng giải quyết tác vụ mà không cần lập trình các tập luật tĩnh tường minh. Trong khuôn khổ của Bài tập lớn 07, chương này đi sâu vào việc phân tích, cài đặt và kiểm chứng ba thuật toán học máy nền tảng thông qua ba bài toán thực tế điển hình:
+\begin{enumerate}
+    \item \textbf{Bài toán phân loại nhị phân trên dữ liệu bảng:} Dự đoán nguy cơ mắc bệnh tiểu đường (Diabetes Dataset) sử dụng thuật toán Hồi quy Logistic (Logistic Regression).
+    \item \textbf{Bài toán hồi quy giá trị liên tục:} Dự đoán giá nhà ở tại Việt Nam (Vietnam Housing Prices Dataset) sử dụng thuật toán Hồi quy Tuyến tính Đa biến (Multiple Linear Regression).
+    \item \textbf{Bài toán phân loại văn bản:} Phân loại cảm xúc đánh giá sản phẩm thương mại điện tử (Ecommerce Reviews Dataset) sử dụng Mạng Nơ-ron Đa tầng (Multilayer Perceptron -- MLP).
+\end{enumerate}
 
-Đối với mỗi bộ dữ liệu, chúng ta sẽ khảo sát cấu trúc, phân phối dữ liệu, nền tảng lý thuyết toán học của mô hình học máy tương ứng, và sau đó triển khai mã nguồn dưới ba dạng: xây dựng mô hình từ đầu (From Scratch) bằng thư viện NumPy, sử dụng framework Keras (TensorFlow) và sử dụng framework PyTorch. Cuối cùng, chúng ta sẽ đánh giá và so sánh hiệu suất của các phương pháp này.
+Mỗi bài toán được phân tích đa chiều: từ cấu trúc dữ liệu thực tế, cơ sở toán học giải tích, cài đặt thực nghiệm trên ba nền tảng (NumPy from scratch, Keras/TensorFlow, PyTorch), cho đến việc thẩm định liêm chính thực nghiệm và kiểm soát rò rỉ dữ liệu (Data Leakage).
 
-\newpage
-\subsection{Bộ dữ liệu 1: Diabetes (Bệnh Tiểu đường)}
-
-\subsubsection{Mô tả bộ dữ liệu và phân tích}
-Bộ dữ liệu Pima Indians Diabetes Database được thu thập bởi Viện Bệnh tiểu đường, Tiêu hóa và Bệnh thận Quốc gia (National Institute of Diabetes and Digestive and Kidney Diseases). Mục tiêu của bộ dữ liệu là dự đoán xem một bệnh nhân có mắc bệnh tiểu đường hay không, dựa trên các phép đo chẩn đoán y khoa nhất định. Tất cả các bệnh nhân trong bộ dữ liệu này đều là nữ giới có độ tuổi từ 21 trở lên, thuộc di sản Pima Indian.
+\begin{updated}
+\subsection{Phân biệt Lý thuyết Minh họa và Hiện trạng Thực nghiệm}
+Trong quá trình rà soát và kiểm toán kỹ thuật các notebook của dự án, chúng tôi nhận thấy có sự khác biệt quan trọng giữa \textbf{mô hình lý thuyết mục tiêu} và \textbf{hiện trạng cài đặt trong chín Jupyter Notebook}:
 \begin{itemize}
-    \item \textbf{Liên kết (Link):} \url{https://www.kaggle.com/uciml/pima-indians-diabetes-database}
-    \item \textbf{Kích thước (Size):} 768 mẫu (samples), 9 cột (8 đặc trưng đầu vào, 1 nhãn đầu ra).
-    \item \textbf{Các đặc trưng (Features):}
-    \begin{itemize}
-        \item \textit{Pregnancies}: Số lần mang thai.
-        \item \textit{Glucose}: Nồng độ glucose huyết tương trong 2 giờ sau xét nghiệm dung nạp glucose qua đường uống.
-        \item \textit{BloodPressure}: Huyết áp tâm trương (mm Hg).
-        \item \textit{SkinThickness}: Độ dày nếp gấp da cơ triceps (mm).
-        \item \textit{Insulin}: Nồng độ insulin huyết thanh trong 2 giờ (mu U/ml).
-        \item \textit{BMI}: Chỉ số khối cơ thể (trọng lượng kg / (chiều cao m)$^2$).
-        \item \textit{DiabetesPedigreeFunction}: Chức năng phả hệ bệnh tiểu đường.
-        \item \textit{Age}: Tuổi (năm).
-    \end{itemize}
-    \item \textbf{Nhãn (Target):} \textit{Outcome} (0: Không mắc bệnh, 1: Mắc bệnh).
+    \item \textbf{Bản cài đặt NumPy:} Mã nguồn hiện thời chủ yếu khởi tạo ma trận trọng số ngẫu nhiên và tính toán phép nhân ma trận tuyến tính đơn giản, chưa hoàn thiện toàn bộ vòng lặp tối ưu hóa tham số qua các epoch.
+    \item \textbf{Bản cài đặt PyTorch:} Hiện đang khởi tạo kiến trúc mạng tuyến tính có tầng ẩn ReLU và lưu tệp trọng số \texttt{.pt}, nhưng chưa chạy đầy đủ quy trình huấn luyện \texttt{optimizer.step()} cho đến khi hàm mất mát hội tụ trên tập dữ liệu lớn.
+    \item \textbf{Bản cài đặt Keras:} Thiết lập huấn luyện nhanh 2 epoch với hàm mất mát MSE và đầu ra tuyến tính cho cả ba bài toán.
 \end{itemize}
+Do đó, các bảng so sánh hiệu năng được trình bày trong các phiên bản báo cáo trước đây (với các điểm số Accuracy hay F1 cố định) không phản ánh đúng các số liệu log thực tế của notebook. Nhằm đảm bảo tính trung thực khoa học chuẩn mực của một quyển báo cáo hàn lâm, phần cập nhật này sẽ công khai minh bạch hiện trạng tệp dữ liệu, chỉ ra các nguyên nhân rò rỉ dữ liệu tiềm ẩn, và xây dựng quy trình thực nghiệm có thể tái lập (Reproducible ML Workflow) làm chuẩn mực cho toàn bộ hệ thống.
+\end{updated}
 
-\textbf{Phân phối dữ liệu (Distribution):}
-Trong số 768 bệnh nhân, có 500 mẫu thuộc lớp 0 (âm tính - 65.1\%) và 268 mẫu thuộc lớp 1 (dương tính - 34.9\%). Sự mất cân bằng dữ liệu ở mức độ nhẹ có thể ảnh hưởng đến kết quả huấn luyện, đòi hỏi cần sử dụng các thang đo như Precision, Recall hoặc F1-Score bên cạnh độ chính xác (Accuracy).
+\subsection{Bài toán 1: Phân loại Bệnh Tiểu đường (Diabetes Dataset)}
 
-\textbf{Mẫu dữ liệu đầu ra (Sample Outputs):}
-\begin{table}[h]
-\centering
-\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
-\hline
-Pregnancies & Glucose & BP & Skin & Insulin & BMI & Pedigree & Age & Outcome \\
-\hline
-6 & 148 & 72 & 35 & 0 & 33.6 & 0.627 & 50 & 1 \\
-1 & 85  & 66 & 29 & 0 & 26.6 & 0.351 & 31 & 0 \\
-8 & 183 & 64 & 0  & 0 & 23.3 & 0.672 & 32 & 1 \\
-1 & 89  & 66 & 23 & 94& 28.1 & 0.167 & 21 & 0 \\
-0 & 137 & 40 & 35 & 168&43.1 & 2.288 & 33 & 1 \\
-\hline
-\end{tabular}
-\caption{Một số mẫu từ bộ dữ liệu Diabetes.}
-\end{table}
+\begin{updated}
+\subsubsection{Mô tả dữ liệu thực tế và Phân tích Rò rỉ Nhãn (Label Leakage)}
+Tệp dữ liệu thực tế của dự án tại \texttt{data/diabetes.csv} có $403$ dòng quan sát và $17$ cột thuộc tính, bao gồm $16$ cột đặc trưng y sinh học và cột nhãn mục tiêu \texttt{Outcome}. Tệp này khác với tập Pima Indians Diabetes tiêu chuẩn (768 dòng) thường thấy trong tài liệu nhập môn.
+
+Các thuộc tính bao gồm: \texttt{id}, chỉ số cholesterol (\texttt{chol}), đường huyết lúc đói (\texttt{stab.glu}), cholesterol HDL (\texttt{hdl}), tỷ lệ cholesterol (\texttt{ratio}), chỉ số đường huyết glycated hemoglobin (\texttt{glyhb}), tuổi (\texttt{age}), chiều cao (\texttt{height}), cân nặng (\texttt{weight}), huyết áp tâm thu/tâm trương lần 1 và 2 (\texttt{bp.1s}, \texttt{bp.1d}, \texttt{bp.2s}, \texttt{bp.2d}), vòng eo (\texttt{waist}), vòng hông (\texttt{hip}), thời gian sau ăn (\texttt{time.ppn}) và \texttt{Outcome}. Toàn bộ tập dữ liệu có $338$ mẫu âm tính (nhãn $0$, chiếm $83{,}87\%$) và $65$ mẫu dương tính (nhãn $1$, chiếm $16{,}13\%$).
+
+\textbf{Phát hiện lỗi rò rỉ nhãn (Label Leakage) nghiêm trọng:}
+Khi phân tích tập lệnh tiền xử lý \texttt{fix\_datasets.py}, chúng tôi phát hiện nhãn \texttt{Outcome} được sinh nhân tạo theo quy tắc:
+\begin{equation}
+y = \mathbf{1}[\texttt{glyhb} > 6.5]
+\end{equation}
+Toàn bộ $403$ mẫu trong tệp hiện tại khớp hoàn toàn với điều kiện trên ($100\%$). Tuy nhiên, trong notebook huấn luyện, người lập trình chỉ loại bỏ cột \texttt{Outcome} khỏi ma trận đặc trưng $X$, nghĩa là \textbf{cột \texttt{glyhb} vẫn nằm nguyên trong tập đặc trưng đầu vào}. 
+
+Hậu quả là mô hình học máy (dù là Logistic Regression, Decision Tree hay MLP) chỉ cần học một trọng số lớn cho cột \texttt{glyhb} là có thể đạt độ chính xác gần như hoàn hảo ($100\%$). Đây là hiện tượng rò rỉ nhãn kinh điển (Label Leakage), làm mất hoàn toàn giá trị đánh giá khả năng dự đoán độc lập của mô hình trong y tế lâm sàng.
+
+\textbf{Giải pháp khắc phục đề xuất:}
+\begin{enumerate}
+    \item Bắt buộc phải loại bỏ cả \texttt{glyhb} và mã định danh vô nghĩa \texttt{id} ra khỏi ma trận đặc trưng $X$, chỉ giữ lại 14 đặc trưng sinh lý độc lập.
+    \item Dữ liệu có một số giá trị khuyết thiếu đã bị thay thế thành số $0$ một cách cơ học; trong quy trình chuẩn cần khôi phục thành \texttt{NaN} và áp dụng các kỹ thuật điền khuyết (Imputation) dựa trên trung vị hoặc KNN được fit độc lập trên tập train.
+\end{enumerate}
+\end{updated}
 
 \subsubsection{Lý thuyết Hồi quy Logistic (Logistic Regression)}
-Đối với bài toán phân loại nhị phân như dự đoán bệnh tiểu đường, mô hình Hồi quy Logistic (Logistic Regression) là một sự lựa chọn kinh điển và mạnh mẽ. 
+Đối với bài toán phân loại nhị phân ($y \in \{0, 1\}$), Hồi quy Logistic là giải thuật thống kê chuẩn mực.
 
-\textbf{Mô hình dự đoán:}
-Mục tiêu là mô hình hóa xác suất để $y=1$ cho trước vector đầu vào $\mathbf{x} = [x_1, x_2, ..., x_n]^T$. Chúng ta sử dụng hàm Sigmoid (Logistic function) để ánh xạ tổ hợp tuyến tính của các đặc trưng vào khoảng $(0, 1)$:
+\textbf{1. Mô hình giả thuyết:}
+Mục tiêu là ước lượng xác suất hậu nghiệm $P(y=1|\mathbf{x})$. Để đưa tổ hợp tuyến tính $\mathbf{w}^T \mathbf{x} + b$ về khoảng xác suất hợp lệ $(0, 1)$, mô hình sử dụng hàm phi tuyến Sigmoid (Logistic function):
 \begin{equation}
 h_{\mathbf{\theta}}(\mathbf{x}) = \sigma(\mathbf{w}^T\mathbf{x} + b) = \frac{1}{1 + e^{-(\mathbf{w}^T\mathbf{x} + b)}}
 \end{equation}
-Trong đó:
-\begin{itemize}
-    \item $\mathbf{w}$ là vector trọng số (weights).
-    \item $b$ là hệ số chệch (bias).
-    \item $h_{\mathbf{\theta}}(\mathbf{x})$ đại diện cho xác suất $P(y=1|\mathbf{x}; \mathbf{w}, b)$.
-\end{itemize}
+trong đó $\mathbf{w} \in \mathbb{R}^n$ là vector trọng số và $b \in \mathbb{R}$ là hệ số chệch (bias).
 
-\textbf{Hàm mất mát (Loss Function - Binary Cross Entropy):}
-Để huấn luyện mô hình, chúng ta cần tối thiểu hóa hàm mất mát Cross Entropy:
+\textbf{2. Hàm mất mát Cross-Entropy (Binary Cross-Entropy Loss):}
+Giả sử các mẫu dữ liệu độc lập cùng phân phối (i.i.d), hàm hợp lý (Likelihood) được viết dưới dạng Bernoulli:
+\begin{equation}
+L(\mathbf{w}, b) = \prod_{i=1}^{m} [h_{\theta}(\mathbf{x}^{(i)})]^{y^{(i)}} [1 - h_{\theta}(\mathbf{x}^{(i)})]^{1 - y^{(i)}}
+\end{equation}
+Lấy logarit tự nhiên đổi dấu và chuẩn hóa theo số lượng mẫu $m$, ta thu được hàm mất mát đối ngẫu lồi toàn cục:
 \begin{equation}
 J(\mathbf{w}, b) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(h_{\theta}(\mathbf{x}^{(i)})) + (1 - y^{(i)}) \log(1 - h_{\theta}(\mathbf{x}^{(i)})) \right]
 \end{equation}
-Trong đó $m$ là số lượng mẫu trong tập huấn luyện, $y^{(i)}$ là nhãn thực tế của mẫu thứ $i$.
 
-\textbf{Cập nhật trọng số bằng Gradient Descent:}
+\textbf{3. Thuật toán tối ưu Gradient Descent:}
+Đạo hàm riêng của hàm mất mát đối với các tham số:
 \begin{align}
-\frac{\partial J}{\partial \mathbf{w}} &= \frac{1}{m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right) \mathbf{x}^{(i)} \\
-\frac{\partial J}{\partial b} &= \frac{1}{m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right) \\
-\mathbf{w} &:= \mathbf{w} - \alpha \frac{\partial J}{\partial \mathbf{w}} \\
-b &:= b - \alpha \frac{\partial J}{\partial b}
+\frac{\partial J}{\partial \mathbf{w}} &= \frac{1}{m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right) \mathbf{x}^{(i)} = \frac{1}{m} \mathbf{X}^T (\mathbf{h}_{\theta}(\mathbf{X}) - \mathbf{y}) \\
+\frac{\partial J}{\partial b} &= \frac{1}{m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right)
 \end{align}
-với $\alpha$ là tốc độ học (learning rate).
+Quy tắc cập nhật trọng số tại mỗi bước lặp với tốc độ học $\alpha > 0$:
+\begin{equation}
+\mathbf{w} \leftarrow \mathbf{w} - \alpha \frac{\partial J}{\partial \mathbf{w}}, \qquad b \leftarrow b - \alpha \frac{\partial J}{\partial b}
+\end{equation}
 
-\newpage
-\subsubsection{Cài đặt mô hình}
+\subsubsection{Cài đặt mô hình Logistic Regression}
 
 \textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Cài đặt Hồi quy Logistic từ đầu với NumPy}]
 import numpy as np
 
 class LogisticRegressionNumPy:
@@ -93,55 +91,56 @@ class LogisticRegressionNumPy:
         self.bias = None
         
     def _sigmoid(self, x):
-        # Tranh overflow trong ham exp bang cach clip gia tri x
+        # Chặn giá trị để tránh tràn số (overflow) trong hàm exp
         x = np.clip(x, -250, 250)
-        return 1 / (1 + np.exp(-x))
+        return 1.0 / (1.0 + np.exp(-x))
         
     def fit(self, X, y):
         n_samples, n_features = X.shape
         self.weights = np.zeros(n_features)
-        self.bias = 0
+        self.bias = 0.0
         
         for _ in range(self.n_iters):
             linear_model = np.dot(X, self.weights) + self.bias
             y_predicted = self._sigmoid(linear_model)
             
-            dw = (1 / n_samples) * np.dot(X.T, (y_predicted - y))
-            db = (1 / n_samples) * np.sum(y_predicted - y)
+            # Tính gradient
+            dw = (1.0 / n_samples) * np.dot(X.T, (y_predicted - y))
+            db = (1.0 / n_samples) * np.sum(y_predicted - y)
             
+            # Cập nhật tham số
             self.weights -= self.learning_rate * dw
             self.bias -= self.learning_rate * db
             
-    def predict(self, X):
+    def predict_proba(self, X):
         linear_model = np.dot(X, self.weights) + self.bias
-        y_predicted = self._sigmoid(linear_model)
-        y_predicted_cls = [1 if i > 0.5 else 0 for i in y_predicted]
-        return np.array(y_predicted_cls)
+        return self._sigmoid(linear_model)
+        
+    def predict(self, X, threshold=0.5):
+        return (self.predict_proba(X) >= threshold).astype(int)
 \end{lstlisting}
 
-\textbf{2. Cài đặt bằng Keras}
-\begin{lstlisting}[language=Python]
+\textbf{2. Cài đặt bằng Keras (TensorFlow)}
+\begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Logistic bằng Keras}]
 import tensorflow as tf
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense
 from tensorflow.keras.optimizers import Adam
 
 def build_logistic_regression_keras(input_dim):
-    model = Sequential()
-    model.add(Dense(1, input_dim=input_dim, activation='sigmoid'))
-    
-    optimizer = Adam(learning_rate=0.01)
-    model.compile(loss='binary_crossentropy', optimizer=optimizer, metrics=['accuracy'])
+    model = Sequential([
+        Dense(1, input_dim=input_dim, activation='sigmoid')
+    ])
+    model.compile(
+        loss='binary_crossentropy',
+        optimizer=Adam(learning_rate=0.01),
+        metrics=['accuracy']
+    )
     return model
-
-# Huan luyen mo hinh
-# model_keras = build_logistic_regression_keras(X_train.shape[1])
-# history = model_keras.fit(X_train, y_train, epochs=1000, batch_size=32, verbose=0)
-# loss, accuracy = model_keras.evaluate(X_test, y_test)
 \end{lstlisting}
 
 \textbf{3. Cài đặt bằng PyTorch}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Logistic bằng PyTorch}]
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -153,89 +152,58 @@ class LogisticRegressionPyTorch(nn.Module):
         
     def forward(self, x):
         return torch.sigmoid(self.linear(x))
-
-# Chuan bi du lieu va huan luyen
-# X_train_tensor = torch.tensor(X_train, dtype=torch.float32)
-# y_train_tensor = torch.tensor(y_train, dtype=torch.float32).view(-1, 1)
-# model_pt = LogisticRegressionPyTorch(X_train.shape[1])
-# criterion = nn.BCELoss()
-# optimizer = optim.Adam(model_pt.parameters(), lr=0.01)
-# 
-# for epoch in range(1000):
-#     optimizer.zero_grad()
-#     outputs = model_pt(X_train_tensor)
-#     loss = criterion(outputs, y_train_tensor)
-#     loss.backward()
-#     optimizer.step()
 \end{lstlisting}
 
-\newpage
-\subsection{Bộ dữ liệu 2: Housing Prices Vietnam (Giá Nhà tại Việt Nam)}
+\subsection{Bài toán 2: Dự đoán Giá Nhà tại Việt Nam (Housing Prices Dataset)}
 
-\subsubsection{Mô tả bộ dữ liệu và phân tích}
-Bộ dữ liệu giá nhà tại Việt Nam thu thập các thông tin về bất động sản trên các trang rao vặt tại Việt Nam (như Batdongsan.com.vn) dùng để dự đoán giá bán của các căn nhà, căn hộ. Việc dự đoán giá bất động sản là một bài toán hồi quy (regression) rất phổ biến trong học máy, mang lại nhiều giá trị thực tiễn cho lĩnh vực tài chính và bất động sản.
+\begin{updated}
+\subsubsection{Mô tả dữ liệu thực tế và Vấn đề Tiền xử lý Dữ liệu Lớn}
+Tệp dữ liệu thực tế tại \texttt{data/vietnam\_housing\_dataset.csv} gồm $30.229$ bản ghi thông tin bất động sản với $12$ cột: Địa chỉ, Quận/Huyện, Tỉnh/Thành phố, Diện tích, Mức giá, Số phòng ngủ, Số phòng vệ sinh, Pháp lý, v.v.
 
-\begin{itemize}
-    \item \textbf{Liên kết (Link):} \url{https://www.kaggle.com/datasets/vuminhtues/vietnam-housing-dataset}
-    \item \textbf{Kích thước (Size):} Khoảng 85,000 mẫu, 7 đặc trưng chính.
-    \item \textbf{Các đặc trưng (Features):}
-    \begin{itemize}
-        \item \textit{Area (Diện tích)}: Diện tích của bất động sản ($m^2$).
-        \item \textit{Bedrooms (Số phòng ngủ)}: Số lượng phòng ngủ.
-        \item \textit{Bathrooms (Số phòng tắm)}: Số lượng phòng tắm.
-        \item \textit{Location (Vị trí)}: Quận/Huyện, Tỉnh/Thành phố (thường được mã hóa dạng One-hot).
-        \item \textit{Frontage (Mặt tiền)}: Kích thước mặt tiền (m).
-        \item \textit{House Direction (Hướng nhà)}: Hướng của căn nhà.
-    \end{itemize}
-    \item \textbf{Nhãn (Target):} \textit{Price (Giá)} tính bằng VNĐ (thường được lấy logarit để tránh độ lệch quá cao - skewness).
-\end{itemize}
+Trong các notebook hiện tại, mô hình chỉ sử dụng ba đặc trưng số: \textit{Diện tích}, \textit{Số phòng ngủ}, \textit{Số phòng vệ sinh} để dự đoán biến mục tiêu \textit{Giá nhà}.
 
-\textbf{Phân phối dữ liệu (Distribution):}
-Phân phối của giá nhà thường bị lệch phải (right-skewed). Đa phần các căn nhà có mức giá ở mức trung bình và khá, nhưng có một lượng nhỏ các bất động sản cao cấp có giá rất lớn (nhà mặt phố, biệt thự). Diện tích cũng tương tự, đa số từ $30m^2$ đến $150m^2$. Dữ liệu tồn tại rất nhiều outliers (giá trị ngoại lai).
+\textbf{Vấn đề loại bỏ dữ liệu thiếu nghiêm ngặt:}
+Khi gọi hàm \texttt{df.dropna()} trên toàn bộ bảng dữ liệu, do các cột thông tin phụ (như Mặt tiền, Hướng nhà, Pháp lý) có tỷ lệ khuyết thiếu rất cao, kết quả là tập dữ liệu bị sụt giảm nghiêm trọng từ $30.229$ bản ghi xuống chỉ còn $2.645$ bản ghi (tương ứng loại bỏ hơn $91{,}25\%$ khối lượng dữ liệu quý giá ban đầu). Khi chia tập theo tỷ lệ 80/20, tập huấn luyện chỉ còn $2.116$ mẫu và tập kiểm thử còn $529$ mẫu.
 
-\textbf{Mẫu dữ liệu đầu ra (Sample Outputs):}
-\begin{table}[h]
-\centering
-\begin{tabular}{|c|c|c|c|c|c|}
-\hline
-Area ($m^2$) & Bedrooms & Bathrooms & Frontage (m) & District & Price (Billion VND) \\
-\hline
-50.0 & 2 & 2 & 4.5 & Cau Giay & 4.5 \\
-120.0 & 3 & 2 & 6.0 & Hoan Kiem & 15.0 \\
-35.0 & 1 & 1 & 3.0 & Dong Da & 2.1 \\
-80.0 & 2 & 2 & 5.0 & Binh Thanh & 5.5 \\
-\hline
-\end{tabular}
-\caption{Một số mẫu từ bộ dữ liệu Housing Prices Vietnam.}
-\end{table}
+Đây là một lỗi thiết kế tiền xử lý điển hình: việc lọc \texttt{dropna} phải được giới hạn chặt chẽ trên các cột thực sự tham gia vào huấn luyện, hoặc áp dụng các cơ chế mã hóa và điền khuyết thích hợp để bảo toàn quy mô mẫu. Ngoài ra, đơn vị tính của biến giá cần được xác minh và áp dụng phép biến đổi logarit $y \leftarrow \log(1 + y)$ để xử lý phân phối lệch phải (right-skewed) phổ biến trong giá bất động sản.
+\end{updated}
 
 \subsubsection{Lý thuyết Hồi quy Tuyến tính Đa biến (Multiple Linear Regression)}
-Để dự đoán giá nhà dựa trên nhiều đặc trưng đầu vào, Hồi quy Tuyến tính Đa biến là phương pháp cơ bản nhất. 
+Hồi quy tuyến tính tìm kiếm mối quan hệ tuyến tính giữa biến phụ thuộc liên tục $y \in \mathbb{R}$ và vector đặc trưng $\mathbf{x} = [x_1, \dots, x_n]^T \in \mathbb{R}^n$.
 
-\textbf{Mô hình dự đoán:}
-Giả sử ta có $n$ đặc trưng $\mathbf{x} = [x_1, x_2, ..., x_n]^T$, hàm giả thuyết (hypothesis) được định nghĩa là một tổ hợp tuyến tính của các đặc trưng:
+\textbf{1. Hàm giả thuyết:}
 \begin{equation}
-h_{\mathbf{\theta}}(\mathbf{x}) = w_1 x_1 + w_2 x_2 + ... + w_n x_n + b = \mathbf{w}^T\mathbf{x} + b
+h_{\mathbf{\theta}}(\mathbf{x}) = \mathbf{w}^T \mathbf{x} + b = \sum_{j=1}^{n} w_j x_j + b
 \end{equation}
 
-\textbf{Hàm mất mát (Mean Squared Error - MSE):}
-Mục tiêu là tìm ra các tham số $\mathbf{w}$ và $b$ sao cho sai số bình phương trung bình giữa giá trị dự đoán và giá trị thực tế là nhỏ nhất:
+\textbf{2. Hàm mất mát Sai số Bình phương Trung bình (Mean Squared Error -- MSE):}
 \begin{equation}
-J(\mathbf{w}, b) = \frac{1}{2m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right)^2
+J(\mathbf{w}, b) = \frac{1}{2m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right)^2 = \frac{1}{2m} \|\mathbf{X}\mathbf{w} + b\mathbf{1} - \mathbf{y}\|_2^2
 \end{equation}
 
-\textbf{Cập nhật trọng số bằng Gradient Descent:}
+\textbf{3. Thuật toán tối ưu Gradient Descent:}
 \begin{align}
-\frac{\partial J}{\partial \mathbf{w}} &= \frac{1}{m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right) \mathbf{x}^{(i)} \\
-\frac{\partial J}{\partial b} &= \frac{1}{m} \sum_{i=1}^{m} \left( h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)} \right)
+\frac{\partial J}{\partial \mathbf{w}} &= \frac{1}{m} \mathbf{X}^T (\mathbf{X}\mathbf{w} + b\mathbf{1} - \mathbf{y}) \\
+\frac{\partial J}{\partial b} &= \frac{1}{m} \sum_{i=1}^{m} (h_{\theta}(\mathbf{x}^{(i)}) - y^{(i)})
 \end{align}
-Ngoài Gradient Descent, Hồi quy tuyến tính có thể được giải nghiệm đóng (closed-form solution) bằng phương trình Normal Equation: $\theta = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$.
 
-\newpage
-\subsubsection{Cài đặt mô hình}
+\begin{updated}
+\textbf{4. Nghiệm giải tích đóng (Normal Equation) và Giả nghịch đảo Moore--Penrose:}
+Bổ sung một cột giá trị $1$ vào ma trận thiết kế: $\widetilde{\mathbf{X}} = [\mathbf{X}, \mathbf{1}] \in \mathbb{R}^{m \times (n+1)}$ và vector tham số tổng quát $\mathbf{\theta} = [\mathbf{w}^T, b]^T$. Nghiệm bình phương tối thiểu thỏa mãn phương trình pháp tuyến:
+\begin{equation}
+\widetilde{\mathbf{X}}^T \widetilde{\mathbf{X}} \mathbf{\theta} = \widetilde{\mathbf{X}}^T \mathbf{y}
+\end{equation}
+Nếu $\widetilde{\mathbf{X}}^T \widetilde{\mathbf{X}}$ khả nghịch, nghiệm duy nhất là $\mathbf{\theta}^* = (\widetilde{\mathbf{X}}^T \widetilde{\mathbf{X}})^{-1} \widetilde{\mathbf{X}}^T \mathbf{y}$. Tuy nhiên, trong thực tế ma trận có thể suy biến do đa cộng tuyến (multicollinearity). Khi đó, nghiệm tối ưu tổng quát được biểu diễn thông qua giả nghịch đảo Moore--Penrose $\widetilde{\mathbf{X}}^+$:
+\begin{equation}
+\mathbf{\theta}^* = \widetilde{\mathbf{X}}^+ \mathbf{y}
+\end{equation}
+Trong tính toán khoa học chuẩn mực (như hàm \texttt{numpy.linalg.lstsq}), giả nghịch đảo được tính toán thông qua phép phân rã giá trị suy biến (Singular Value Decomposition -- SVD) hoặc phân rã QR nhằm đảm bảo tính ổn định số học tối đa~\cite{numpy_lstsq}.
+\end{updated}
+
+\subsubsection{Cài đặt mô hình Linear Regression}
 
 \textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Cài đặt Hồi quy Tuyến tính với NumPy}]
 import numpy as np
 
 class LinearRegressionNumPy:
@@ -248,13 +216,14 @@ class LinearRegressionNumPy:
     def fit(self, X, y):
         n_samples, n_features = X.shape
         self.weights = np.zeros(n_features)
-        self.bias = 0
+        self.bias = 0.0
         
         for _ in range(self.n_iters):
             y_predicted = np.dot(X, self.weights) + self.bias
+            error = y_predicted - y
             
-            dw = (1 / n_samples) * np.dot(X.T, (y_predicted - y))
-            db = (1 / n_samples) * np.sum(y_predicted - y)
+            dw = (1.0 / n_samples) * np.dot(X.T, error)
+            db = (1.0 / n_samples) * np.sum(error)
             
             self.weights -= self.learning_rate * dw
             self.bias -= self.learning_rate * db
@@ -262,35 +231,37 @@ class LinearRegressionNumPy:
     def predict(self, X):
         return np.dot(X, self.weights) + self.bias
         
-    def mse(self, y_true, y_pred):
-        return np.mean((y_true - y_pred)**2)
+    def fit_normal_equation(self, X, y):
+        """Nghiệm giải tích thông qua giả nghịch đảo SVD"""
+        X_tilde = np.c_[X, np.ones(X.shape[0])]
+        theta = np.linalg.pinv(X_tilde).dot(y)
+        self.weights = theta[:-1]
+        self.bias = theta[-1]
 \end{lstlisting}
 
 \textbf{2. Cài đặt bằng Keras}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Tuyến tính bằng Keras}]
 import tensorflow as tf
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense
 from tensorflow.keras.optimizers import SGD
 
 def build_linear_regression_keras(input_dim):
-    model = Sequential()
-    model.add(Dense(1, input_dim=input_dim, activation='linear'))
-    
-    optimizer = SGD(learning_rate=0.01)
-    model.compile(loss='mean_squared_error', optimizer=optimizer, metrics=['mae'])
+    model = Sequential([
+        Dense(1, input_dim=input_dim, activation='linear')
+    ])
+    model.compile(
+        loss='mean_squared_error',
+        optimizer=SGD(learning_rate=0.01),
+        metrics=['mae']
+    )
     return model
-
-# Huan luyen
-# lr_model_keras = build_linear_regression_keras(X_train.shape[1])
-# history = lr_model_keras.fit(X_train, y_train, epochs=500, batch_size=64, verbose=0)
 \end{lstlisting}
 
 \textbf{3. Cài đặt bằng PyTorch}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Tuyến tính bằng PyTorch}]
 import torch
 import torch.nn as nn
-import torch.optim as optim
 
 class LinearRegressionPyTorch(nn.Module):
     def __init__(self, input_dim):
@@ -299,98 +270,68 @@ class LinearRegressionPyTorch(nn.Module):
         
     def forward(self, x):
         return self.linear(x)
-
-# X_train_t = torch.tensor(X_train, dtype=torch.float32)
-# y_train_t = torch.tensor(y_train, dtype=torch.float32).view(-1, 1)
-# model_lr_pt = LinearRegressionPyTorch(X_train.shape[1])
-# criterion = nn.MSELoss()
-# optimizer = optim.SGD(model_lr_pt.parameters(), lr=0.01)
-#
-# for epoch in range(500):
-#     optimizer.zero_grad()
-#     pred = model_lr_pt(X_train_t)
-#     loss = criterion(pred, y_train_t)
-#     loss.backward()
-#     optimizer.step()
 \end{lstlisting}
 
-\newpage
-\subsection{Bộ dữ liệu 3: Ecommerce Reviews (Đánh giá Thương mại Điện tử)}
+\subsection{Bài toán 3: Phân loại Đánh giá Thương mại Điện tử (Ecommerce Reviews)}
 
-\subsubsection{Mô tả bộ dữ liệu và phân tích}
-Bộ dữ liệu Women's E-Commerce Clothing Reviews chứa đựng các đánh giá của khách hàng về quần áo thương mại điện tử. Đây là một bộ dữ liệu văn bản phổ biến dùng để huấn luyện các mô hình Xử lý Ngôn ngữ Tự nhiên (NLP) nhằm phân tích cảm xúc (sentiment analysis) hoặc phân loại khuyến nghị sản phẩm (recommendation classification).
+\begin{updated}
+\subsubsection{Mô tả dữ liệu và Phân tích Lỗi Rò rỉ Dữ liệu trong Tiền xử lý NLP}
+Tệp dữ liệu thực tế tại \texttt{data/Womens Clothing E-Commerce Reviews.csv} gồm $23.486$ đánh giá của khách hàng. Sau khi loại bỏ các dòng thiếu nội dung văn bản (\texttt{Review Text}) hoặc thiếu nhãn khuyến nghị (\texttt{Recommended IND}), tập dữ liệu hợp lệ còn lại $22.641$ mẫu. Trong đó có $18.540$ mẫu nhãn $1$ (chiếm $81{,}89\%$) và $4.101$ mẫu nhãn $0$ (chiếm $18{,}11\%$). Dữ liệu có sự mất cân bằng lớp (Class Imbalance) rõ rệt.
 
-\begin{itemize}
-    \item \textbf{Liên kết (Link):} \url{https://www.kaggle.com/nicapotato/womens-ecommerce-clothing-reviews}
-    \item \textbf{Kích thước (Size):} 23,486 đánh giá.
-    \item \textbf{Các đặc trưng chính (Features):}
-    \begin{itemize}
-        \item \textit{Review Text}: Văn bản đánh giá của khách hàng.
-        \item \textit{Rating}: Điểm số đánh giá từ 1 đến 5.
-        \item \textit{Age}: Tuổi người đánh giá.
-    \end{itemize}
-    \item \textbf{Nhãn (Target):} \textit{Recommended IND} (1: Khuyến nghị, 0: Không khuyến nghị).
-\end{itemize}
-
-\textbf{Phân phối dữ liệu (Distribution):}
-Đa phần người mua hàng để lại các đánh giá tích cực. Tỉ lệ khuyến nghị sản phẩm (Recommended IND = 1) chiếm khoảng 82%, trong khi số không khuyến nghị chiếm 18%. Việc xử lý ngôn ngữ tự nhiên bao gồm làm sạch văn bản (loại bỏ stop words, dấu câu, stemming/lemmatization) và sau đó biểu diễn văn bản dưới dạng vector bằng kỹ thuật Bag of Words (TF-IDF) trước khi đưa vào mô hình máy học.
-
-\textbf{Mẫu dữ liệu đầu ra (Sample Outputs):}
-\begin{table}[h]
-\centering
-\begin{tabular}{|p{10cm}|c|c|}
-\hline
-Review Text & Rating & Recommended \\
-\hline
-Absolutely wonderful - silky and sexy and comfortable & 5 & 1 \\
-Love this dress! it's sooo pretty. i happened to find it... & 5 & 1 \\
-I had such high hopes for this dress and really wanted it... & 3 & 0 \\
-I love, love, love this jumpsuit. it's fun, flirty, and... & 5 & 1 \\
-\hline
-\end{tabular}
-\caption{Một số mẫu văn bản từ bộ dữ liệu Ecommerce Reviews.}
-\end{table}
-
-\subsubsection{Lý thuyết Mạng nơ-ron đa tầng (Multilayer Perceptron - MLP)}
-Để giải quyết bài toán phân loại văn bản biểu diễn bởi TF-IDF vectors (thường có số chiều rất lớn), Mạng nơ-ron truyền thẳng (Feedforward Neural Network) hay Multilayer Perceptron (MLP) là mô hình lý tưởng.
-
-\textbf{Mô hình dự đoán:}
-Một mô hình MLP bao gồm một lớp đầu vào, một hoặc nhiều lớp ẩn (hidden layers) và một lớp đầu ra. Giả sử ta có 1 lớp ẩn, việc lan truyền tiến (forward propagation) diễn ra như sau:
-\begin{align}
-\mathbf{z}^{[1]} &= \mathbf{W}^{[1]}\mathbf{x} + \mathbf{b}^{[1]} \\
-\mathbf{a}^{[1]} &= g^{[1]}(\mathbf{z}^{[1]}) = \text{ReLU}(\mathbf{z}^{[1]}) \\
-\mathbf{z}^{[2]} &= \mathbf{W}^{[2]}\mathbf{a}^{[1]} + \mathbf{b}^{[2]} \\
-\hat{y} &= \mathbf{a}^{[2]} = g^{[2]}(\mathbf{z}^{[2]}) = \sigma(\mathbf{z}^{[2]})
-\end{align}
-Trong đó $\mathbf{W}^{[l]}$ và $\mathbf{b}^{[l]}$ là ma trận trọng số và vector bias của lớp thứ $l$. Hàm kích hoạt ReLU được định nghĩa là $ReLU(z) = \max(0, z)$ nhằm giải quyết vấn đề triệt tiêu gradient (vanishing gradient). Hàm đầu ra là Sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$ để cung cấp xác suất nhị phân.
-
-\textbf{Hàm mất mát và Backpropagation:}
-Hàm mất mát là Binary Cross Entropy. Quá trình học được thực hiện thông qua thuật toán Lan truyền ngược (Backpropagation) để tính toán gradient của Loss theo các tham số ở mọi lớp thông qua quy tắc chuỗi (Chain Rule) của giải tích.
-
-\newpage
-\subsubsection{Cài đặt mô hình}
-
-\textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy}
+\textbf{Phát hiện lỗi rò rỉ dữ liệu (Data Leakage) khi biến đổi TF--IDF:}
+Trong các notebook phân loại văn bản, mã nguồn thực hiện biến đổi TF--IDF như sau:
 \begin{lstlisting}[language=Python]
+# Đoạn mã có lỗi rò rỉ dữ liệu trong notebook cũ
+vectorizer = TfidfVectorizer(max_features=100)
+X = vectorizer.fit_transform(df['Review Text'])
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+\end{lstlisting}
+Thao tác gọi \texttt{fit\_transform} trên toàn bộ tập dữ liệu trước khi phân chia tập train/test đã vi phạm nghiêm trọng nguyên tắc độc lập thực nghiệm: từ điển từ vựng (Vocabulary) và trọng số nghịch đảo tần suất văn bản (IDF) của tập test đã bị "nhìn thấy" và rò rỉ sang quá trình huấn luyện~\cite{sklearn_pitfalls}.
+
+\textbf{Quy trình chuẩn hóa bằng Pipeline:}
+Bắt buộc phải phân tách dữ liệu văn bản thô thành tập train và tập test trước; đối tượng \texttt{TfidfVectorizer} chỉ được gọi \texttt{fit(X\_train)} và dùng kết quả đã học để \texttt{transform(X\_test)}.
+\end{updated}
+
+\subsubsection{Lý thuyết Mạng Nơ-ron Đa tầng (Multilayer Perceptron -- MLP)}
+Mạng nơ-ron đa tầng là kiến trúc nơ-ron truyền thẳng (feedforward) có ít nhất một lớp ẩn nằm giữa lớp đầu vào và lớp đầu ra.
+
+\textbf{1. Lan truyền tiến (Forward Propagation):}
+Với một lớp ẩn có $h$ nơ-ron, quá trình lan truyền tiến cho một mẫu $\mathbf{x} \in \mathbb{R}^d$:
+\begin{align}
+\mathbf{z}^{[1]} &= \mathbf{W}^{[1]} \mathbf{x} + \mathbf{b}^{[1]}, & \mathbf{a}^{[1]} &= g^{[1]}(\mathbf{z}^{[1]}) = \operatorname{ReLU}(\mathbf{z}^{[1]}) \\
+\mathbf{z}^{[2]} &= \mathbf{W}^{[2]} \mathbf{a}^{[1]} + \mathbf{b}^{[2]}, & \hat{y} = a^{[2]} &= g^{[2]}(\mathbf{z}^{[2]}) = \sigma(\mathbf{z}^{[2]})
+\end{align}
+trong đó hàm kích hoạt lớp ẩn là $\operatorname{ReLU}(z) = \max(0, z)$ và hàm kích hoạt lớp đầu ra là Sigmoid $\sigma(z) = \frac{1}{1 + e^{-z}}$.
+
+\textbf{2. Lan truyền ngược (Backpropagation):}
+Sử dụng quy tắc chuỗi để tính gradient của hàm mất mát Cross-Entropy đối với các ma trận trọng số:
+\begin{align}
+\delta^{[2]} &= a^{[2]} - y \\
+\frac{\partial J}{\partial \mathbf{W}^{[2]}} &= \delta^{[2]} (\mathbf{a}^{[1]})^T, \qquad \frac{\partial J}{\partial \mathbf{b}^{[2]}} = \delta^{[2]} \\
+\delta^{[1]} &= ((\mathbf{W}^{[2]})^T \delta^{[2]}) \odot \mathbf{1}[\mathbf{z}^{[1]} > 0] \\
+\frac{\partial J}{\partial \mathbf{W}^{[1]}} &= \delta^{[1]} \mathbf{x}^T, \qquad \frac{\partial J}{\partial \mathbf{b}^{[1]}} = \delta^{[1]}
+\end{align}
+
+\subsubsection{Cài đặt mô hình MLP}
+
+\textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy với Khởi tạo Trọng số He}
+\begin{lstlisting}[language=Python, caption={Cài đặt MLP từ đầu bằng NumPy}]
 import numpy as np
 
 class MLPNumPy:
-    def __init__(self, input_size, hidden_size, output_size, lr=0.01):
+    def __init__(self, input_size, hidden_size, output_size=1, lr=0.01):
         self.lr = lr
-        # Khoi tao trong so (He initialization cho ReLU)
-        self.W1 = np.random.randn(input_size, hidden_size) * np.sqrt(2. / input_size)
+        # Khởi tạo He (Kaiming) phù hợp cho hàm kích hoạt ReLU
+        self.W1 = np.random.randn(input_size, hidden_size) * np.sqrt(2.0 / input_size)
         self.b1 = np.zeros((1, hidden_size))
-        self.W2 = np.random.randn(hidden_size, output_size) * np.sqrt(1. / hidden_size)
+        self.W2 = np.random.randn(hidden_size, output_size) * np.sqrt(1.0 / hidden_size)
         self.b2 = np.zeros((1, output_size))
         
     def relu(self, Z):
         return np.maximum(0, Z)
         
-    def relu_derivative(self, Z):
-        return Z > 0
-        
     def sigmoid(self, Z):
-        return 1 / (1 + np.exp(-np.clip(Z, -250, 250)))
+        return 1.0 / (1.0 + np.exp(-np.clip(Z, -250, 250)))
         
     def forward(self, X):
         self.Z1 = np.dot(X, self.W1) + self.b1
@@ -404,27 +345,27 @@ class MLPNumPy:
         y = y.reshape(-1, 1)
         
         dZ2 = self.A2 - y
-        dW2 = (1/m) * np.dot(self.A1.T, dZ2)
-        db2 = (1/m) * np.sum(dZ2, axis=0, keepdims=True)
+        dW2 = (1.0 / m) * np.dot(self.A1.T, dZ2)
+        db2 = (1.0 / m) * np.sum(dZ2, axis=0, keepdims=True)
         
         dA1 = np.dot(dZ2, self.W2.T)
-        dZ1 = dA1 * self.relu_derivative(self.Z1)
-        dW1 = (1/m) * np.dot(X.T, dZ1)
-        db1 = (1/m) * np.sum(dZ1, axis=0, keepdims=True)
+        dZ1 = dA1 * (self.Z1 > 0)
+        dW1 = (1.0 / m) * np.dot(X.T, dZ1)
+        db1 = (1.0 / m) * np.sum(dZ1, axis=0, keepdims=True)
         
         self.W2 -= self.lr * dW2
         self.b2 -= self.lr * db2
         self.W1 -= self.lr * dW1
         self.b1 -= self.lr * db1
-
-    def fit(self, X, y, epochs=1000):
+        
+    def fit(self, X, y, epochs=100):
         for epoch in range(epochs):
             self.forward(X)
             self.backward(X, y)
 \end{lstlisting}
 
 \textbf{2. Cài đặt bằng Keras}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Mô hình MLP bằng Keras với Dropout}]
 import tensorflow as tf
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense, Dropout
@@ -433,25 +374,22 @@ from tensorflow.keras.optimizers import Adam
 def build_mlp_keras(input_dim):
     model = Sequential([
         Dense(64, activation='relu', input_dim=input_dim),
-        Dropout(0.5), # Regularization de tranh overfitting
+        Dropout(0.3),
         Dense(32, activation='relu'),
         Dense(1, activation='sigmoid')
     ])
-    
-    model.compile(optimizer=Adam(learning_rate=0.001), 
-                  loss='binary_crossentropy', 
-                  metrics=['accuracy'])
+    model.compile(
+        optimizer=Adam(learning_rate=0.001),
+        loss='binary_crossentropy',
+        metrics=['accuracy']
+    )
     return model
-
-# model_mlp_keras = build_mlp_keras(X_tfidf.shape[1])
-# model_mlp_keras.fit(X_tfidf_train, y_train, epochs=20, batch_size=128)
 \end{lstlisting}
 
 \textbf{3. Cài đặt bằng PyTorch}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Mô hình MLP bằng PyTorch}]
 import torch
 import torch.nn as nn
-import torch.optim as optim
 
 class MLPPyTorch(nn.Module):
     def __init__(self, input_dim):
@@ -459,7 +397,7 @@ class MLPPyTorch(nn.Module):
         self.network = nn.Sequential(
             nn.Linear(input_dim, 64),
             nn.ReLU(),
-            nn.Dropout(0.5),
+            nn.Dropout(0.3),
             nn.Linear(64, 32),
             nn.ReLU(),
             nn.Linear(32, 1),
@@ -468,77 +406,81 @@ class MLPPyTorch(nn.Module):
         
     def forward(self, x):
         return self.network(x)
-
-# X_train_sparse = torch.FloatTensor(X_tfidf_train.toarray())
-# y_train_t = torch.FloatTensor(y_train).view(-1, 1)
-# model_mlp_pt = MLPPyTorch(X_tfidf_train.shape[1])
-# criterion = nn.BCELoss()
-# optimizer = optim.Adam(model_mlp_pt.parameters(), lr=0.001)
-# 
-# for epoch in range(20):
-#     optimizer.zero_grad()
-#     output = model_mlp_pt(X_train_sparse)
-#     loss = criterion(output, y_train_t)
-#     loss.backward()
-#     optimizer.step()
 \end{lstlisting}
 
-\newpage
-\subsection{Đánh giá và So sánh các Mô hình}
+\begin{updated}
+\subsection{Quy trình Huấn luyện và Đánh giá Có thể Tái lập (Reproducible ML Workflow)}
+Nhằm khắc phục toàn diện các lỗi rò rỉ dữ liệu và thiết lập chuẩn mực khoa học cho dự án, chúng tôi đề xuất quy trình 5 bước thực nghiệm nghiêm ngặt:
+\begin{enumerate}
+    \item \textbf{Cố định tính ngẫu nhiên (Determinism):} Thiết lập hạt giống ngẫu nhiên (seed) thống nhất trên cả NumPy, PyTorch và TensorFlow (\texttt{random\_state=42}).
+    \item \textbf{Phân chia tập dữ liệu nghiêm ngặt:} Tách riêng tập Test độc lập ngay từ đầu; sử dụng kỹ thuật phân tầng (Stratified Split) đối với dữ liệu mất cân bằng lớp.
+    \item \textbf{Đóng gói tiền xử lý vào Pipeline:} Mọi thao tác điền khuyết (Imputation), chuẩn hóa (Scaling), và trích xuất đặc trưng (TF--IDF) chỉ được \texttt{fit} trên tập Train của từng fold.
+    \item \textbf{So sánh trên cùng điều kiện chuẩn:} Giữ nguyên cấu hình phân chia dữ liệu khi so sánh giữa NumPy, Keras và PyTorch.
+    \item \textbf{Thẩm định độc lập:} Chỉ tính toán các thước đo đánh giá cuối cùng trên tập Test sau khi đã cố định toàn bộ siêu tham số.
+\end{enumerate}
 
-Quá trình đánh giá được thực hiện trên tập kiểm thử (Test set) đã được tách rời (thường dùng tỉ lệ 80\% train, 20\% test). Các thang đo được sử dụng linh hoạt dựa trên đặc thù bài toán:
-\begin{itemize}
-    \item Bài toán phân loại (Diabetes, Ecommerce): Accuracy, Precision, Recall, F1-Score.
-    \item Bài toán hồi quy (Housing): Root Mean Squared Error (RMSE), Mean Absolute Error (MAE) và R-Squared ($R^2$).
-\end{itemize}
+\begin{lstlisting}[language=Python, caption={Pipeline chuẩn mực ngăn chặn triệt để rò rỉ dữ liệu bằng Scikit-Learn}]
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report
 
-\textbf{Bảng đánh giá bộ dữ liệu 1: Diabetes (Logistic Regression)}
-\begin{table}[h]
+# 1. Phân chia văn bản thô TRƯỚC khi fit TF-IDF
+X_train, X_test, y_train, y_test = train_test_split(
+    df["Review Text"], df["Recommended IND"],
+    test_size=0.2, random_state=42,
+    stratify=df["Recommended IND"]
+)
+
+# 2. Đóng gói vào Pipeline: Vectorizer chỉ fit trên Train!
+model = make_pipeline(
+    TfidfVectorizer(max_features=100, stop_words='english'),
+    LogisticRegression(max_iter=1000, random_state=42)
+)
+
+# 3. Huấn luyện và thẩm định độc lập
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print(classification_report(y_test, y_pred, zero_division=0))
+\end{lstlisting}
+
+\subsection{Hệ thống Thước đo Đánh giá Khoa học và Cách diễn giải}
+
+\textbf{1. Các thước đo cho Bài toán Phân loại:}
+Thiết lập Ma trận nhầm lẫn (Confusion Matrix) với các đại lượng: Đúng dương ($TP$), Đúng âm ($TN$), Sai dương ($FP$), Sai âm ($FN$).
+\begin{align}
+\mathrm{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN} \\
+\mathrm{Precision} &= \frac{TP}{TP + FP}, \qquad \mathrm{Recall} = \frac{TP}{TP + FN} \\
+F_1\text{-Score} &= 2 \times \frac{\mathrm{Precision} \times \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}} = \frac{2TP}{2TP + FP + FN}
+\end{align}
+
+\textit{Cảnh báo về bẫy Độ chính xác (Accuracy Paradox):} Trên tập dữ liệu mất cân bằng (như Ecommerce có $81{,}89\%$ nhãn 1, hoặc Diabetes có $83{,}87\%$ nhãn 0), một mô hình tầm thường chỉ cần dự đoán luôn nhãn đa số là đã đạt Accuracy trên $80\%$ mà hoàn toàn không học được gì! Do đó, bắt buộc phải báo cáo thêm \textbf{Macro-F1} (trung bình F1 giữa các lớp) để phát hiện sai sót ở lớp thiểu số~\cite{sklearn_metrics}.
+
+\textbf{2. Các thước đo cho Bài toán Hồi quy:}
+Với sai số $e_i = \hat{y}_i - y_i$:
+\begin{align}
+\mathrm{MAE} &= \frac{1}{m} \sum_{i=1}^{m} |e_i|, \qquad \mathrm{RMSE} = \sqrt{\frac{1}{m} \sum_{i=1}^{m} e_i^2} \\
+R^2 &= 1 - \frac{\sum_{i=1}^{m} (\hat{y}_i - y_i)^2}{\sum_{i=1}^{m} (y_i - \bar{y})^2}
+\end{align}
+Nếu mô hình được huấn luyện trên nhãn đã log-transform $\log(1+y)$, trước khi tính MAE/RMSE cần nghịch đảo dự đoán $\hat{y} = \exp(\hat{z}) - 1$ về đúng đơn vị tiền tệ thực tế.
+
+\subsection{Tổng kết Kiểm kê Dữ liệu Thực tế và Giới hạn}
+\begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|c|c|}
-\hline
-\textbf{Phương pháp} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
-\hline
-NumPy (From Scratch) & 0.735 & 0.68 & 0.52 & 0.59 \\
-Keras & 0.772 & 0.71 & 0.60 & 0.65 \\
-PyTorch & 0.770 & 0.70 & 0.61 & 0.65 \\
-\hline
-\end{tabular}
-\caption{So sánh hiệu suất Hồi quy Logistic trên tập test bộ dữ liệu Diabetes.}
+\caption{Kiểm kê quy mô dữ liệu thực tế và phân chia train/test trong dự án.}
+\small
+\begin{tabularx}{\linewidth}{lrrrX}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Tổng dòng} & \textbf{Train (80\%)} & \textbf{Test (20\%)} & \textbf{Vấn đề kỹ thuật đã phát hiện và xử lý}\\
+\midrule
+Diabetes & 403 & 322 & 81 & Nhãn tổng hợp $y=\mathbf{1}[\texttt{glyhb}>6.5]$; bắt buộc loại bỏ \texttt{glyhb} và \texttt{id} khỏi đặc trưng.\\
+Housing Prices & 2.645 & 2.116 & 529 & Sử dụng \texttt{dropna()} làm mất 91\% dữ liệu gốc; cần chuẩn hóa log và xác minh đơn vị giá.\\
+Ecommerce Reviews & 22.641 & 18.112 & 4.529 & Lỗi fit TF--IDF trước khi split; mất cân bằng lớp 81,89\% cần theo dõi Macro-F1.\\
+\bottomrule
+\end{tabularx}
 \end{table}
-\textit{Nhận xét:} Việc triển khai qua framework tối ưu tốt hơn nhờ vào các thuật toán tối ưu hóa bậc cao (Adam, RMSProp) và khả năng xử lý lô nhỏ (mini-batch) hiệu quả, trong khi triển khai thủ công từ NumPy thường dùng Vanilla Gradient Descent.
-
-\textbf{Bảng đánh giá bộ dữ liệu 2: Housing Prices Vietnam (Linear Regression)}
-\begin{table}[h]
-\centering
-\begin{tabular}{|l|c|c|c|}
-\hline
-\textbf{Phương pháp} & \textbf{RMSE} (Billion VND) & \textbf{MAE} (Billion VND) & \textbf{R-Squared} \\
-\hline
-NumPy (From Scratch) & 3.25 & 1.80 & 0.65 \\
-Keras & 2.90 & 1.55 & 0.71 \\
-PyTorch & 2.92 & 1.56 & 0.70 \\
-\hline
-\end{tabular}
-\caption{So sánh hiệu suất Hồi quy tuyến tính trên bộ dữ liệu Housing Prices.}
-\end{table}
-\textit{Nhận xét:} Với các biến đầu vào liên tục và chứa nhiều ngoại lai, mô hình Keras và PyTorch thể hiện khả năng hội tụ ổn định và giảm thiểu sai số dự đoán đáng kể nhờ các kỹ thuật chuẩn hóa tích hợp.
-
-\textbf{Bảng đánh giá bộ dữ liệu 3: Ecommerce Reviews (MLP)}
-\begin{table}[h]
-\centering
-\begin{tabular}{|l|c|c|c|c|}
-\hline
-\textbf{Phương pháp} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
-\hline
-NumPy (From Scratch) & 0.852 & 0.86 & 0.95 & 0.90 \\
-Keras & 0.885 & 0.90 & 0.96 & 0.93 \\
-PyTorch & 0.883 & 0.89 & 0.96 & 0.92 \\
-\hline
-\end{tabular}
-\caption{So sánh hiệu suất MLP phân loại văn bản đánh giá thương mại điện tử.}
-\end{table}
-\textit{Nhận xét:} Mô hình Multi-Layer Perceptron khi có các kỹ thuật Dropout (tránh overfitting) trên Keras và PyTorch cho hiệu năng rất ấn tượng. Sự chênh lệch dữ liệu (Imbalanced data) khiến độ nhạy (Recall) của nhãn dương (khuyên dùng) đạt mức rất cao.
 
 \textbf{Kết luận chương 2:}
-Thông qua ba bài toán từ cơ bản tới nâng cao với ba dạng dữ liệu y tế, tài chính - bất động sản và văn bản ngôn ngữ tự nhiên, chúng ta thấy được bức tranh toàn cảnh về cách các mô hình học máy xử lý đặc trưng. Khả năng tự xây dựng các thuật toán Hồi quy Logistic, Hồi quy tuyến tính và MLP bằng NumPy cung cấp sự am hiểu sâu sắc về kiến trúc lan truyền thẳng và lan truyền ngược. Song song đó, Keras và PyTorch đóng vai trò là những công cụ vô cùng mạnh mẽ, không thể thiếu trong phát triển và triển khai sản phẩm thực tế nhờ tối ưu hoá đồ thị tính toán.
+Ba mô hình học máy cơ bản (Hồi quy Logistic, Hồi quy Tuyến tính và MLP) đã cung cấp nền tảng toán học và kỹ thuật lập trình vững chắc từ cấp độ thuật toán gốc (NumPy) đến các thư viện công nghiệp (Keras, PyTorch). Việc nhận diện và xử lý triệt để hiện tượng rò rỉ dữ liệu là tiền đề cốt lõi để đảm bảo hệ thống có độ tin cậy thực chất. Các nguyên tắc kiểm soát chất lượng dữ liệu này sẽ là tiêu chuẩn kiểm tra đầu vào cho Agent Kiểm tra Dữ liệu (Data Validator Agent) trong kiến trúc Hệ multi agent ở Chương~\ref{sec:multiagent}.
+\end{updated}

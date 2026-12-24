@@ -1,0 +1,191 @@
+% Câu hỏi vấn đáp 1--10 (Phần 1: Machine Learning and Deep Learning), đề examination_50_questions_v2.
+% Câu hỏi: hộp xanh (vdhoi); trả lời: hộp đỏ (vdtraloi). Định nghĩa môi trường ở phần đầu main.tex.
+\needspace{16\baselineskip}
+\subsection{Câu hỏi ôn tập vấn đáp: Học máy và Học sâu (Câu 1--10)}
+\label{sec:vandap-ml}
+Phần này ghi lại các câu hỏi thuộc nhóm 1 của ngân hàng đề vấn đáp và câu trả lời tương ứng. Ví dụ được lấy từ các bài toán đã trình bày trong chương (Diabetes, giá nhà Việt Nam, giá cổ phiếu) và từ Project Diabetes; số liệu của dự án được lấy từ tệp \texttt{artifacts/*/report.json} của kho mã.
+
+\vdhoi{1}{Trình bày khái niệm Học máy. Phân biệt học có giám sát, học không giám sát và học tăng cường. Cho một ví dụ thực tế cho mỗi cách tiếp cận.}
+\begin{vdtraloi}
+\textbf{Khái niệm:} học máy (Machine Learning) là việc xây dựng chương trình cải thiện hiệu năng $P$ trên một lớp nhiệm vụ $T$ nhờ kinh nghiệm $E$ (định nghĩa của Mitchell).
+
+Thay vì viết luật bằng tay, ta chọn một họ hàm $f_\theta$ và tìm tham số $\theta$ tối thiểu hóa một hàm mất mát trên dữ liệu.
+
+\textbf{Ba cách tiếp cận:}
+\begin{itemize}
+    \item \textbf{Học có giám sát:} dữ liệu có cặp (đầu vào $x$, nhãn $y$); mô hình học ánh xạ $x \mapsto y$. Ví dụ: phân loại tiểu đường từ chỉ số xét nghiệm (nhãn 0/1), dự đoán giá nhà từ diện tích và số phòng (nhãn là giá).
+    \item \textbf{Học không giám sát:} chỉ có $x$, không có nhãn; mô hình tìm cấu trúc ẩn như cụm, thành phần chính, mật độ. Ví dụ: phân cụm K-means bệnh nhân theo BMI, đường huyết, huyết áp để tìm các nhóm nguy cơ; PCA giảm chiều dữ liệu trước khi trực quan hóa.
+    \item \textbf{Học tăng cường:} Agent tương tác với môi trường, nhận phần thưởng $r_t$ và học chính sách $\pi(a\mid s)$ tối đa hóa tổng phần thưởng chiết khấu. Không có nhãn đúng cho từng bước, chỉ có tín hiệu thưởng trễ. Ví dụ: AlphaGo; trong Project Diabetes, Learning Agent dùng DQN để chọn chủ đề giáo dục tiếp theo cho người học.
+\end{itemize}
+\textbf{Điểm phân biệt cốt lõi:} nguồn tín hiệu học là nhãn (giám sát), cấu trúc dữ liệu (không giám sát) hay phần thưởng từ tương tác (tăng cường).
+\end{vdtraloi}
+
+\vdhoi{2}{Mô tả quy trình đầy đủ phát triển một mô hình dự đoán học máy: thu thập dữ liệu, tiền xử lý, tạo đặc trưng, huấn luyện, kiểm định và kiểm thử.}
+\begin{vdtraloi}
+\begin{enumerate}
+    \item \textbf{Xác định bài toán:} biến mục tiêu, loại bài toán (phân loại/hồi quy), thước đo thành công và đường cơ sở. Ví dụ: dự đoán \texttt{Outcome} tiểu đường, đo bằng ROC-AUC và recall lớp dương.
+    \item \textbf{Thu thập dữ liệu:} ghi nguồn, giấy phép, phiên bản, ý nghĩa từng cột; kiểm tra số dòng, kiểu dữ liệu, tỷ lệ thiếu và phân phối nhãn.
+    \item \textbf{Tiền xử lý:} xử lý giá trị thiếu (trung vị/KNN thay vì gán 0 cơ học), ngoại lai, mã hóa biến phân loại (one-hot), chuẩn hóa $z = (x-\mu)/\sigma$. Quan trọng: $\mu,\sigma$ và mọi tham số tiền xử lý chỉ được \emph{fit trên tập train}.
+    \item \textbf{Tạo đặc trưng:} tạo biến mới có ý nghĩa (BMI $=$ cân nặng$/$chiều cao$^2$, tỷ lệ eo/hông, log giá nhà), loại bỏ biến làm lộ nhãn. Chương này đã chỉ ra cột \texttt{glyhb} sinh ra nhãn $y=\mathbf{1}[\texttt{glyhb}>6.5]$ nên phải loại khỏi $X$.
+    \item \textbf{Chia dữ liệu:} train/validation/test (ví dụ 70/15/15), phân tầng theo nhãn với phân loại; chia theo thời gian với chuỗi thời gian.
+    \item \textbf{Huấn luyện:} chọn mô hình, hàm mất mát, bộ tối ưu; cố định seed để tái lập.
+    \item \textbf{Kiểm định (validation):} chọn siêu tham số, ngưỡng quyết định, dừng sớm dựa trên tập validation hoặc k-fold cross-validation.
+    \item \textbf{Kiểm thử (test):} đánh giá \emph{một lần} cấu hình cuối trên tập test độc lập, so với đường cơ sở; báo cáo cả giới hạn.
+    \item \textbf{Triển khai và giám sát:} đóng gói mô hình cùng bộ tiền xử lý, theo dõi trôi dữ liệu (data drift) và huấn luyện lại khi cần.
+\end{enumerate}
+\end{vdtraloi}
+
+\vdhoi{3}{Phân loại và hồi quy khác nhau thế nào? Giải thích sự khác biệt qua các bài toán dự đoán tiểu đường, dự đoán cổ phiếu và dự đoán giá nhà.}
+\begin{vdtraloi}
+\textbf{Phân loại} dự đoán nhãn rời rạc $y\in\{1,\dots,K\}$, đầu ra thường là xác suất qua sigmoid/softmax, hàm mất mát cross-entropy, đo bằng accuracy, precision, recall, F1, ROC-AUC.
+
+\textbf{Hồi quy} dự đoán giá trị liên tục $y\in\mathbb{R}$, đầu ra tuyến tính, mất mát MSE/MAE, đo bằng MAE, RMSE, $R^2$, MAPE.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}YYY@{}}
+\toprule
+ & \textbf{Tiểu đường} & \textbf{Cổ phiếu} & \textbf{Giá nhà}\\
+\midrule
+Loại & Phân loại nhị phân & Hồi quy chuỗi thời gian (hoặc phân loại tăng/giảm) & Hồi quy\\
+Đầu vào & Chỉ số lâm sàng của một người & Cửa sổ giá $P_{t-w+1..t}$ & Diện tích, số tầng, số phòng, thành phố\dots\\
+Đầu ra & $P(y=1\mid x)\in(0,1)$ & $\hat P_{t+1}$ (USD) & Giá (tỷ đồng)\\
+Mất mát & Binary cross-entropy & MSE & MSE\\
+Thước đo & Recall, F1, ROC-AUC & MAE, RMSE so với dự báo ngây thơ & MAE, RMSE, $R^2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Cùng một dữ liệu có thể đặt thành hai bài toán: dự đoán giá cổ phiếu ngày mai là hồi quy, còn dự đoán ``giá ngày mai tăng hay giảm'' là phân loại. Điểm khác biệt nằm ở kiểu biến mục tiêu, không nằm ở dữ liệu đầu vào.
+\end{vdtraloi}
+
+\vdhoi{4}{Trình bày kiến trúc của mạng nơ-ron nhân tạo. Vai trò của lớp đầu vào, lớp ẩn, lớp đầu ra, trọng số và hệ số chệch là gì?}
+\begin{vdtraloi}
+Mạng nơ-ron truyền thẳng (MLP) gồm các lớp nơ-ron nối đầy đủ. Lớp thứ $l$ tính
+\begin{equation*}
+\mathbf{z}^{[l]} = \mathbf{W}^{[l]}\mathbf{a}^{[l-1]} + \mathbf{b}^{[l]},\qquad \mathbf{a}^{[l]} = g^{[l]}(\mathbf{z}^{[l]}).
+\end{equation*}
+\begin{itemize}
+    \item \textbf{Lớp đầu vào:} nhận vector đặc trưng $\mathbf{x}=\mathbf{a}^{[0]}$, số nút bằng số đặc trưng (ví dụ 15 chỉ số NHANES); không có tham số.
+    \item \textbf{Lớp ẩn:} học biểu diễn trung gian phi tuyến nhờ hàm kích hoạt $g$ (ReLU, tanh). Không có hàm phi tuyến, nhiều lớp chỉ tương đương một phép biến đổi tuyến tính.
+    \item \textbf{Lớp đầu ra:} kích thước và hàm kích hoạt theo bài toán: 1 nút sigmoid cho phân loại nhị phân, $K$ nút softmax cho $K$ lớp, 1 nút tuyến tính cho hồi quy.
+    \item \textbf{Trọng số $\mathbf{W}$:} mức độ ảnh hưởng của mỗi đầu vào lên mỗi nơ-ron; là phần chính được học.
+    \item \textbf{Hệ số chệch $\mathbf{b}$:} dịch ngưỡng kích hoạt, cho phép nơ-ron hoạt động cả khi đầu vào bằng 0 (tương tự hệ số tự do trong hồi quy tuyến tính).
+\end{itemize}
+Ví dụ: MLP của Project Diabetes có kiến trúc đầu vào $\rightarrow$ 64 $\rightarrow$ 32 $\rightarrow$ 1 (ReLU, dropout, đầu ra sigmoid). Với $n$ đặc trưng, số tham số là $(n\cdot 64+64)+(64\cdot32+32)+(32+1)$.
+\end{vdtraloi}
+
+\vdhoi{5}{Giải thích lan truyền tiến và lan truyền ngược trong mạng nơ-ron. Gradient được tính và dùng để cập nhật tham số như thế nào?}
+\begin{vdtraloi}
+\textbf{Lan truyền tiến:} tính lần lượt $\mathbf{z}^{[l]},\mathbf{a}^{[l]}$ từ lớp đầu vào đến đầu ra, thu được dự đoán $\hat y$ và giá trị mất mát $J(\hat y,y)$. Các giá trị trung gian được lưu lại để dùng khi lan truyền ngược.
+
+\textbf{Lan truyền ngược:} áp dụng quy tắc chuỗi từ đầu ra về đầu vào. Định nghĩa sai số lớp $l$ là $\boldsymbol\delta^{[l]} = \partial J/\partial \mathbf{z}^{[l]}$:
+\begin{align*}
+\boldsymbol\delta^{[L]} &= \hat{\mathbf{y}} - \mathbf{y} \quad\text{(sigmoid/softmax kết hợp cross-entropy)},\\
+\boldsymbol\delta^{[l]} &= \big(\mathbf{W}^{[l+1]}\big)^{T}\boldsymbol\delta^{[l+1]} \odot g'^{[l]}(\mathbf{z}^{[l]}),\\
+\frac{\partial J}{\partial \mathbf{W}^{[l]}} &= \boldsymbol\delta^{[l]}\big(\mathbf{a}^{[l-1]}\big)^{T},\qquad \frac{\partial J}{\partial \mathbf{b}^{[l]}} = \boldsymbol\delta^{[l]}.
+\end{align*}
+\textbf{Cập nhật:} $\mathbf{W}^{[l]} \leftarrow \mathbf{W}^{[l]} - \alpha\,\partial J/\partial \mathbf{W}^{[l]}$, tương tự cho $\mathbf{b}^{[l]}$, với $\alpha$ là tốc độ học.
+
+\textbf{Trong PyTorch:}
+\begin{itemize}
+    \item \texttt{optimizer.zero\_grad()} xóa gradient của bước trước;
+    \item \texttt{loss.backward()} thực hiện lan truyền ngược bằng vi phân tự động (autograd);
+    \item \texttt{optimizer.step()} cập nhật tham số.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{6}{Hàm mất mát là gì? So sánh MSE, Binary Cross-Entropy và Categorical Cross-Entropy. Cho ứng dụng phù hợp của từng loại.}
+\begin{vdtraloi}
+Hàm mất mát đo khoảng cách giữa dự đoán và giá trị thật; huấn luyện là tối thiểu hóa trung bình mất mát trên dữ liệu.
+\begin{itemize}
+    \item \textbf{MSE:} $J=\frac1m\sum_i (y_i-\hat y_i)^2$. Phạt nặng sai số lớn; tương ứng giả định nhiễu Gauss. Dùng cho hồi quy: giá nhà, giá cổ phiếu.
+    \item \textbf{Binary Cross-Entropy:} $J=-\frac1m\sum_i\big[y_i\log\hat p_i+(1-y_i)\log(1-\hat p_i)\big]$, với $\hat p_i=\sigma(z_i)$. Là âm log-hợp lý của phân phối Bernoulli; phạt rất nặng khi mô hình tự tin nhưng sai. Dùng cho phân loại nhị phân: có/không mắc tiểu đường.
+    \item \textbf{Categorical Cross-Entropy:} $J=-\frac1m\sum_i\sum_{k=1}^{K} y_{ik}\log\hat p_{ik}$, với $\hat{\mathbf p}=\mathrm{softmax}(\mathbf z)$ và $\mathbf y$ dạng one-hot. Dùng cho phân loại nhiều lớp: 10 chữ số MNIST, 10 lớp CIFAR-10.
+\end{itemize}
+\textbf{Lưu ý:} không nên dùng MSE cho phân loại với sigmoid vì gradient rất nhỏ khi sigmoid bão hòa, làm học chậm; cross-entropy kết hợp sigmoid/softmax cho gradient gọn $\hat p-y$.
+
+Khi dữ liệu mất cân bằng có thể dùng cross-entropy có trọng số lớp (\texttt{pos\_weight}).
+\end{vdtraloi}
+
+\vdhoi{7}{Giải thích Gradient Descent và các biến thể: Batch, Stochastic và Mini-Batch Gradient Descent. Vai trò của tốc độ học là gì?}
+\begin{vdtraloi}
+Gradient Descent cập nhật $\theta \leftarrow \theta - \alpha\nabla_\theta J(\theta)$, đi ngược hướng gradient để giảm mất mát.
+\begin{itemize}
+    \item \textbf{Batch GD:} gradient tính trên toàn bộ $m$ mẫu mỗi bước. Hướng chính xác, hội tụ mượt, nhưng mỗi bước tốn kém và cần nhiều bộ nhớ; không khả thi với hàng trăm nghìn mẫu như BRFSS.
+    \item \textbf{Stochastic GD (SGD):} mỗi bước dùng một mẫu. Cập nhật nhanh, nhiễu lớn; nhiễu giúp thoát điểm yên ngựa nhưng làm đường hội tụ dao động.
+    \item \textbf{Mini-Batch GD:} mỗi bước dùng $B$ mẫu (32--512). Cân bằng giữa hai cách trên, tận dụng tính toán song song trên GPU; là cách dùng phổ biến nhất (\texttt{DataLoader(batch\_size=64)}).
+\end{itemize}
+\textbf{Tốc độ học $\alpha$} quyết định độ dài bước:
+\begin{itemize}
+    \item quá lớn làm mất mát dao động hoặc phân kỳ;
+    \item quá nhỏ làm hội tụ rất chậm hoặc kẹt.
+\end{itemize}
+Thực tế dùng lịch giảm tốc độ học (step decay, cosine) hoặc bộ tối ưu thích nghi như Momentum, RMSProp, Adam; Adam điều chỉnh bước riêng cho từng tham số dựa trên trung bình mô-men bậc một và bậc hai của gradient.
+\end{vdtraloi}
+
+\vdhoi{8}{Quá khớp và chưa khớp là gì? Giải thích vai trò của tập train, validation và test. Thảo luận về chính quy hóa, dropout và dừng sớm.}
+\begin{vdtraloi}
+\textbf{Chưa khớp (underfitting):} mô hình quá đơn giản, sai số cao trên cả train và validation (độ chệch lớn).
+
+\textbf{Quá khớp (overfitting):} mô hình học thuộc cả nhiễu, sai số train thấp nhưng validation cao (phương sai lớn).
+
+\textbf{Ba tập dữ liệu:}
+\begin{itemize}
+    \item \textbf{Train:} học tham số.
+    \item \textbf{Validation:} chọn siêu tham số, kiến trúc, ngưỡng và thời điểm dừng.
+    \item \textbf{Test:} chỉ dùng một lần ở cuối để ước lượng hiệu năng trên dữ liệu mới.
+\end{itemize}
+Nếu dùng test để chọn mô hình, kết quả test bị lạc quan.
+
+\textbf{Biện pháp chống quá khớp:}
+\begin{itemize}
+    \item \textbf{Chính quy hóa L2:} $J' = J + \lambda\lVert\mathbf W\rVert_2^2$, kéo trọng số nhỏ lại (weight decay); \textbf{chính quy hóa L1:} $\lambda\lVert\mathbf W\rVert_1$, đẩy nhiều trọng số về 0.
+    \item \textbf{Dropout:} khi huấn luyện, mỗi nơ-ron bị tắt với xác suất $p$ (dự án dùng $p=0{,}1$ và $0{,}2$), buộc mạng không phụ thuộc vào một vài nơ-ron; khi suy luận tắt dropout (\texttt{model.eval()}).
+    \item \textbf{Dừng sớm:} theo dõi mất mát validation, dừng khi không cải thiện sau \texttt{patience} epoch và khôi phục trọng số tốt nhất.
+    \item Thêm dữ liệu, tăng cường dữ liệu, giảm độ phức tạp mô hình.
+\end{itemize}
+\end{vdtraloi}
+
+\vdhoi{9}{Đánh giá mô hình phân loại như thế nào? Giải thích accuracy, precision, recall, F1-score và ma trận nhầm lẫn. Vì sao accuracy có thể gây hiểu nhầm với dữ liệu tiểu đường mất cân bằng?}
+\begin{vdtraloi}
+\textbf{Ma trận nhầm lẫn} cho bài toán nhị phân gồm TP, FP, FN, TN. Từ đó:
+\begin{gather*}
+\text{Accuracy}=\frac{TP+TN}{N},\qquad \text{Precision}=\frac{TP}{TP+FP},\\
+\text{Recall}=\frac{TP}{TP+FN},\qquad F_1=\frac{2PR}{P+R}.
+\end{gather*}
+\begin{itemize}
+    \item \textbf{Accuracy:} tỷ lệ đoán đúng trên tất cả các ca.
+    \item \textbf{Precision:} trong các ca báo dương, bao nhiêu ca đúng.
+    \item \textbf{Recall:} trong các ca bệnh thật, bắt được bao nhiêu.
+    \item \textbf{F1:} trung bình điều hòa của precision và recall.
+\end{itemize}
+Với sàng lọc bệnh, bỏ sót (FN) thường nguy hiểm hơn báo nhầm (FP) nên recall được ưu tiên. ROC-AUC và PR-AUC đánh giá mô hình trên mọi ngưỡng.
+
+\textbf{Accuracy gây hiểu nhầm:} tập test BRFSS của Project Diabetes có $418.492$ mẫu, chỉ $14{,}3\%$ là dương tính.
+\begin{itemize}
+    \item Mô hình ``luôn đoán không mắc bệnh'' đạt accuracy $85{,}7\%$ nhưng recall bằng 0.
+    \item Mô hình MLP thật ở ngưỡng 0,5 chỉ có accuracy $65{,}0\%$ nhưng bắt được $75{,}7\%$ số ca bệnh (precision $25{,}6\%$, F1 $0{,}382$, ROC-AUC $0{,}764$).
+\end{itemize}
+Như vậy mô hình có ích lại có accuracy thấp hơn mô hình vô dụng.
+
+\textbf{Cách làm đúng:} với dữ liệu mất cân bằng cần báo cáo recall, precision, F1 lớp dương, PR-AUC, so với đường cơ sở dự đoán lớp đa số, và chọn ngưỡng trên tập validation.
+\end{vdtraloi}
+
+\vdhoi{10}{So sánh mô hình phân loại và hồi quy trong ứng dụng thực tế. Nêu các thách thức chính khi triển khai một mô hình học sâu đã huấn luyện thành ứng dụng web hoặc API thực tế.}
+\begin{vdtraloi}
+\textbf{So sánh trong ứng dụng:}
+\begin{itemize}
+    \item \textbf{Phân loại} trả xác suất và cần một \emph{ngưỡng quyết định} gắn với chi phí lỗi (bỏ sót bệnh hay báo nhầm).
+    \item \textbf{Hồi quy} trả một giá trị kèm đơn vị và nên đi kèm khoảng sai số.
+\end{itemize}
+Người dùng cuối cần lời giải thích khác nhau: ``nguy cơ cao, nên đi xét nghiệm'' so với ``giá dự kiến khoảng X tỷ''.
+
+\textbf{Thách thức khi triển khai thành API/web:}
+\begin{enumerate}
+    \item \textbf{Nhất quán tiền xử lý:} API phải áp dụng đúng bộ chuẩn hóa, mã hóa, thứ tự cột như lúc huấn luyện (lưu cùng mô hình, ví dụ \texttt{joblib}); sai lệch train/serve là lỗi phổ biến nhất.
+    \item \textbf{Kiểm tra đầu vào:} kiểu, đơn vị, miền giá trị hợp lệ; từ chối đầu vào ngoài miền huấn luyện thay vì đoán bừa.
+    \item \textbf{Đóng gói và phiên bản:} ghim phiên bản thư viện, dùng Docker; ghi phiên bản mô hình trong phản hồi.
+    \item \textbf{Hiệu năng:} độ trễ, bộ nhớ, nạp mô hình một lần khi khởi động; giới hạn tốc độ gọi.
+    \item \textbf{Giám sát và trôi dữ liệu:} phân phối dữ liệu thật thay đổi theo thời gian, cần theo dõi và huấn luyện lại.
+    \item \textbf{An toàn, bảo mật và trách nhiệm:} bảo vệ dữ liệu cá nhân, ghi rõ giới hạn; với y tế, kết quả chỉ là ước lượng nguy cơ, không thay chẩn đoán của bác sĩ.
+\end{enumerate}
+Chương~5 trình bày cách triển khai bằng FastAPI; Project Diabetes triển khai bằng Docker Compose và trả kèm \texttt{disclaimer} trong mọi kết quả dự đoán.
+\end{vdtraloi}
