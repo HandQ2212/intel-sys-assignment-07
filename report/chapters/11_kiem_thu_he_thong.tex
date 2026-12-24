@@ -1,5 +1,5 @@
 \subsection{Kịch bản kiểm thử và xử lý lỗi cho kiến trúc đề xuất}
-Hệ multi agent chỉ là thiết kế mở rộng. Trước khi khẳng định lợi ích, có thể xây dựng một bộ kiểm thử chung cho pipeline hiện tại, hệ một Agent và hệ bốn Agent. Cả ba cấu hình cần dùng cùng mô hình, tập đầu vào, tiền xử lý và điều kiện chạy. Ngoài các mẫu hợp lệ, bộ kiểm thử nên gồm dữ liệu thiếu trường, sai kiểu, sai kích thước, giá trị bất thường, mô hình không tồn tại, thời gian chờ quá hạn và đầu ra không hợp lệ.
+Hệ đa Agent chỉ là thiết kế mở rộng. Trước khi khẳng định lợi ích, có thể xây dựng một bộ kiểm thử chung cho pipeline hiện tại, hệ một Agent và hệ bốn Agent. Cả ba cấu hình cần dùng cùng mô hình, tập đầu vào, tiền xử lý và điều kiện chạy. Ngoài các mẫu hợp lệ, bộ kiểm thử nên gồm dữ liệu thiếu trường, sai kiểu, sai kích thước, giá trị bất thường, mô hình không tồn tại, thời gian chờ quá hạn và đầu ra không hợp lệ.
 
 Với từng kịch bản cần ghi trạng thái mong đợi và thực tế. Ví dụ, yêu cầu thiếu trường bắt buộc phải bị từ chối trước bước suy luận; một vector xác suất có giá trị ngoài $[0,1]$ hoặc tổng lệch quá ngưỡng cho phép phải được đánh dấu không hợp lệ; khi mô hình không sẵn sàng, hệ thống phải trả lỗi rõ ràng hoặc thực hiện fallback đã cấu hình. Kiểm tra tổng bằng một không chứng minh dự đoán đúng, và điểm tự tin cao không bảo đảm mô hình đã được hiệu chỉnh xác suất.
 

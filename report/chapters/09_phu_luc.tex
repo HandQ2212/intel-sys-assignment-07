@@ -4,13 +4,13 @@ Mã nguồn được tổ chức trong \texttt{notebooks/ML}, \texttt{notebooks/
 
 Ghi lại phiên bản thư viện, seed, dữ liệu, phân chia, siêu tham số và kết quả trên tập test; với chuỗi thời gian phải giữ thứ tự và chỉ fit bộ chuẩn hóa trên tập huấn luyện. So sánh ba cách cài đặt chỉ có ý nghĩa khi cùng dữ liệu, kiến trúc và quy trình. Một số bảng số liệu trong báo cáo chưa kèm nhật ký chạy tương ứng, vì vậy phải kiểm chứng trước khi trích dẫn như kết quả thực nghiệm.
 
-\subsection*{B. Ứng dụng minh họa và hệ multi agent}
-Từ thư mục \texttt{src}, có thể khởi động ứng dụng bằng \texttt{uvicorn main:app --reload} sau khi cài phụ thuộc; giao diện truy cập tại \url{http://127.0.0.1:8000/}. Cần lưu ý endpoint hiện sử dụng đầu vào giả lập và không hoàn tất suy luận cho mọi framework như đã nêu ở chương triển khai. Kiến trúc bốn agent và thông điệp JSON ở Chương~\ref{sec:multiagent} là thiết kế, chưa có mã triển khai hay kịch bản chạy thật trong kho dự án.
+\subsection*{B. Ứng dụng minh họa và hệ đa Agent}
+Từ thư mục \texttt{src}, có thể khởi động ứng dụng bằng \texttt{uvicorn main:app --reload} sau khi cài phụ thuộc; giao diện truy cập tại \url{http://127.0.0.1:8000/}. Cần lưu ý endpoint hiện sử dụng đầu vào giả lập và không hoàn tất suy luận cho mọi framework như đã nêu ở chương triển khai. Kiến trúc bốn Agent và thông điệp JSON ở Chương~\ref{sec:multiagent} là thiết kế, chưa có mã triển khai hay kịch bản chạy thật. Hệ đa Agent chạy thật là Project Diabetes (\chuong{9}), mã nguồn ở \url{https://github.com/HandQ2212/project-agent-diabets}.
 
 \subsection*{C. Các bước cần hoàn thiện trước khi công bố kết quả}
 \begin{enumerate}
     \item Kiểm tra lại nguồn, giấy phép và phiên bản từng bộ dữ liệu; xác định cột nhãn, loại bỏ đặc trưng làm lộ nhãn và lưu cách chia train, validation, test. Với chuỗi thời gian, phân chia theo thời gian và chỉ học các tham số tiền xử lý trên train.
     \item Hoàn thiện và chạy từng notebook; lưu seed, phiên bản thư viện, siêu tham số, thời gian chạy, dự đoán và thước đo. Đối chiếu kết quả với đường cơ sở phù hợp trước khi đưa số liệu vào báo cáo.
     \item Với ứng dụng, thống nhất dữ liệu đầu vào giữa giao diện và API, nạp đúng kiến trúc, trọng số và bộ tiền xử lý; kiểm thử cả đầu vào hợp lệ và không hợp lệ. Chỉ mô tả một chức năng là hoạt động sau khi đã kiểm thử đầu cuối.
-    \item Với hệ đa Agent, KG/RAG và GNN, triển khai và đánh giá theo các quy trình đề xuất trong báo cáo trước khi đưa ra kết luận về hiệu quả. Hiện các nội dung này là hướng nghiên cứu, chưa phải kết quả thực nghiệm của dự án.
+    \item Với kiến trúc bốn Agent ở \chuong{6} và GNN ở \chuong{8}, triển khai và đánh giá theo quy trình đề xuất trước khi kết luận về hiệu quả. Hai nội dung này mới là hướng nghiên cứu. Hệ đa Agent, đồ thị tri thức và RAG của Project Diabetes đã được cài đặt và đo ở \chuong{9}.
 \end{enumerate}

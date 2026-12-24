@@ -69,11 +69,11 @@ Em xin chân thành cảm ơn!
 \textbf{MLP} & Multilayer Perceptron & Mạng nơ-ron đa tầng truyền thẳng\\
 \textbf{NLP} & Natural Language Processing & Xử lý ngôn ngữ tự nhiên\\
 \textbf{LLM} & Large Language Model & Mô hình ngôn ngữ lớn\\
-\textbf{MAS} & Multi-Agent System & Hệ multi agent (Hệ đa Agent)\\
+\textbf{MAS} & Multi-Agent System & Hệ đa Agent\\
 \textbf{BDI} & Belief--Desire--Intention & Kiến trúc Niềm tin -- Mong muốn -- Ý định\\
-\textbf{MARL} & Multi-Agent Reinforcement Learning & Học củng cố multi agent\\
+\textbf{MARL} & Multi-Agent Reinforcement Learning & Học tăng cường đa Agent\\
 \textbf{CTDE} & Centralized Training, Decentralized Execution & Huấn luyện tập trung, thực thi phân tán\\
-\textbf{MADDPG} & Multi-Agent Deep Deterministic Policy Gradient & Thuật toán DDPG multi agent\\
+\textbf{MADDPG} & Multi-Agent Deep Deterministic Policy Gradient & Thuật toán DDPG đa Agent\\
 \textbf{FIPA} & Foundation for Intelligent Physical Agents & Hiệp hội chuẩn hóa Agent quốc tế\\
 \textbf{ACL} & Agent Communication Language & Ngôn ngữ giao tiếp Agent\\
 \textbf{CNP} & Contract Net Protocol & Giao thức đấu thầu hợp đồng phân công việc\\
@@ -115,7 +115,7 @@ Bài tập lớn số 07 của học phần Hệ thống thông minh (Intelligen
 
 \textbf{Mã nguồn dự án (Source Code):} Toàn bộ mã nguồn, tài liệu và cấu hình triển khai của dự án được công khai tại repository: \url{https://github.com/HandQ2212/intel-sys-assignment-07}
 
-\textbf{Trang web Demo (Live Demo):} Dự án đã được triển khai thực tế trên nền tảng Cloud. Người dùng có thể trải nghiệm trực tiếp tại đường dẫn sau (lần mở đầu có thể mất khoảng 30 giây để máy chủ khởi động):
+\textbf{Trang web Demo (Live Demo):} Dự án đã được triển khai thực tế trên nền tảng Cloud. Bản này minh họa giao diện và cách gọi API, dùng đầu vào giả lập như nêu ở \chuong{5}. Có thể mở tại đường dẫn sau (lần mở đầu có thể mất khoảng một phút để máy chủ khởi động):
 
 \url{https://intel-sys-assignment-07.onrender.com/}
 
@@ -136,17 +136,17 @@ Hơn thế nữa, một yếu tố quan trọng trong kiến trúc hệ thống 
 \begin{itemize}
     \item \textbf{Củng cố và áp dụng kiến thức nền tảng:} Vận dụng các kiến thức về Học máy và Deep Learning để hiểu rõ kiến trúc, cách thức hoạt động và quá trình tiền xử lý/hậu xử lý dữ liệu đầu vào/đầu ra của các mô hình AI khác nhau.
     \item \textbf{Xây dựng RESTful API cho các mô hình AI:} Nắm vững kỹ thuật lập trình web backend để thiết kế và phát triển các API giao tiếp, cho phép các ứng dụng khách (client-side) có thể gửi yêu cầu dự đoán (inference requests) tới mô hình một cách an toàn và hiệu quả thông qua giao thức HTTP.
-    \item \textbf{Đóng gói và quản lý môi trường bằng Docker:} Thành thạo việc viết Dockerfile, thiết lập môi trường tối ưu (giảm thiểu kích thước image, sử dụng các base image phù hợp), và sử dụng Docker Compose để quản lý các dịch vụ đa thành phần.
+    \item \textbf{Đóng gói và quản lý môi trường:} Tìm hiểu cách viết Dockerfile và dùng Docker Compose để quản lý nhiều dịch vụ. Phần này được áp dụng thật ở Project Diabetes (\chuong{9}).
     \item \textbf{Tối ưu hóa quá trình Inference:} Nghiên cứu và thực nghiệm các phương pháp tối ưu hóa tốc độ dự đoán của mô hình, đảm bảo độ trễ thấp và khả năng phục hồi khi gặp lỗi.
-    \item \textbf{Triển khai lên môi trường Cloud:} Thực hành việc đưa ứng dụng đã được đóng gói lên nền tảng đám mây Render, thiết lập quy trình kiểm thử và triển khai tự động.
-    \item \textbf{Nghiên cứu Hệ đa Agent (Multi-Agent Systems):} Nghiên cứu chuyên sâu nền tảng lý thuyết và đề xuất phương án mở rộng hệ thống AI hiện tại thành một hệ multi agent thông minh, tự chủ và tin cậy.
+    \item \textbf{Triển khai lên môi trường Cloud:} Đưa ứng dụng minh họa lên nền tảng đám mây Render.
+    \item \textbf{Nghiên cứu Hệ đa Agent (Multi-Agent Systems):} Nghiên cứu chuyên sâu nền tảng lý thuyết và đề xuất phương án mở rộng hệ thống AI hiện tại thành một hệ đa Agent thông minh, tự chủ và tin cậy.
 \end{itemize}
 
 \textbf{Phạm vi thực hiện:}
 \begin{enumerate}
     \item \textbf{Về mặt dữ liệu và mô hình:} Dự án tập trung triển khai các bài toán đại diện: Phân loại dữ liệu bảng (Diabetes), Hồi quy giá nhà (Housing Prices Vietnam), Phân loại cảm xúc văn bản (Ecommerce Reviews), Phân loại ảnh với mạng CNN (MNIST, CIFAR-10), và Dự báo chuỗi thời gian với mạng RNN/LSTM/GRU (Amazon Stock Prices, Gold Prices, Silver Prices).
     \item \textbf{Về công nghệ backend:} Hệ thống sử dụng \texttt{FastAPI} -- một framework Python hiện đại, hiệu năng cao, dựa trên Starlette và Pydantic, hỗ trợ xử lý bất đồng bộ (asynchronous) và tự động sinh tài liệu chuẩn OpenAPI (Swagger UI).
-    \item \textbf{Về quy trình đóng gói và triển khai:} Cung cấp hệ thống Dockerfile chuẩn hóa, cho phép build và run ứng dụng chỉ với các lệnh Docker cơ bản, đồng thời triển khai bản live demo trên Cloud Render.
+    \item \textbf{Về đóng gói và triển khai:} Ứng dụng minh họa của Bài tập 07 chạy trên Render bằng tệp \texttt{requirements.txt}, chưa đóng gói Docker. Project Diabetes ở \chuong{9} được đóng gói đầy đủ bằng Docker Compose.
     \item \textbf{Về phần mở rộng nghiên cứu:} Thiết kế kiến trúc Hệ đa Agent phối hợp giải quyết bài toán suy luận và kiểm định kết quả AI.
 \end{enumerate}
 
@@ -161,15 +161,15 @@ Phương pháp gồm tổng hợp tài liệu, phân tích mã nguồn và dữ 
 \end{updated}
 
 \begin{updated}
-Báo cáo gồm chín chương cùng phần mở đầu, kết luận, tài liệu tham khảo và phụ lục. \chuong{7} và \hyperlink{section.8}{8} trình bày hướng nghiên cứu mở rộng, chưa phải kết quả triển khai thực nghiệm:
+Báo cáo gồm chín chương cùng phần mở đầu, kết luận, tài liệu tham khảo và phụ lục. Các thiết kế đề xuất ở \chuong{6}, \hyperlink{section.7}{7} và \hyperlink{section.8}{8} là hướng mở rộng của Bài tập 07, chưa phải kết quả thực nghiệm; hệ đa Agent đã chạy thật được trình bày ở \chuong{9}:
 \begin{enumerate}
     \item \textbf{\chuong{1}: Lịch sử phát triển của Trí tuệ nhân tạo:} Trình bày toàn diện các mốc lịch sử từ Alan Turing, Hội nghị Dartmouth, hai Mùa đông AI, sự trỗi dậy của hệ chuyên gia, thuyết kết nối, sự bùng nổ của Học sâu và bước chuyển dịch sang Hệ thống Agent (Agentic AI).
     \item \textbf{\chuong{2}: Các kỹ thuật Học máy cơ bản:} Phân tích chuyên sâu ba bài toán (Logistic Regression, Linear Regression, MLP), đối chiếu dữ liệu thực tế, phân tích nguy cơ rò rỉ dữ liệu (data leakage) và đề xuất quy trình đánh giá có thể tái lập.
     \item \textbf{\chuong{3}: Mạng Nơ-ron Tích chập (CNN):} Trình bày cơ sở toán học của phép tích chập, pooling, activation và triển khai từ cơ bản (NumPy) đến framework (Keras, PyTorch) trên bộ dữ liệu MNIST và CIFAR-10.
     \item \textbf{\chuong{4}: Mạng Nơ-ron Hồi quy (RNN) và Xử lý Dữ liệu Chuỗi Thời gian:} Phân tích lý thuyết SimpleRNN, LSTM, GRU và ứng dụng dự báo chuỗi thời gian trên các tập dữ liệu chứng khoán và kim loại quý.
-    \item \textbf{\chuong{5}: Triển khai Hệ thống (Deployment):} Thiết kế kiến trúc dịch vụ Backend FastAPI, giao diện Web trực quan (Canvas vẽ tay), đóng gói Docker và giải quyết các lỗi thực tế (Metal/MPS trên macOS).
+    \item \textbf{\chuong{5}: Triển khai Hệ thống (Deployment):} Thiết kế dịch vụ Backend FastAPI, giao diện Web có khung vẽ tay, và nêu rõ những phần của ứng dụng minh họa còn chưa hoàn chỉnh.
     \item \textbf{\chuong{6}: Hệ đa Agent:} Trình bày cơ sở lý thuyết và đề xuất kiến trúc bốn Agent.
-    \item \textbf{\chuong{7}: Knowledge Graph và RAG:} Trình bày cơ sở tri thức, truy hồi và hướng ứng dụng.
+    \item \textbf{\chuong{7}: Knowledge Graph và RAG:} Trình bày cơ sở tri thức, truy hồi, hướng ứng dụng và trả lời các câu hỏi 19 đến 28.
     \item \textbf{\chuong{8}: Deep Graph:} Giới thiệu mạng nơ-ron đồ thị và thiết kế thí nghiệm đề xuất.
     \item \textbf{\chuong{9}: Ứng dụng thực tế và Project Diabetes:} Trả lời các câu hỏi 39 đến 51 về hệ đa Agent cho bệnh tiểu đường đã xây dựng.
 \end{enumerate}
@@ -310,11 +310,11 @@ Bước ngoặt lịch sử mở ra kỷ nguyên hiện đại của Trí tuệ 
 \end{updated}
 
 \begin{updated}
-Cột mốc lịch sử diễn ra tại cuộc thi Thị giác máy tính ImageNet (ILSVRC) năm 2012, khi mô hình tích chập \textbf{AlexNet} do Alex Krizhevsky, Ilya Sutskever và Geoffrey Hinton thiết kế đã giành chiến thắng áp đảo với lỗi top-5 chỉ $15{,}3\%$, bỏ xa phương pháp tiếp cận truyền thống đứng thứ hai tới hơn $10{,}9\%$~\cite{krizhevsky2012}. Sự kiện này đã làm thay đổi hoàn toàn cục diện nghiên cứu thị giác máy tính, kích hoạt làn sóng chuyển dịch toàn cầu sang Deep Learning.
+Cột mốc lịch sử diễn ra tại cuộc thi Thị giác máy tính ImageNet (ILSVRC) năm 2012, khi mô hình tích chập \textbf{AlexNet} do Alex Krizhevsky, Ilya Sutskever và Geoffrey Hinton thiết kế đã giành chiến thắng áp đảo với lỗi top-5 chỉ $15{,}3\%$, thấp hơn gần 11 điểm phần trăm so với phương pháp truyền thống đứng thứ hai ($26{,}2\%$)~\cite{krizhevsky2012}. Sự kiện này đã làm thay đổi hoàn toàn cục diện nghiên cứu thị giác máy tính, kích hoạt làn sóng chuyển dịch toàn cầu sang Deep Learning.
 \end{updated}
 
 \begin{updated}
-Năm 2016, hệ thống \textbf{AlphaGo} của Google DeepMind đã đánh bại huyền thoại cờ vây Lee Sedol với tỷ số 4-1~\cite{silver2016}. Bằng cách kết hợp đột phá giữa mạng nơ-ron sâu (mạng chính sách và mạng giá trị) với thuật toán Tìm kiếm cây Monte Carlo (MCTS) và Học củng cố sâu (Deep RL), AlphaGo đã chinh phục môn cờ được coi là phức tạp nhất hành tinh với không gian trạng thái $10^{170}$, điều mà giới chuyên gia từng dự đoán phải mất hàng chục năm nữa mới đạt được.
+Năm 2016, hệ thống \textbf{AlphaGo} của Google DeepMind đã đánh bại huyền thoại cờ vây Lee Sedol với tỷ số 4-1~\cite{silver2016}. Bằng cách kết hợp đột phá giữa mạng nơ-ron sâu (mạng chính sách và mạng giá trị) với thuật toán Tìm kiếm cây Monte Carlo (MCTS) và Học tăng cường sâu (Deep RL), AlphaGo đã chinh phục môn cờ được coi là phức tạp nhất hành tinh với không gian trạng thái $10^{170}$, điều mà giới chuyên gia từng dự đoán phải mất hàng chục năm nữa mới đạt được.
 \end{updated}
 
 \begin{updated}
@@ -333,7 +333,7 @@ Sự tiến hóa của AI hiện đại đang chứng kiến một bước chuy�
 
 Mô hình học máy truyền thống (bao gồm cả CNN, RNN hay các bộ phân loại) về bản chất là một hàm ánh xạ tĩnh $f: X \to Y$, nhận một vector đặc trưng hoặc ảnh và trả về một nhãn hoặc xác suất. Ngược lại, một \textbf{Agent} theo định nghĩa khoa học của Wooldridge và Jennings~\cite{wooldridge1995} là một thực thể hoạt động liên tục trong môi trường, có trạng thái nội tại, biết duy trì mục tiêu dài hạn, có khả năng lựa chọn hành động thông qua các công cụ (tools/APIs), và cập nhật chính sách dựa trên phản hồi từ môi trường.
 
-Khi các mô hình ngôn ngữ lớn (LLM) được trang bị thêm bộ nhớ (Memory), khả năng lập kế hoạch (Planning), cơ chế tự phản tư (Reflection) và quyền thực thi công cụ (Tool Execution), chúng vượt khỏi vai trò của một mô hình sinh văn bản đơn thuần để trở thành bộ não nhận thức (Cognitive Core) của các Agent tự chủ. Hơn thế nữa, khi nhiều Agent phối hợp với nhau trong một \textbf{Hệ multi agent (Multi-Agent System -- MAS)}, chúng có thể chia nhỏ bài toán phức tạp, phân công vai trò chuyên biệt (như điều phối, viết mã, kiểm thử, phản biện) và đạt được hiệu quả giải quyết vấn đề vượt trội so với một mô hình đơn lẻ.
+Khi các mô hình ngôn ngữ lớn (LLM) được trang bị thêm bộ nhớ (Memory), khả năng lập kế hoạch (Planning), cơ chế tự phản tư (Reflection) và quyền thực thi công cụ (Tool Execution), chúng vượt khỏi vai trò của một mô hình sinh văn bản đơn thuần để trở thành bộ não nhận thức (Cognitive Core) của các Agent tự chủ. Hơn thế nữa, khi nhiều Agent phối hợp với nhau trong một \textbf{Hệ đa Agent (Multi-Agent System -- MAS)}, chúng có thể chia nhỏ bài toán phức tạp, phân công vai trò chuyên biệt (như điều phối, viết mã, kiểm thử, phản biện) và đạt được hiệu quả giải quyết vấn đề vượt trội so với một mô hình đơn lẻ.
 
 \subsection{Những Thách thức Cốt lõi của AI Hiện đại}
 Bên cạnh những bước tiến ngoạn mục, Trí tuệ nhân tạo hiện đại vẫn phải đối mặt với các giới hạn nghiêm trọng:
@@ -349,7 +349,7 @@ Từ tiến trình lịch sử hơn 70 năm của AI, chúng ta đúc rút ba b�
 \begin{itemize}
     \item \textbf{Tách biệt mô hình khỏi hệ thống tổng thể:} Độ chính xác của một mô hình ML chỉ là một phần nhỏ; kiến trúc dịch vụ, quy trình kiểm soát rò rỉ dữ liệu, cơ chế xác thực đầu vào/đầu ra và giám sát vận hành mới là yếu tố quyết định sự thành bại của sản phẩm AI trong thực tế.
     \item \textbf{Đánh giá thực nghiệm có thể tái lập:} Mọi kết luận khoa học phải dựa trên dữ liệu có nguồn gốc rõ ràng, phân chia tập kiểm thử nghiêm ngặt và lưu vết thực nghiệm minh bạch.
-    \item \textbf{Chọn kiến trúc tự chủ phù hợp:} Việc mở rộng sang hệ multi agent (\chuong{6}) chỉ mang lại giá trị khi có phân ranh trách nhiệm rõ ràng, kiểm soát được chi phí giao tiếp và đảm bảo an toàn vận hành.
+    \item \textbf{Chọn kiến trúc tự chủ phù hợp:} Việc mở rộng sang hệ đa Agent (\chuong{6}) chỉ mang lại giá trị khi có phân ranh trách nhiệm rõ ràng, kiểm soát được chi phí giao tiếp và đảm bảo an toàn vận hành.
 \end{itemize}
 
 \textbf{Tổng kết chương 1:} Lịch sử AI là sự kế thừa và giao thoa liên tục giữa logic biểu tượng, thống kê, học sâu và lý thuyết Agent. \chuong{2} sẽ đi sâu vào việc triển khai và kiểm chứng các thuật toán học máy cơ bản trước khi mở rộng sang các kiến trúc phức tạp hơn.
@@ -391,7 +391,7 @@ Do đó, các bảng so sánh hiệu năng được trình bày trong các phiê
 \subsubsection{Mô tả dữ liệu thực tế và Phân tích Rò rỉ Nhãn (Label Leakage)}
 Tệp dữ liệu thực tế của dự án tại \texttt{data/diabetes.csv} có $403$ dòng quan sát và $17$ cột thuộc tính, bao gồm $16$ cột đặc trưng y sinh học và cột nhãn mục tiêu \texttt{Outcome}. Tệp này khác với tập Pima Indians Diabetes tiêu chuẩn (768 dòng) thường thấy trong tài liệu nhập môn.
 
-Các thuộc tính bao gồm: \texttt{id}, chỉ số cholesterol (\texttt{chol}), đường huyết lúc đói (\texttt{stab.glu}), cholesterol HDL (\texttt{hdl}), tỷ lệ cholesterol (\texttt{ratio}), chỉ số đường huyết glycated hemoglobin (\texttt{glyhb}), tuổi (\texttt{age}), chiều cao (\texttt{height}), cân nặng (\texttt{weight}), huyết áp tâm thu/tâm trương lần 1 và 2 (\texttt{bp.1s}, \texttt{bp.1d}, \texttt{bp.2s}, \texttt{bp.2d}), vòng eo (\texttt{waist}), vòng hông (\texttt{hip}), thời gian sau ăn (\texttt{time.ppn}) và \texttt{Outcome}. Toàn bộ tập dữ liệu có $338$ mẫu âm tính (nhãn $0$, chiếm $83{,}87\%$) và $65$ mẫu dương tính (nhãn $1$, chiếm $16{,}13\%$).
+Các thuộc tính bao gồm: \texttt{id}, chỉ số cholesterol (\texttt{chol}), đường huyết (\texttt{stab.glu}), cholesterol HDL (\texttt{hdl}), tỷ lệ cholesterol (\texttt{ratio}), HbA1c (\texttt{glyhb}), tuổi (\texttt{age}), chiều cao (\texttt{height}), cân nặng (\texttt{weight}), huyết áp tâm thu/tâm trương lần 1 và 2 (\texttt{bp.1s}, \texttt{bp.1d}, \texttt{bp.2s}, \texttt{bp.2d}), vòng eo (\texttt{waist}), vòng hông (\texttt{hip}), thời gian sau ăn (\texttt{time.ppn}) và \texttt{Outcome}. Toàn bộ tập dữ liệu có $338$ mẫu âm tính (nhãn $0$, chiếm $83{,}87\%$) và $65$ mẫu dương tính (nhãn $1$, chiếm $16{,}13\%$).
 
 \textbf{Phát hiện lỗi rò rỉ nhãn (Label Leakage) nghiêm trọng:}
 Khi phân tích tập lệnh tiền xử lý \texttt{fix\_datasets.py}, chúng tôi phát hiện nhãn \texttt{Outcome} được sinh nhân tạo theo quy tắc:
@@ -424,7 +424,7 @@ Giả sử các mẫu dữ liệu độc lập cùng phân phối (i.i.d), hàm 
 \begin{equation}
 L(\mathbf{w}, b) = \prod_{i=1}^{m} [h_{\theta}(\mathbf{x}^{(i)})]^{y^{(i)}} [1 - h_{\theta}(\mathbf{x}^{(i)})]^{1 - y^{(i)}}
 \end{equation}
-Lấy logarit tự nhiên đổi dấu và chuẩn hóa theo số lượng mẫu $m$, ta thu được hàm mất mát đối ngẫu lồi toàn cục:
+Lấy logarit tự nhiên đổi dấu và chuẩn hóa theo số lượng mẫu $m$, ta thu được hàm mất mát, là một hàm lồi:
 \begin{equation}
 J(\mathbf{w}, b) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(h_{\theta}(\mathbf{x}^{(i)})) + (1 - y^{(i)}) \log(1 - h_{\theta}(\mathbf{x}^{(i)})) \right]
 \end{equation}
@@ -442,6 +442,7 @@ Quy tắc cập nhật trọng số tại mỗi bước lặp với tốc độ 
 
 \subsubsection{Cài đặt mô hình Logistic Regression}
 
+\needspace{12\baselineskip}
 \textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy}
 \begin{lstlisting}[language=Python, caption={Cài đặt Hồi quy Logistic từ đầu với NumPy}]
 import numpy as np
@@ -483,6 +484,7 @@ class LogisticRegressionNumPy:
         return (self.predict_proba(X) >= threshold).astype(int)
 \end{lstlisting}
 
+\needspace{12\baselineskip}
 \textbf{2. Cài đặt bằng Keras (TensorFlow)}
 \begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Logistic bằng Keras}]
 import tensorflow as tf
@@ -502,6 +504,7 @@ def build_logistic_regression_keras(input_dim):
     return model
 \end{lstlisting}
 
+\needspace{12\baselineskip}
 \textbf{3. Cài đặt bằng PyTorch}
 \begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Logistic bằng PyTorch}]
 import torch
@@ -560,11 +563,12 @@ Nếu $\widetilde{\mathbf{X}}^T \widetilde{\mathbf{X}}$ khả nghịch, nghiệm
 \begin{equation}
 \mathbf{\theta}^* = \widetilde{\mathbf{X}}^+ \mathbf{y}
 \end{equation}
-Trong tính toán khoa học chuẩn mực (như hàm \texttt{numpy.linalg.lstsq}), giả nghịch đảo được tính toán thông qua phép phân rã giá trị suy biến (Singular Value Decomposition -- SVD) hoặc phân rã QR nhằm đảm bảo tính ổn định số học tối đa~\cite{numpy_lstsq}.
+Trong tính toán khoa học chuẩn mực (như hàm \texttt{numpy.linalg.lstsq}), giả nghịch đảo được tính toán thông qua phép phân rã giá trị kỳ dị (Singular Value Decomposition -- SVD) hoặc phân rã QR nhằm đảm bảo tính ổn định số học tối đa~\cite{numpy_lstsq}.
 \end{updated}
 
 \subsubsection{Cài đặt mô hình Linear Regression}
 
+\needspace{12\baselineskip}
 \textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy}
 \begin{lstlisting}[language=Python, caption={Cài đặt Hồi quy Tuyến tính với NumPy}]
 import numpy as np
@@ -602,6 +606,7 @@ class LinearRegressionNumPy:
         self.bias = theta[-1]
 \end{lstlisting}
 
+\needspace{12\baselineskip}
 \textbf{2. Cài đặt bằng Keras}
 \begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Tuyến tính bằng Keras}]
 import tensorflow as tf
@@ -621,6 +626,7 @@ def build_linear_regression_keras(input_dim):
     return model
 \end{lstlisting}
 
+\needspace{12\baselineskip}
 \textbf{3. Cài đặt bằng PyTorch}
 \begin{lstlisting}[language=Python, caption={Mô hình Hồi quy Tuyến tính bằng PyTorch}]
 import torch
@@ -677,6 +683,7 @@ Sử dụng quy tắc chuỗi để tính gradient của hàm mất mát Cross-E
 
 \subsubsection{Cài đặt mô hình MLP}
 
+\needspace{12\baselineskip}
 \textbf{1. Cài đặt từ đầu (From Scratch) bằng NumPy với Khởi tạo Trọng số He}
 \begin{lstlisting}[language=Python, caption={Cài đặt MLP từ đầu bằng NumPy}]
 import numpy as np
@@ -727,6 +734,7 @@ class MLPNumPy:
             self.backward(X, y)
 \end{lstlisting}
 
+\needspace{12\baselineskip}
 \textbf{2. Cài đặt bằng Keras}
 \begin{lstlisting}[language=Python, caption={Mô hình MLP bằng Keras với Dropout}]
 import tensorflow as tf
@@ -749,6 +757,7 @@ def build_mlp_keras(input_dim):
     return model
 \end{lstlisting}
 
+\needspace{12\baselineskip}
 \textbf{3. Cài đặt bằng PyTorch}
 \begin{lstlisting}[language=Python, caption={Mô hình MLP bằng PyTorch}]
 import torch
@@ -830,7 +839,7 @@ Nếu mô hình được huấn luyện trên nhãn đã log-transform $\log(1+y
 
 
 \subsection{Cây quyết định, mô hình tổ hợp và lựa chọn ngưỡng}
-Cây quyết định phân chia dữ liệu theo các điều kiện trên đặc trưng để giảm độ hỗn tạp tại các nút. Random Forest tổng hợp nhiều cây huấn luyện trên các mẫu và tập đặc trưng khác nhau, còn boosting kết hợp tuần tự các mô hình yếu để giảm sai số. Các phương pháp này là đường cơ sở đáng cân nhắc cho dữ liệu bảng; chúng chưa được đánh giá bổ sung trong báo cáo. SVM và k láng giềng gần nhất là các lựa chọn khác, cần chuẩn hóa và điều chỉnh siêu tham số phù hợp.
+Cây quyết định phân chia dữ liệu theo các điều kiện trên đặc trưng để giảm độ hỗn tạp tại các nút. Random Forest tổng hợp nhiều cây huấn luyện trên các mẫu và tập đặc trưng khác nhau, còn boosting kết hợp tuần tự các mô hình yếu để giảm sai số. Các phương pháp này là đường cơ sở đáng cân nhắc cho dữ liệu bảng; chương này chưa đo chúng, còn kết quả Random Forest trên giá nhà nằm ở câu 41. SVM và k láng giềng gần nhất là các lựa chọn khác, cần chuẩn hóa và điều chỉnh siêu tham số phù hợp.
 
 Với phân loại xác suất, ngưỡng 0,5 không phải lúc nào cũng phù hợp. Có thể chọn ngưỡng trên tập validation dựa trên precision, recall hoặc chi phí sai sót rồi giữ cố định khi đánh giá test. Mô hình nền tảng cho dữ liệu bảng là hướng nghiên cứu mở rộng, song cần so sánh công bằng với các đường cơ sở và tránh dữ liệu trùng với tập kiểm thử.
 
@@ -860,7 +869,7 @@ Ecommerce Reviews & 22.641 & 18.112 & 4.529 & Lỗi fit TF--IDF trước khi spl
 \end{table}
 
 \textbf{Kết luận chương 2:}
-Ba mô hình học máy cơ bản (Hồi quy Logistic, Hồi quy Tuyến tính và MLP) đã cung cấp nền tảng toán học và kỹ thuật lập trình vững chắc từ cấp độ thuật toán gốc (NumPy) đến các thư viện công nghiệp (Keras, PyTorch). Việc nhận diện và khắc phục hiện tượng rò rỉ dữ liệu là tiền đề cốt lõi để đảm bảo hệ thống có độ tin cậy thực chất. Các nguyên tắc kiểm soát chất lượng dữ liệu này sẽ là tiêu chuẩn kiểm tra đầu vào cho Agent Kiểm tra Dữ liệu (Data Validator Agent) trong kiến trúc Hệ multi agent ở Chương~\ref{sec:multiagent}.
+Ba mô hình học máy cơ bản (Hồi quy Logistic, Hồi quy Tuyến tính và MLP) đã cung cấp nền tảng toán học và kỹ thuật lập trình vững chắc từ cấp độ thuật toán gốc (NumPy) đến các thư viện công nghiệp (Keras, PyTorch). Việc nhận diện và khắc phục hiện tượng rò rỉ dữ liệu là tiền đề cốt lõi để đảm bảo hệ thống có độ tin cậy thực chất. Các nguyên tắc kiểm soát chất lượng dữ liệu này sẽ là tiêu chuẩn kiểm tra đầu vào cho Agent Kiểm tra Dữ liệu (Data Validator Agent) trong kiến trúc Hệ đa Agent ở Chương~\ref{sec:multiagent}.
 \end{updated}
 \input{chapters/vandap/vd_02_ml.tex}
 
@@ -938,8 +947,8 @@ Thông thường, cửa sổ pooling có kích thước $2 \times 2$ với strid
 Tập dữ liệu CIFAR-10 (Canadian Institute For Advanced Research) là một tập dữ liệu chuẩn được sử dụng rộng rãi cho huấn luyện các thuật toán học máy và thị giác máy tính.
 \begin{itemize}
     \item \textbf{Liên kết (Link):} \url{https://www.cs.toronto.edu/~kriz/cifar.html}
-    \item \textbf{Kích thước (Size):} CIFAR-10 bao gồm 60,000 ảnh màu kích thước $32 \times 32$ pixel, được chia thành 10 lớp khác nhau. Có 50,000 ảnh huấn luyện và 10,000 ảnh kiểm thử.
-    \item \textbf{Phân phối (Distribution):} Dữ liệu được phân bổ hoàn toàn cân bằng, với đúng 6,000 ảnh cho mỗi lớp. Các lớp bao gồm: máy bay (airplane), ô tô (automobile), chim (bird), mèo (cat), hươu (deer), chó (dog), ếch (frog), ngựa (horse), tàu thủy (ship) và xe tải (truck).
+    \item \textbf{Kích thước (Size):} CIFAR-10 bao gồm 60.000 ảnh màu kích thước $32 \times 32$ pixel, được chia thành 10 lớp khác nhau. Có 50.000 ảnh huấn luyện và 10.000 ảnh kiểm thử.
+    \item \textbf{Phân phối (Distribution):} Dữ liệu được phân bổ hoàn toàn cân bằng, với đúng 6.000 ảnh cho mỗi lớp. Các lớp bao gồm: máy bay (airplane), ô tô (automobile), chim (bird), mèo (cat), hươu (deer), chó (dog), ếch (frog), ngựa (horse), tàu thủy (ship) và xe tải (truck).
     \item \textbf{Phân tích (Analysis):} Kích thước ảnh khá nhỏ và mờ, làm cho bài toán nhận dạng trở nên thách thức hơn so với các bộ ảnh có độ phân giải cao. Tuy nhiên, tính chất đa dạng về màu sắc, góc chụp và bối cảnh (background) biến nó thành một chuẩn mực (benchmark) tốt để đánh giá khả năng trích xuất đặc trưng của mạng CNN.
 \end{itemize}
 
@@ -1119,8 +1128,8 @@ model = SimpleCNN_CIFAR()
 MNIST (Modified National Institute of Standards and Technology) là tập dữ liệu hình ảnh kinh điển nhất trong cộng đồng học sâu dùng để phân loại chữ số viết tay.
 \begin{itemize}
     \item \textbf{Liên kết (Link):} \url{https://huggingface.co/datasets/ylecun/mnist}
-    \item \textbf{Kích thước (Size):} Chứa 70,000 ảnh xám (grayscale) kích thước $28 \times 28$ pixel. Bao gồm 60,000 ảnh tập huấn luyện và 10,000 ảnh tập kiểm thử.
-    \item \textbf{Phân phối (Distribution):} Chứa các chữ số từ 0 đến 9. Dữ liệu khá cân bằng (mỗi lớp có khoảng hơn 6000 mẫu trong tập train).
+    \item \textbf{Kích thước (Size):} Chứa 70.000 ảnh xám (grayscale) kích thước $28 \times 28$ pixel. Bao gồm 60.000 ảnh tập huấn luyện và 10.000 ảnh tập kiểm thử.
+    \item \textbf{Phân phối (Distribution):} Chứa các chữ số từ 0 đến 9. Dữ liệu khá cân bằng: trong tập huấn luyện, mỗi chữ số có khoảng 5.400 đến 6.700 ảnh.
     \item \textbf{Phân tích (Analysis):} Dữ liệu chỉ có 1 kênh màu (grayscale). Các chữ số được đặt ở trung tâm khung hình. Độ phức tạp của bài toán tương đối thấp so với CIFAR-10. Các mô hình CNN đơn giản có thể dễ dàng đạt độ chính xác trên 99\% trên tập dữ liệu này. Nó phù hợp để dùng làm Proof-of-Concept cho các kiến trúc mạng mới.
 \end{itemize}
 
@@ -1192,12 +1201,12 @@ model_mnist_pt = SimpleCNN_MNIST()
 \subsection{Tập dữ liệu 3: Diabetes 1D}
 
 \subsubsection{Mô tả Dữ liệu}
-Bên cạnh ảnh 2 chiều, mạng nơ-ron tích chập hoàn toàn có thể được ứng dụng cho dữ liệu 1 chiều (1D Convolution) như tín hiệu sinh học, âm thanh, chuỗi thời gian hay dữ liệu dạng bảng. Ở đây ta xem xét bài toán phân loại chuẩn đoán bệnh tiểu đường (Diabetes) sử dụng dữ liệu 1 chiều, điển hình là bộ dữ liệu Pima Indians Diabetes Database.
+Bên cạnh ảnh 2 chiều, mạng nơ-ron tích chập hoàn toàn có thể được ứng dụng cho dữ liệu 1 chiều (1D Convolution) như tín hiệu sinh học, âm thanh, chuỗi thời gian hay dữ liệu dạng bảng. Ở đây ta xem xét bài toán phân loại chẩn đoán bệnh tiểu đường (Diabetes) sử dụng dữ liệu 1 chiều, ví dụ với bộ dữ liệu Pima Indians Diabetes Database. Các đoạn mã minh họa bên dưới theo bộ này; notebook \texttt{Diabetes\_1D} trong kho mã lại đọc \texttt{data/diabetes.csv} đã mô tả ở \chuong{2} (403 dòng, 16 cột đầu vào).
 \begin{itemize}
     \item \textbf{Liên kết (Link):} \url{https://www.openml.org/d/37} (Pima Indians Diabetes; được xem như dữ liệu dạng bảng 1D).
     \item \textbf{Kích thước (Size):} Gồm 768 bệnh nhân (mẫu) với 8 đặc trưng/biến dự đoán lâm sàng (như số lần mang thai, nồng độ glucose, huyết áp, độ dày nếp gấp da, insulin, BMI, chức năng di truyền tiểu đường, độ tuổi).
     \item \textbf{Phân phối (Distribution):} Có 2 lớp: Mắc bệnh (Positive - lớp 1, 268 mẫu) và Không mắc bệnh (Negative - lớp 0, 500 mẫu). Dữ liệu khá mất cân bằng.
-    \item \textbf{Phân tích (Analysis):} Dữ liệu này vốn là dữ liệu dạng bảng, nhưng ta có thể biểu diễn mỗi mẫu như một chuỗi 1D (sequence) có chiều dài bằng 8, và số kênh (channels) bằng 1. Việc áp dụng Conv1D trên dữ liệu này giúp mạng tự động học được tổ hợp các nhóm đặc trưng gần kề nhau một cách hiệu quả hơn so với mạng Fully Connected truyền thống.
+    \item \textbf{Phân tích (Analysis):} Dữ liệu này vốn là dữ liệu dạng bảng, nhưng ta có thể biểu diễn mỗi mẫu như một chuỗi 1D (sequence) có chiều dài bằng 8, và số kênh (channels) bằng 1. Việc áp dụng Conv1D trên dữ liệu này giúp mạng tự động học được tổ hợp các nhóm đặc trưng nằm cạnh nhau. Việc này có tốt hơn mạng kết nối đầy đủ hay không phải so sánh mới biết, vì thứ tự các cột là do người đặt.
 \end{itemize}
 
 \subsubsection{Cài đặt Tích chập 1 Chiều - Từ cơ bản (NumPy)}
@@ -1240,7 +1249,7 @@ def conv1d_forward(X, W, b, stride=1, padding=0):
 
 \subsubsection{Triển khai trên Keras (Diabetes 1D)}
 
-Chúng ta sử dụng lớp `Conv1D` và `MaxPooling1D` để xây dựng mô hình.
+Chúng ta sử dụng lớp \texttt{Conv1D} và \texttt{MaxPooling1D} để xây dựng mô hình.
 
 \begin{lstlisting}[language=Python]
 import tensorflow as tf
@@ -1389,8 +1398,8 @@ GRU hoạt động nhanh hơn và tốn ít bộ nhớ hơn LSTM trong khi thư�
 Tập dữ liệu giá cổ phiếu Amazon (AMZN Stock Price) chứa thông tin giao dịch hàng ngày trên thị trường chứng khoán. 
 \begin{itemize}
     \item \textbf{Link}: Tải về từ \web{https://finance.yahoo.com/quote/AMZN/history/}{Yahoo Finance} / \web{https://www.kaggle.com/datasets}{Kaggle}.
-    \item \textbf{Kích thước}: Hơn 5000 dòng, bao gồm các cột như Date, Open, High, Low, Close, Adj Close, Volume.
-    \item \textbf{Sample Outputs}: Tại ngày giao dịch, ví dụ ``2023-01-10'', giá trị Close có thể là 89.87 USD.
+    \item \textbf{Kích thước}: 6.684 dòng, từ 15/05/1997 đến 05/12/2023, gồm các cột Date, Open, High, Low, Close, Adj Close, Volume.
+    \item \textbf{Ví dụ}: ngày 10/01/2023 giá Close là 89,87 USD.
     \item \textbf{Phân phối}: Dữ liệu có xu hướng tăng mạnh từ năm 2010 đến 2021, đạt đỉnh, sau đó có sự điều chỉnh. Đồ thị giá đóng cửa có tính chất không dừng (non-stationary) rõ rệt, đặc trưng của chuỗi tài chính. Phân phối của sai phân (returns) tiệm cận phân phối chuẩn nhưng có đuôi dày (fat tails).
     \item \textbf{Phân tích (EDA)}: Tính tự tương quan (Autocorrelation) cho thấy giá ngày hôm nay phụ thuộc cực kỳ chặt chẽ vào ngày trước đó. Việc dự đoán yêu cầu trích xuất xu hướng ngắn hạn và loại bỏ nhiễu.
 \end{itemize}
@@ -1506,7 +1515,7 @@ def build_keras_lstm(seq_len, input_dim):
     model.add(Dense(units=25))
     model.add(Dense(units=1))
     
-    # Compile model voi Adam optimizer va huber loss
+    # Compile model voi Adam optimizer va ham mat mat MSE
     model.compile(optimizer='adam', loss='mean_squared_error', metrics=['mae'])
     
     return model
@@ -1573,11 +1582,11 @@ class PyTorchGRU(nn.Module):
 \subsubsection{Mô tả, Phân phối và Phân tích Dữ liệu}
 Vàng là một trong những tài sản trú ẩn an toàn phổ biến nhất, chịu ảnh hưởng từ nhiều yếu tố vĩ mô như lạm phát, lãi suất, và biến động địa chính trị.
 \begin{itemize}
-    \item \textbf{Link}: Dữ liệu giao dịch vàng giao ngay (XAU/USD) từ Investing.com.
-    \item \textbf{Kích thước}: Khoảng 4000 mẫu dữ liệu lịch sử hàng ngày.
-    \item \textbf{Sample Outputs}: Open: 1850.50, High: 1870.00, Low: 1845.20, Close: 1865.30.
-    \item \textbf{Phân phối}: Không giống như cổ phiếu công nghệ, giá vàng thường biến động mạnh trong các đợt khủng hoảng và đi ngang trong thời kỳ ổn định. Phân phối của lợi suất (returns) vàng hẹp hơn nhưng có độ nhọn kurtosis cao.
-    \item \textbf{Phân tích (EDA)}: Tính thời vụ (seasonality) không quá rõ rệt nhưng tồn tại các chu kỳ dài hạn (long-term cycles). Điều này gợi ý rằng các kiến trúc có khả năng bắt được chuỗi thời gian dài như LSTM hay GRU sẽ rất phù hợp.
+    \item \textbf{Tệp}: \texttt{data/gold\_price.csv}, hai cột \texttt{date} và \texttt{price} (USD). Kho mã không ghi lại nơi tải ban đầu; có thể đối chiếu với giá công bố của \web{https://www.lbma.org.uk/prices-and-data/lbma-precious-metal-prices}{LBMA}.
+    \item \textbf{Kích thước}: 13.461 dòng theo ngày, từ 02/01/1968 đến 07/04/2021; 78 dòng không có giá, còn 13.383 giá dùng được.
+    \item \textbf{Ví dụ}: ngày 02/01/1968 giá 35,14 USD; ngày 07/04/2021 giá 1.738,05 USD.
+    \item \textbf{Phân phối}: giá thấp nhất 34,75 USD (1970), cao nhất 2.067,15 USD (06/08/2020), nên chuỗi không dừng. Mức thay đổi theo ngày có độ lệch chuẩn khoảng 1,2\% và đuôi dày.
+    \item \textbf{Phân tích (EDA)}: giá tăng rất mạnh theo thời gian, nên phần kiểm tra cuối chuỗi có thể cao hơn hẳn phần học. LSTM hay GRU có hợp hơn RNN cơ bản hay không thì phải đo mới biết.
 \end{itemize}
 
 \subsubsection{Cài đặt mô hình bằng Python (From Scratch - NumPy)}
@@ -1671,7 +1680,7 @@ def build_gold_rnn(seq_len, input_dim):
 \end{lstlisting}
 
 \subsubsection{Cài đặt mô hình bằng PyTorch}
-Sử dụng LSTM trong PyTorch cho mô hình Vàng, tập trung vào kiến trúc Bidirectional để xem xét tín hiệu từ hai chiều (mặc dù với bài toán chuỗi thời gian nguyên thủy, ta thường chỉ xem xét chuỗi quá khứ).
+Mô hình cho giá vàng dùng LSTM nhiều lớp, đọc chuỗi theo một chiều từ quá khứ tới hiện tại.
 
 \begin{lstlisting}[language=Python, caption=Cài đặt LSTM bằng PyTorch cho Giá Vàng]
 import torch.nn as nn
@@ -1714,11 +1723,11 @@ class GoldPyTorchLSTM(nn.Module):
 \subsubsection{Mô tả, Phân phối và Phân tích Dữ liệu}
 Giá Bạc mang tính chất song song - vừa là kim loại quý đầu tư, vừa là kim loại công nghiệp được sử dụng rộng rãi trong điện tử và năng lượng mặt trời.
 \begin{itemize}
-    \item \textbf{Link}: Lấy từ \web{https://www.lbma.org.uk/prices-and-data/lbma-precious-metal-prices}{LBMA} (London Bullion Market Association) hoặc \web{https://data.nasdaq.com/}{Quandl}.
-    \item \textbf{Kích thước}: Khoảng 3500 dòng dữ liệu theo ngày.
-    \item \textbf{Sample Outputs}: Open: 23.10, High: 23.45, Low: 22.90, Close: 23.35.
-    \item \textbf{Phân phối}: Giá bạc biến động mạnh (volatility) hơn giá vàng do thị trường nhỏ hơn và bị phụ thuộc vào sản xuất công nghiệp. Điều này làm cho việc dự báo khó khăn hơn. Phân phối có dạng bimodal (hai đỉnh) tùy thuộc vào các chu kỳ bùng nổ của ngành năng lượng.
-    \item \textbf{Phân tích (EDA)}: Sự tương quan chéo (Cross-correlation) với Vàng rất cao. Có hiện tượng tăng đột biến và sụp đổ nhanh, đòi hỏi mô hình phản ứng nhanh với các thay đổi ngắn hạn. GRU là cấu trúc thích hợp nhất do có khả năng học các thay đổi đột ngột hiệu quả với số lượng tham số ít hơn.
+    \item \textbf{Tệp}: \texttt{data/gold\_silver\_data/silver\_price.csv}, hai cột \texttt{date} và \texttt{price} (USD). Kho mã không ghi lại nơi tải ban đầu; có thể đối chiếu với giá công bố của \web{https://www.lbma.org.uk/prices-and-data/lbma-precious-metal-prices}{LBMA}.
+    \item \textbf{Kích thước}: 13.475 dòng theo ngày, từ 02/01/1968 đến 07/04/2021; 13.454 giá dùng được.
+    \item \textbf{Ví dụ}: ngày 02/01/1968 giá 2,173 USD; ngày 07/04/2021 giá 24,985 USD.
+    \item \textbf{Phân phối}: giá thấp nhất 1,272 USD (1971), cao nhất 49,45 USD (18/01/1980). Mức thay đổi theo ngày có độ lệch chuẩn khoảng 2,3\%, gần gấp đôi vàng, nên khó dự báo hơn.
+    \item \textbf{Phân tích (EDA)}: thay đổi theo ngày của bạc và vàng có tương quan 0,61. Có những đợt tăng vọt rồi sụp nhanh, rõ nhất là năm 1980. GRU ít tham số hơn LSTM nên đáng thử, nhưng chưa đo để kết luận.
 \end{itemize}
 
 \subsubsection{Cài đặt mô hình bằng Python (From Scratch - NumPy)}
@@ -1771,7 +1780,7 @@ class ScratchGRU:
 \end{lstlisting}
 
 \subsubsection{Cài đặt mô hình bằng Keras}
-Mô hình GRU đa lớp kết hợp với L1/L2 Regularization để ngăn chặn mô hình học thuộc nhiễu (noise) của giá Bạc.
+Mô hình GRU nhiều lớp dùng chính quy hóa L2 và dropout để hạn chế việc học thuộc nhiễu của giá bạc.
 
 \begin{lstlisting}[language=Python, caption=Cài đặt Keras GRU cho Giá Bạc]
 from tensorflow.keras.models import Sequential
@@ -1795,7 +1804,7 @@ def build_silver_gru(seq_len, input_dim):
     model.add(Dense(16, activation='relu'))
     model.add(Dense(1, activation='linear'))
     
-    model.compile(optimizer='adam', loss='huber_loss', metrics=['mse'])
+    model.compile(optimizer='adam', loss='huber', metrics=['mse'])
     return model
 \end{lstlisting}
 
@@ -1869,7 +1878,7 @@ Sau khi hoàn thành quá trình xây dựng, huấn luyện và đánh giá cá
 Kiến trúc client--server dự kiến gồm hai phần chính sau; các chức năng suy luận đầy đủ và giao diện trong ví dụ cần được triển khai, kiểm thử riêng:
 \begin{itemize}
     \item \textbf{Backend (Máy chủ):} Chịu trách nhiệm tải các mô hình đã được huấn luyện, xử lý các yêu cầu từ phía người dùng (API requests), thực hiện tiền xử lý dữ liệu (preprocessing), chạy suy luận qua các mô hình (Scikit-Learn, Keras, PyTorch) và định dạng kết quả trả về. Framework được lựa chọn là FastAPI nhờ vào hiệu năng cao, hỗ trợ bất đồng bộ (asynchronous) và khả năng tự động tạo tài liệu API.
-    \item \textbf{Frontend (Giao diện người dùng):} Một giao diện Web đơn giản nhưng trực quan, cho phép người dùng tương tác trực tiếp với các mô hình. Giao diện được xây dựng bằng HTML, CSS (Bootstrap) và JavaScript. Các tính năng chính bao gồm một khung vẽ (Canvas) để người dùng viết chữ số viết tay (cho bài toán MNIST) và một công cụ chọn ngày (Date Picker) để dự báo thời tiết (cho bài toán Time Series).
+    \item \textbf{Frontend (Giao diện người dùng):} Một giao diện Web đơn giản nhưng trực quan, cho phép người dùng tương tác trực tiếp với các mô hình. Giao diện được xây dựng bằng HTML, CSS (Bootstrap) và JavaScript. Các tính năng chính bao gồm một khung vẽ (Canvas) để người dùng viết chữ số viết tay (cho bài toán MNIST) và một công cụ chọn ngày (Date Picker) cho các bài toán chuỗi thời gian (giá cổ phiếu, vàng, bạc).
 \end{itemize}
 
 Kiến trúc phân tách này không chỉ giúp cho việc bảo trì mã nguồn dễ dàng hơn mà còn cho phép khả năng mở rộng linh hoạt. Nếu lượng truy cập tăng lên, chúng ta hoàn toàn có thể triển khai Backend lên các dịch vụ đám mây mạnh mẽ (như AWS, GCP) có hỗ trợ GPU để tăng tốc độ suy luận, trong khi Frontend có thể được lưu trữ trên các dịch vụ CDN nhẹ.
@@ -1877,7 +1886,7 @@ Kiến trúc phân tách này không chỉ giúp cho việc bảo trì mã ngu�
 \subsection{Xây dựng Backend với FastAPI}
 FastAPI là một web framework hiện đại, hiệu năng cao để xây dựng các API bằng Python dựa trên các type hints tiêu chuẩn. Trong bài toán của chúng ta, Backend cần phải có khả năng quản lý nhiều loại mô hình khác nhau, bao gồm:
 \begin{itemize}
-    \item Các mô hình Machine Learning truyền thống (Decision Tree, SVM, Random Forest) được lưu dưới định dạng \texttt{.pkl} (sử dụng thư viện \texttt{joblib} hoặc \texttt{pickle}).
+    \item Các mô hình học máy truyền thống (ví dụ Random Forest) được lưu dưới định dạng \texttt{.pkl} (sử dụng thư viện \texttt{joblib} hoặc \texttt{pickle}).
     \item Các mô hình Deep Learning xây dựng bằng TensorFlow/Keras được lưu dưới định dạng \texttt{.h5}.
     \item Các mô hình Deep Learning xây dựng bằng PyTorch được lưu dưới định dạng \texttt{.pt} hoặc \texttt{.pth}.
 \end{itemize}
@@ -1914,7 +1923,7 @@ async def load_all_models():
     global models
     try:
         # Tai mo hinh Scikit-Learn (.pkl)
-        models['rf_model'] = joblib.load("models/rf_weather_model.pkl")
+        models['rf_model'] = joblib.load("models/rf_housing_model.pkl")
         
         # Tai mo hinh Keras (.h5)
         models['keras_mnist'] = load_model("models/keras_mnist_model.h5")
@@ -1971,7 +1980,7 @@ async def predict_mnist(file: UploadFile = File(...), model_type: str = "keras")
 
 Một trong những điểm nhấn của giao diện là khu vực cho phép người dùng trực tiếp dùng chuột (hoặc ngón tay trên màn hình cảm ứng) để vẽ một chữ số, sau đó gửi hình ảnh đó về Backend để dự đoán. Thay vì yêu cầu người dùng phải tải lên một tệp ảnh tĩnh từ máy tính, thẻ \texttt{<canvas>} của HTML5 được khai thác triệt để.
 
-Khu vực dự báo chuỗi thời gian (Thời tiết) sử dụng một công cụ chọn ngày (Date Picker) thân thiện, giúp người dùng chọn một mốc thời gian trong tương lai gần để xem dự báo nhiệt độ.
+Khu vực dự báo chuỗi thời gian (giá cổ phiếu, giá vàng, giá bạc) có ô chọn ngày. Ngày được gửi lên máy chủ, nhưng như đã nêu ở mục 5.1, máy chủ hiện chưa dùng ngày này để tính dự báo.
 
 Dưới đây là một phần mã nguồn \texttt{index.html} (kết hợp JavaScript) mô tả cách tích hợp Canvas và gửi yêu cầu suy luận đến Backend:
 
@@ -2076,9 +2085,9 @@ Nếu xảy ra lỗi liên quan đến GPU, có thể thử chạy trên CPU tro
 \section{Hệ đa Agent (Multi-Agent Systems)}
 \label{sec:multiagent}
 
-Chương này trình bày toàn diện nền tảng lý thuyết của Hệ multi agent (Multi-Agent Systems -- MAS), sau đó nghiên cứu và đề xuất phương án kiến trúc mở rộng hệ thống triển khai mô hình AI của Bài tập lớn 07 thành một hệ multi agent thông minh, tự chủ, tin cậy và có khả năng truy vết hoàn chỉnh. Toàn bộ các công trình nghiên cứu kinh điển và hiện đại nhất trong lĩnh vực (từ lý thuyết trò chơi, chuẩn FIPA, kiến trúc BDI, học củng cố multi agent MARL cho đến hệ Agent trên nền tảng LLM) đã được khảo sát kỹ lưỡng nhằm cung cấp cơ sở khoa học vững chắc cho báo cáo.
+Chương này trình bày toàn diện nền tảng lý thuyết của Hệ đa Agent (Multi-Agent Systems -- MAS), sau đó nghiên cứu và đề xuất phương án kiến trúc mở rộng hệ thống triển khai mô hình AI của Bài tập lớn 07 thành một hệ đa Agent thông minh, tự chủ, tin cậy và có khả năng truy vết hoàn chỉnh. Phần lý thuyết dựa trên lý thuyết trò chơi, chuẩn FIPA, kiến trúc BDI, học tăng cường đa Agent (MARL) và các nghiên cứu về hệ Agent dùng LLM.
 
-\subsection{Tổng quan và Cơ sở Lý luận về Agent và Hệ multi agent}
+\subsection{Tổng quan và Cơ sở Lý luận về Agent và Hệ đa Agent}
 
 \subsubsection{Khái niệm Agent Thông minh (Intelligent Agent)}
 Theo định nghĩa học thuật chuẩn mực của Michael Wooldridge và Nicholas Jennings (1995)~\cite{wooldridge1995}, một \textbf{Agent} là một thực thể tính toán được đặt trong một môi trường cụ thể, có khả năng nhận thức môi trường thông qua các cảm biến (sensors) và tác động lên môi trường đó thông qua các cơ cấu chấp hành (actuators) nhằm theo đuổi các mục tiêu đã được giao.
@@ -2105,14 +2114,14 @@ Nhằm tránh việc lạm dụng thuật ngữ ``Agent'' theo phong trào công
 \midrule
 \textbf{Mô hình ML/DL} & Hàm ánh xạ toán học tĩnh $f: X \to Y$ theo tham số trọng số đã học. & Mô hình CNN phân loại ảnh chữ số MNIST hoặc mô hình LSTM dự báo giá vàng.\\
 \textbf{Công cụ (Tool/API)} & Hàm thực thi xác định tuân theo hợp đồng đầu vào/đầu ra, không có trạng thái. & Hàm tiền xử lý ảnh (resize, normalize) hoặc hàm trích xuất dữ liệu từ cơ sở dữ liệu.\\
-\textbf{Vi dịch vụ (Microservice)} & Kiến trúc phân rã dịch vụ phần mềm, giao tiếp qua HTTP/gRPC, tập trung vào hạ tầng. & Dịch vụ Backend FastAPI đóng gói trong Docker container lắng nghe request.\\
+\textbf{Vi dịch vụ (Microservice)} & Kiến trúc phân rã dịch vụ phần mềm, giao tiếp qua HTTP/gRPC, tập trung vào hạ tầng. & Dịch vụ Backend FastAPI nhận yêu cầu và trả kết quả qua HTTP.\\
 \textbf{Agent Đơn lẻ (Single Agent)} & Thực thể duy trì trạng thái, có mục tiêu, tự lựa chọn hành động và công cụ dựa trên phản hồi. & Agent tự kiểm tra kích thước ảnh, nếu sai chuẩn tự gọi công cụ chuyển đổi phù hợp.\\
-\textbf{Hệ multi agent (MAS)} & Tập hợp nhiều Agent có vai trò chuyên biệt, tương tác phối hợp hoặc thương lượng để giải quyết bài toán lớn. & Hệ thống gồm Agent Điều phối, Agent Kiểm tra Dữ liệu, Agent Suy luận và Agent Thẩm định.\\
+\textbf{Hệ đa Agent (MAS)} & Tập hợp nhiều Agent có vai trò chuyên biệt, tương tác phối hợp hoặc thương lượng để giải quyết bài toán lớn. & Hệ thống gồm Agent Điều phối, Agent Kiểm tra Dữ liệu, Agent Suy luận và Agent Thẩm định.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Cơ sở Toán học và Lý thuyết Trò chơi trong Hệ multi agent}
+\subsection{Cơ sở Toán học và Lý thuyết Trò chơi trong Hệ đa Agent}
 
 \subsubsection{Mô hình hóa Hình thức Agent}
 Để mô tả toán học chính quy cho hệ gồm $N$ Agent ($i \in \{1, \dots, N\}$), đặt:
@@ -2131,7 +2140,7 @@ a_i^t \sim \pi_i(\cdot \mid h_i^t)
 và lịch sử được cập nhật theo cơ chế hồi quy: $h_i^{t+1} = \operatorname{Update}(h_i^t, a_i^t, o_i^{t+1})$.
 
 \subsubsection{Lý thuyết Trò chơi và Cân bằng Nash}
-Trong môi trường multi agent, hành động của Agent này ảnh hưởng trực tiếp đến kết quả của Agent khác. Lý thuyết trò chơi (Game Theory) cung cấp nền tảng toán học chuẩn mực để phân tích các quyết định tương thuộc~\cite{shoham2009}.
+Trong môi trường đa Agent, hành động của Agent này ảnh hưởng trực tiếp đến kết quả của Agent khác. Lý thuyết trò chơi (Game Theory) cung cấp nền tảng toán học chuẩn mực để phân tích các quyết định tương thuộc~\cite{shoham2009}.
 
 Theo cấu trúc lợi ích, tương tác giữa các Agent được phân thành ba loại:
 \begin{itemize}
@@ -2161,12 +2170,12 @@ Kiến trúc BDI do Anand Rao và Michael Georgeff (1995) đề xuất~\cite{rao
 
 Chu trình vận hành BDI liên tục lặp lại: Tiếp nhận quan sát $\to$ Cập nhật niềm tin $\to$ Lọc và sinh mong muốn $\to$ Lựa chọn ý định $\to$ Thực thi bước kế hoạch $\to$ Xem xét lại cam kết nếu môi trường thay đổi đột ngột~\cite{rao1995}.
 
-\subsubsection{So sánh các Mô hình Tổ chức Hệ thống multi agent}
+\subsubsection{So sánh các Mô hình Tổ chức Hệ thống đa Agent}
 Cách thức kết nối và phân bổ quyền lực giữa các Agent quyết định trực tiếp đến hiệu năng và độ tin cậy của toàn hệ thống (Bảng~\ref{tab:mas_topologies}).
 
 \begin{table}[H]
 \centering
-\caption{So sánh các cấu trúc tổ chức trong Hệ multi agent.}
+\caption{So sánh các cấu trúc tổ chức trong Hệ đa Agent.}
 \label{tab:mas_topologies}
 \small
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.2cm}Y}
@@ -2189,7 +2198,7 @@ Với quy mô của dự án triển khai mô hình học máy, mô hình \textb
 Hiệp hội Các Agent Vật lý Thông minh (FIPA -- Foundation for Intelligent Physical Agents) đã chuẩn hóa ngôn ngữ giao tiếp Agent FIPA ACL dựa trên lý thuyết Hành động Ngôn từ (Speech Acts Theory). Mỗi thông điệp giao tiếp đều chứa một \textbf{động từ hành động (performative)} thể hiện ý định giao tiếp rõ ràng: \texttt{cfp} (kêu gọi đề xuất), \texttt{propose} (đề xuất), \texttt{accept-proposal} (chấp thuận), \texttt{reject-proposal} (từ chối), \texttt{inform} (thông báo kết quả), \texttt{failure} (báo lỗi).
 
 \subsubsection{Giao thức Đấu thầu Hợp đồng FIPA Contract Net Protocol}
-Giao thức Contract Net Interaction Protocol (FIPA Standard SC00029H)~\cite{fipa_contractnet} là quy chuẩn vàng để phân công nhiệm vụ động trong hệ multi agent, gồm 4 pha:
+Giao thức Contract Net Interaction Protocol (FIPA Standard SC00029H)~\cite{fipa_contractnet} là quy chuẩn vàng để phân công nhiệm vụ động trong hệ đa Agent, gồm 4 pha:
 \begin{enumerate}
     \item \textbf{Call for Proposals (CFP):} Agent Điều phối (Manager) phát thông điệp kêu gọi đấu thầu tới các Agent thực thi, nêu rõ yêu cầu kỹ thuật và thời hạn phản hồi.
     \item \textbf{Propose / Refuse:} Các Agent tham gia đánh giá năng lực nội tại và gửi lại bản đề xuất chi phí/thời gian, hoặc từ chối tham gia.
@@ -2224,10 +2233,10 @@ Giao thức Contract Net Interaction Protocol (FIPA Standard SC00029H)~\cite{fip
 }
 \end{lstlisting}
 
-\subsection{Học Củng cố multi agent (Multi-Agent Reinforcement Learning -- MARL)}
+\subsection{Học Tăng cường đa Agent (Multi-Agent Reinforcement Learning -- MARL)}
 
 Khi môi trường có nhiều Agent cùng tương tác và học hỏi đồng thời, bài toán được mô hình hóa thành \textbf{Trò chơi Markov (Markov Games)}. 
-Thách thức lớn nhất trong MARL là \textbf{Vấn đề Môi trường Không dừng (Non-stationarity Problem)}: Từ góc nhìn của một Agent $i$, khi các Agent khác liên tục cập nhật chính sách $\pi_{-i}$, môi trường động lực học $P(s' | s, a_i, \mathbf{a}_{-i})$ liên tục thay đổi theo thời gian, làm vi phạm giả định cơ bản của phương trình Bellman trong học củng cố đơn Agent.
+Thách thức lớn nhất trong MARL là \textbf{Vấn đề Môi trường Không dừng (Non-stationarity Problem)}: Từ góc nhìn của một Agent $i$, khi các Agent khác liên tục cập nhật chính sách $\pi_{-i}$, môi trường động lực học $P(s' | s, a_i, \mathbf{a}_{-i})$ liên tục thay đổi theo thời gian, làm vi phạm giả định cơ bản của phương trình Bellman trong học tăng cường đơn Agent.
 
 \subsubsection{Khung kiến trúc CTDE và Thuật toán MADDPG}
 Để giải quyết bài toán môi trường không dừng, Ryan Lowe và cộng sự (2017) đã đề xuất kiến trúc \textbf{Huấn luyện Tập trung -- Thực thi Phân tán (Centralized Training with Decentralized Execution -- CTDE)} trong thuật toán MADDPG (Multi-Agent Deep Deterministic Policy Gradient)~\cite{lowe2017}.
@@ -2263,7 +2272,7 @@ Nguyên lý hoạt động của MADDPG:
     \item \textbf{Khi thực thi (Decentralized Execution):} Critic được loại bỏ; mỗi Actor $\mu_i(o_i)$ chỉ sử dụng duy nhất quan sát cục bộ $o_i$ của chính nó để tính toán hành động, phù hợp hoàn hảo với môi trường phân tán thực tế~\cite{lowe2017}.
 \end{itemize}
 
-\subsection{Hệ multi agent Dựa trên Mô hình Ngôn ngữ Lớn (LLM-based Multi-Agent Systems)}
+\subsection{Hệ đa Agent Dựa trên Mô hình Ngôn ngữ Lớn (LLM-based Multi-Agent Systems)}
 
 Sự xuất hiện của các Mô hình Ngôn ngữ Lớn đã tạo ra một phân nhánh đột phá: \textbf{LLM-based Multi-Agent Systems}.
 
@@ -2274,11 +2283,11 @@ Yao và cộng sự (2023) đề xuất cơ chế ReAct~\cite{yao2023}, kết h�
 \end{equation}
 Cơ chế này cho phép kết hợp suy luận với kết quả từ công cụ, nhưng vẫn có thể tạo thông tin sai hoặc sử dụng công cụ không phù hợp; vì vậy cần kiểm chứng kết quả và giới hạn quyền truy cập.
 
-\subsubsection{Các Framework multi agent Hiện Đại và Phân vai}
-Các framework hàng đầu thế giới như \textbf{Microsoft AutoGen} (Wu et al., 2024)~\cite{wu2024}, \textbf{MetaGPT} và \textbf{CrewAI} đã chứng minh sức mạnh của mô hình multi agent đóng vai (Role-playing). Bằng cách gán cho mỗi Agent một bản mô tả chức năng (system prompt), bộ công cụ riêng và quy trình chuẩn (SOP), các Agent có thể hội thoại nhiều lượt để giải quyết các bài toán lập trình và phân tích phức tạp.
+\subsubsection{Các Framework đa Agent Hiện Đại và Phân vai}
+Các framework hàng đầu thế giới như \textbf{Microsoft AutoGen} (Wu et al., 2024)~\cite{wu2024}, \textbf{MetaGPT} và \textbf{CrewAI} đã chứng minh sức mạnh của mô hình đa Agent đóng vai (Role-playing). Bằng cách gán cho mỗi Agent một bản mô tả chức năng (system prompt), bộ công cụ riêng và quy trình chuẩn (SOP), các Agent có thể hội thoại nhiều lượt để giải quyết các bài toán lập trình và phân tích phức tạp.
 
 \subsubsection{Nghiên cứu MAST: Phân loại Rủi ro và Lỗi Hệ thống trong LLM-MAS}
-Nghiên cứu đột phá mới nhất MAST (Why Do Multi-Agent LLM Systems Fail? -- Cemri et al., 2025)~\cite{cemri2025} đã khảo sát thực nghiệm sâu rộng và phân loại \textbf{14 dạng lỗi cốt lõi} trong hệ multi agent LLM thành 3 nhóm lớn:
+Nghiên cứu MAST (Why Do Multi-Agent LLM Systems Fail? -- Cemri et al., 2025)~\cite{cemri2025} đã khảo sát thực nghiệm sâu rộng và phân loại \textbf{14 dạng lỗi cốt lõi} trong hệ đa Agent LLM thành 3 nhóm lớn:
 \begin{enumerate}
     \item \textbf{Lỗi thiết kế hệ thống (System Design Failures):} Phân bổ vai trò bị chồng chéo; thiếu cơ chế kiểm soát ngân sách token; bùng nổ độ trễ và chi phí; vòng lặp vô hạn (Infinite Loops) khi không có điều kiện dừng tường minh.
     \item \textbf{Lỗi mất liên kết giữa các Agent (Inter-agent Misalignment):} Hiện tượng \textit{Ảo giác lây lan (Cascading Hallucination)} -- một Agent tạo ra thông tin sai lệch, các Agent sau tin tưởng và suy luận tiếp trên thông tin sai đó khiến lỗi nhân lên theo cấp số nhân; hiện tượng \textit{Đồng thuận sai lầm (False Consensus)} khi các Agent tâng bốc lẫn nhau mà không thực sự kiểm chứng.
@@ -2287,17 +2296,17 @@ Nghiên cứu đột phá mới nhất MAST (Why Do Multi-Agent LLM Systems Fail
 
 \textit{Bài học phòng ngừa rủi ro cho dự án:} Không bao giờ phó mặc tính đúng đắn cho sự đồng thuận của LLM. Mọi kiểm tra kiểu dữ liệu, kích thước tensor và ràng buộc xác suất phải được thực thi bằng \textbf{mã nguồn xác định (Deterministic Code)} và các bộ kiểm tra độc lập.
 
-\subsection{Đề xuất Kiến trúc Hệ multi agent cho Dự án AI Model Deployment}
+\subsection{Đề xuất Kiến trúc Hệ đa Agent cho Dự án AI Model Deployment}
 \label{sec:mas_proposal}
 
 \subsubsection{Hiện trạng Dự án và Động lực Mở rộng}
 Hệ thống hiện tại của dự án (\chuong{5}) triển khai trên FastAPI đóng vai trò như một dịch vụ đơn lẻ (monolith endpoint). Khi nhận request tại \texttt{/predict}, mã nguồn xử lý tuần tự mà không có cơ chế quản lý trạng thái, thiếu kiểm tra rò rỉ dữ liệu, và không có bước kiểm chứng kết quả độc lập trước khi trả về cho người dùng.
 
-Nhằm giải quyết triệt để các hạn chế trên, chúng tôi đề xuất \textbf{Kiến trúc Hệ multi agent gồm 4 vai trò chuyên biệt} phối hợp giải quyết quy trình suy luận AI:
+Nhằm giải quyết triệt để các hạn chế trên, chúng tôi đề xuất \textbf{Kiến trúc Hệ đa Agent gồm 4 vai trò chuyên biệt} phối hợp giải quyết quy trình suy luận AI:
 
 \begin{figure}[H]
 \centering
-\caption{Sơ đồ Kiến trúc Hệ multi agent đề xuất cho Dịch vụ Triển khai Mô hình AI.}
+\caption{Sơ đồ Kiến trúc Hệ đa Agent đề xuất cho Dịch vụ Triển khai Mô hình AI.}
 \label{fig:mas_architecture}
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -2407,13 +2416,13 @@ Mỗi vòng đời tác vụ được quản lý chặt chẽ thông qua các tr
 \end{gathered}
 \end{equation}
 
-\subsection{Phương pháp Luận Đánh giá và Đo lường Hiệu năng Hệ multi agent}
+\subsection{Phương pháp Luận Đánh giá và Đo lường Hiệu năng Hệ đa Agent}
 
-Để kiểm chứng xem việc triển khai kiến trúc Hệ multi agent có thực sự mang lại lợi ích kỹ thuật vượt trội so với các đường cơ sở đơn lẻ hay không, chúng tôi thiết kế kế hoạch thực nghiệm dựa trên 5 nhóm tiêu chí định lượng (Bảng~\ref{tab:mas_metrics}).
+Để kiểm chứng xem việc triển khai kiến trúc Hệ đa Agent có thực sự mang lại lợi ích kỹ thuật vượt trội so với các đường cơ sở đơn lẻ hay không, chúng tôi thiết kế kế hoạch thực nghiệm dựa trên 5 nhóm tiêu chí định lượng (Bảng~\ref{tab:mas_metrics}).
 
 \begin{table}[H]
 \centering
-\caption{Hệ thống tiêu chí đo lường hiệu năng Hệ multi agent.}
+\caption{Hệ thống tiêu chí đo lường hiệu năng Hệ đa Agent.}
 \label{tab:mas_metrics}
 \small
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.2cm}Y}
@@ -2440,7 +2449,7 @@ So sánh đồng thời 3 cấu hình kiến trúc trên cùng một tập dữ 
 \begin{itemize}
     \item \textbf{Baseline A (Pipeline tuần tự cơ bản):} Request gọi trực tiếp tới một mô hình học máy duy nhất, không qua kiểm tra hay thẩm định.
     \item \textbf{Baseline B (Agent Đơn lẻ):} Một Agent duy nhất tự thực hiện toàn bộ các bước kiểm tra, suy luận và phản hồi.
-    \item \textbf{Proposed C (Hệ multi agent 4 vai trò):} Kiến trúc phân công lao động chuyên biệt với Coordinator, Data Validator, Inference và Verification Agent.
+    \item \textbf{Proposed C (Hệ đa Agent 4 vai trò):} Kiến trúc phân công lao động chuyên biệt với Coordinator, Data Validator, Inference và Verification Agent.
 \end{itemize}
 Chỉ kết luận kiến trúc MAS vượt trội khi nó chứng minh được sự cải thiện có ý nghĩa thống kê về độ an toàn và tỷ lệ thành công với mức chi phí phụ trội chấp nhận được.
 
@@ -2451,7 +2460,7 @@ Chỉ kết luận kiến trúc MAS vượt trội khi nó chứng minh được
 \input{chapters/vandap/vd_06_mas.tex}
 
 \subsection{Kết luận chương}
-Hệ multi agent (Multi-Agent Systems) đại diện cho bước tiến hóa tất yếu từ các mô hình học máy tĩnh sang các hệ thống thông minh tự chủ, hợp tác và phân tán. Việc tích hợp lý thuyết trò chơi, kiến trúc BDI, giao thức tương tác chuẩn FIPA Contract Net, cùng các kinh nghiệm kiểm soát lỗi từ các nghiên cứu hiện đại nhất (MAST 2025) cung cấp một khung kiến trúc vững chắc để nâng cấp hệ thống AI Model Deployment của đề tài lên một tầm cao mới về độ tin cậy, tính minh bạch và khả năng mở rộng công nghiệp.
+Hệ đa Agent (Multi-Agent Systems) đại diện cho bước tiến hóa tất yếu từ các mô hình học máy tĩnh sang các hệ thống thông minh tự chủ, hợp tác và phân tán. Lý thuyết trò chơi, kiến trúc BDI, giao thức FIPA Contract Net và các bài học về lỗi từ nghiên cứu MAST là cơ sở để thiết kế kiến trúc bốn Agent ở chương này. Một hệ đa Agent đã cài đặt và đo được là Project Diabetes ở \chuong{9}.
 \end{updated}
 % --- KẾT THÚC chapters/06_multiagent.tex ---
 
@@ -2473,19 +2482,20 @@ Báo cáo Bài tập lớn số 07 hệ thống hóa lý thuyết và mô tả c
 \begin{enumerate}
     \item \textbf{Hệ thống hóa lịch sử và cơ sở tri thức AI (\chuong{1}):} Tái hiện bức tranh toàn cảnh hơn 70 năm phát triển của AI qua các thời kỳ then chốt, chỉ ra nguyên nhân của hai Mùa đông AI, sự bùng nổ của Học sâu và phân tích bước chuyển dịch tất yếu từ mô hình dự đoán thụ động sang Hệ thống Agent tự chủ (Agentic AI).
     \item \textbf{Thực nghiệm liêm chính và kiểm soát rò rỉ dữ liệu (\chuong{2}):} Trình bày các cài đặt học máy trên NumPy, Keras và PyTorch; phân tích và đề xuất giải pháp cho các lỗi rò rỉ nhãn (biến \texttt{glyhb} trong bộ dữ liệu Diabetes), rò rỉ tiền xử lý TF--IDF trong bộ dữ liệu Ecommerce Reviews, và thiết lập quy trình thực nghiệm có thể tái lập (Reproducible ML Workflow).
-    \item \textbf{Làm chủ kỹ thuật Học sâu thị giác và chuỗi thời gian (\chuong{3} \& \hyperlink{section.4}{4}):} Nghiên cứu sâu sắc cơ sở toán học của phép tích chập, pooling và các khối ô nhớ tái phát (LSTM, GRU), phân tích các cơ chế giúp giảm khó khăn gradient khi xử lý dữ liệu chuỗi.
+    \item \textbf{Làm chủ kỹ thuật Học sâu thị giác và chuỗi thời gian (\chuong{3} \& \hyperlink{section.4}{4}):} Nghiên cứu sâu sắc cơ sở toán học của phép tích chập, pooling và các khối ô nhớ hồi quy (LSTM, GRU), phân tích các cơ chế giúp giảm khó khăn gradient khi xử lý dữ liệu chuỗi.
     \item \textbf{Ứng dụng minh họa và định hướng triển khai (\chuong{5}):} Mô tả ứng dụng FastAPI hiện có và các ví dụ triển khai; mã hiện tại sử dụng đầu vào giả lập, còn những chức năng minh họa và triển khai hoàn chỉnh cần được kiểm chứng.
-    \item \textbf{Nghiên cứu đột phá về Hệ Đa Agent (\chuong{6}):} Nghiên cứu toàn diện từ nền tảng lý thuyết trò chơi, cân bằng Nash, kiến trúc BDI, giao thức tương tác chuẩn FIPA Contract Net, học củng cố multi agent MARL/CTDE, đến phân loại 14 dạng lỗi hệ thống MAST. Đề xuất hoàn chỉnh kiến trúc 4 Agent chuyên biệt (Coordinator, Data Validator, Inference, Verification) với sơ đồ tuần tự, máy trạng thái FSM và hợp đồng thông điệp JSON có cấu trúc.
-    \item \textbf{Hướng mở rộng tri thức và đồ thị (\chuong{7} và \hyperlink{section.8}{8}):} Trình bày cơ sở KG, RAG và GNN; đề xuất cách thiết kế và đánh giá các ứng dụng tương ứng. Đây là nội dung định hướng, chưa có thực nghiệm trong kho mã.
+    \item \textbf{Lý thuyết về Hệ đa Agent (\chuong{6}):} Trình bày nền tảng lý thuyết trò chơi, cân bằng Nash, kiến trúc BDI, giao thức tương tác chuẩn FIPA Contract Net, học tăng cường đa Agent MARL/CTDE, đến phân loại 14 dạng lỗi hệ thống MAST. Đề xuất hoàn chỉnh kiến trúc 4 Agent chuyên biệt (Coordinator, Data Validator, Inference, Verification) với sơ đồ tuần tự, máy trạng thái FSM và hợp đồng thông điệp JSON có cấu trúc.
+    \item \textbf{Hướng mở rộng tri thức và đồ thị (\chuong{7} và \hyperlink{section.8}{8}):} Trình bày cơ sở KG, RAG và GNN. Riêng GNN mới là hướng nghiên cứu, chưa có thực nghiệm.
+    \item \textbf{Ứng dụng thật (\chuong{9}):} Project Diabetes là hệ đa Agent chạy được cho bệnh tiểu đường, gồm chín Agent, đồ thị tri thức trong Neo4j, RAG và mô hình học sâu tự huấn luyện. Kết quả đo và các giới hạn nằm ở câu 50 và 51.
 \end{enumerate}
 
 \subsection*{2. Bài học và hạn chế}
-Cần tách bạch kết quả đã kiểm chứng với ví dụ minh họa; mọi số liệu trong các bảng phải được đối chiếu với lần chạy, tập kiểm thử và cấu hình tương ứng trước khi xem là kết quả thực nghiệm. Mã hiện tại chưa chứng minh suy luận đầy đủ cho mọi mô hình, chưa có thí nghiệm KG/RAG, GNN hay hệ multi agent. Phân chia dữ liệu đúng thời gian và giữ lại cấu hình, phiên bản thư viện là điều kiện quan trọng để tái lập.
+Cần tách bạch kết quả đã kiểm chứng với ví dụ minh họa; mọi số liệu trong các bảng phải được đối chiếu với lần chạy, tập kiểm thử và cấu hình tương ứng trước khi xem là kết quả thực nghiệm. Mã hiện tại chưa chứng minh suy luận đầy đủ cho mọi mô hình, chưa có thí nghiệm GNN, và kiến trúc bốn Agent ở \chuong{6} mới là thiết kế. Phần KG, RAG và hệ đa Agent đã cài đặt và đo được nằm ở Project Diabetes (\chuong{9}). Phân chia dữ liệu đúng thời gian và giữ lại cấu hình, phiên bản thư viện là điều kiện quan trọng để tái lập.
 
 \subsection*{3. Hướng phát triển và Mở rộng trong tương lai}
 Để đưa hệ thống lên quy mô sản xuất công nghiệp lớn, dự án định hướng các hướng tiếp theo:
 \begin{itemize}
-    \item \textbf{Hiện thực hóa mã nguồn Hệ multi agent:} Lập trình triển khai thực tế 4 Agent đã đề xuất ở \chuong{6} sử dụng các framework Agent hiện đại (như Microsoft AutoGen hoặc LangGraph) tích hợp trực tiếp vào FastAPI.
+    \item \textbf{Hiện thực hóa mã nguồn Hệ đa Agent:} Lập trình triển khai thực tế 4 Agent đã đề xuất ở \chuong{6} sử dụng các framework Agent hiện đại (như Microsoft AutoGen hoặc LangGraph) tích hợp trực tiếp vào FastAPI.
     \item \textbf{Tích hợp Khả năng Giải thích được (Explainable AI -- XAI):} Bổ sung module phân tích SHAP và Grad-CAM để trực quan hóa vùng đặc trưng mà mô hình CNN dựa vào khi đưa ra quyết định phân loại ảnh.
     \item \textbf{Tự động hóa MLOps và Điều phối Kubernetes:} Xây dựng CI/CD pipeline tự động với GitHub Actions, tích hợp hệ thống giám sát trôi dạt dữ liệu (Data Drift / Concept Drift) với Prometheus và Grafana trên hạ tầng Kubernetes.
 \end{itemize}

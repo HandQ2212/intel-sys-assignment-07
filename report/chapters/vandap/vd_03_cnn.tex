@@ -59,13 +59,13 @@ Zeiler và Fergus (2014) trực quan hóa các bản đồ đặc trưng và xá
 \vdhoi{14}{Mô tả quy trình phát triển một ứng dụng phân loại ảnh dựa trên CNN. Giải thích tiền xử lý ảnh, huấn luyện, kiểm định, suy luận và triển khai.}
 \begin{vdtraloi}
 \begin{enumerate}
-    \item \textbf{Dữ liệu:} thu thập và gán nhãn, kiểm tra cân bằng lớp, chia train/validation/test (CIFAR-10: 50.000 ảnh train, 10.000 ảnh test; tách thêm validation từ train).
-    \item \textbf{Tiền xử lý:} đưa về cùng kích thước, chuyển về tensor, chuẩn hóa điểm ảnh về $[0,1]$ hoặc theo trung bình và độ lệch chuẩn của tập train. \textbf{Tăng cường dữ liệu} chỉ trên train: lật ngang, cắt ngẫu nhiên, xoay nhẹ, với điều kiện phép biến đổi không làm đổi nhãn (không lật số 6 thành 9).
-    \item \textbf{Thiết kế mô hình:} CNN tự xây hoặc học chuyển giao từ mô hình tiền huấn luyện (ResNet, MobileNet) rồi tinh chỉnh.
+    \item \textbf{Dữ liệu:} thu thập và gán nhãn, kiểm tra cân bằng lớp, chia train/validation/test (CIFAR-10: 50.000 ảnh train, 10.000 ảnh test).
+    \item \textbf{Tiền xử lý:} đưa về cùng kích thước, chuyển về tensor, chuẩn hóa điểm ảnh về $[0,1]$ hoặc theo trung bình và độ lệch chuẩn của tập train. \textbf{Tăng cường dữ liệu} chỉ trên train: lật ngang, cắt ngẫu nhiên, xoay nhẹ, không làm đổi nhãn (xoay số 6 dễ thành 9).
+    \item \textbf{Thiết kế mô hình:} CNN tự xây, hoặc tinh chỉnh từ ResNet, MobileNet có sẵn.
     \item \textbf{Huấn luyện:} categorical cross-entropy, Adam, mini-batch, có BatchNorm, dropout; theo dõi mất mát và accuracy trên train và validation.
     \item \textbf{Kiểm định:} chọn siêu tham số, dừng sớm theo validation; xem ma trận nhầm lẫn để biết lớp nào hay bị nhầm (mèo và chó trong CIFAR-10).
     \item \textbf{Kiểm thử:} đánh giá một lần trên test.
     \item \textbf{Suy luận:} ảnh người dùng phải qua \emph{đúng} các bước tiền xử lý (trừ tăng cường), chạy \texttt{model.eval()} và \texttt{torch.no\_grad()}, lấy softmax và lớp có xác suất lớn nhất.
-    \item \textbf{Triển khai:} lưu trọng số và cấu hình tiền xử lý, viết API (FastAPI) nhận ảnh tải lên, kiểm tra định dạng và kích thước, trả nhãn và xác suất; đóng gói Docker; có thể chuyển sang ONNX hoặc lượng tử hóa để chạy nhanh hơn; giám sát độ chính xác trên dữ liệu thật.
+    \item \textbf{Triển khai:} lưu trọng số và cấu hình tiền xử lý, viết API (FastAPI) nhận ảnh tải lên, kiểm tra định dạng và kích thước, trả nhãn và xác suất; đóng gói Docker; có thể đổi sang ONNX cho nhanh; theo dõi khi chạy thật.
 \end{enumerate}
 \end{vdtraloi}
