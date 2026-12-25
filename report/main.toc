@@ -1,78 +1,114 @@
 \babel@toc {vietnamese}{}\relax 
-\contentsline {section}{\numberline {1}Giới thiệu chung về Bài tập lớn}{4}{section.1}%
-\contentsline {section}{\numberline {2}Mục tiêu và Phạm vi}{5}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Mục tiêu của báo cáo}{5}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Phạm vi thực hiện}{5}{subsection.2.2}%
-\contentsline {section}{\numberline {3}Cấu trúc của báo cáo}{7}{section.3}%
-\contentsline {section}{\numberline {4}Lịch sử phát triển của Trí tuệ nhân tạo}{9}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Sự ra đời của Trí tuệ nhân tạo (Trước 1956 và Hội nghị Dartmouth)}{10}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Kỳ vọng ban đầu và Mùa đông AI đầu tiên (1956 - 1980)}{11}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Hệ chuyên gia và Mùa đông AI thứ hai (1980 - 1993)}{12}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}Sự trỗi dậy của Thuyết kết nối và Học máy (1990s - 2010s)}{14}{subsection.4.4}%
-\contentsline {subsection}{\numberline {4.5}Sự bùng nổ của Học sâu (2011 - nay)}{16}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Tình trạng hiện tại và Tương lai của Trí tuệ nhân tạo}{18}{subsection.4.6}%
-\contentsline {section}{\numberline {5}Các kỹ thuật Học máy Cơ bản (Machine Learning)}{20}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Giới thiệu chung về các kỹ thuật Học máy cơ bản}{20}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Bộ dữ liệu 1: Diabetes (Bệnh Tiểu đường)}{21}{subsection.5.2}%
-\contentsline {subsubsection}{\numberline {5.2.1}Mô tả bộ dữ liệu và phân tích}{21}{subsubsection.5.2.1}%
-\contentsline {subsubsection}{\numberline {5.2.2}Lý thuyết Hồi quy Logistic (Logistic Regression)}{21}{subsubsection.5.2.2}%
-\contentsline {subsubsection}{\numberline {5.2.3}Cài đặt mô hình}{23}{subsubsection.5.2.3}%
-\contentsline {subsection}{\numberline {5.3}Bộ dữ liệu 2: Housing Prices Vietnam (Giá Nhà tại Việt Nam)}{25}{subsection.5.3}%
-\contentsline {subsubsection}{\numberline {5.3.1}Mô tả bộ dữ liệu và phân tích}{25}{subsubsection.5.3.1}%
-\contentsline {subsubsection}{\numberline {5.3.2}Lý thuyết Hồi quy Tuyến tính Đa biến (Multiple Linear Regression)}{25}{subsubsection.5.3.2}%
-\contentsline {subsubsection}{\numberline {5.3.3}Cài đặt mô hình}{27}{subsubsection.5.3.3}%
-\contentsline {subsection}{\numberline {5.4}Bộ dữ liệu 3: Ecommerce Reviews (Đánh giá Thương mại Điện tử)}{29}{subsection.5.4}%
-\contentsline {subsubsection}{\numberline {5.4.1}Mô tả bộ dữ liệu và phân tích}{29}{subsubsection.5.4.1}%
-\contentsline {subsubsection}{\numberline {5.4.2}Lý thuyết Mạng nơ-ron đa tầng (Multilayer Perceptron - MLP)}{29}{subsubsection.5.4.2}%
-\contentsline {subsubsection}{\numberline {5.4.3}Cài đặt mô hình}{31}{subsubsection.5.4.3}%
-\contentsline {subsection}{\numberline {5.5}Đánh giá và So sánh các Mô hình}{33}{subsection.5.5}%
-\contentsline {section}{\numberline {6}Mạng Nơ-ron Tích chập (CNN)}{35}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Cơ sở Lý thuyết của Mạng Nơ-ron Tích chập}{36}{subsection.6.1}%
-\contentsline {subsubsection}{\numberline {6.1.1}Phép toán Tích chập (Convolution Operation)}{36}{subsubsection.6.1.1}%
-\contentsline {subsubsection}{\numberline {6.1.2}Padding và Strides}{36}{subsubsection.6.1.2}%
-\contentsline {subsubsection}{\numberline {6.1.3}Hàm Kích hoạt Phi tuyến (Non-linear Activation)}{37}{subsubsection.6.1.3}%
-\contentsline {subsubsection}{\numberline {6.1.4}Lớp Gộp (Pooling Layer)}{37}{subsubsection.6.1.4}%
-\contentsline {subsection}{\numberline {6.2}Tập dữ liệu 1: CIFAR-10}{38}{subsection.6.2}%
-\contentsline {subsubsection}{\numberline {6.2.1}Mô tả Dữ liệu}{38}{subsubsection.6.2.1}%
-\contentsline {subsubsection}{\numberline {6.2.2}Cài đặt Tích chập - Từ cơ bản (NumPy)}{38}{subsubsection.6.2.2}%
-\contentsline {subsubsection}{\numberline {6.2.3}Triển khai trên Keras (CIFAR-10)}{39}{subsubsection.6.2.3}%
-\contentsline {subsubsection}{\numberline {6.2.4}Triển khai trên PyTorch (CIFAR-10)}{40}{subsubsection.6.2.4}%
-\contentsline {subsection}{\numberline {6.3}Tập dữ liệu 2: MNIST}{42}{subsection.6.3}%
-\contentsline {subsubsection}{\numberline {6.3.1}Mô tả Dữ liệu}{42}{subsubsection.6.3.1}%
-\contentsline {subsubsection}{\numberline {6.3.2}Cài đặt Tích chập - Từ cơ bản (NumPy)}{42}{subsubsection.6.3.2}%
-\contentsline {subsubsection}{\numberline {6.3.3}Triển khai trên Keras (MNIST)}{42}{subsubsection.6.3.3}%
-\contentsline {subsubsection}{\numberline {6.3.4}Triển khai trên PyTorch (MNIST)}{43}{subsubsection.6.3.4}%
-\contentsline {subsection}{\numberline {6.4}Tập dữ liệu 3: Diabetes 1D}{44}{subsection.6.4}%
-\contentsline {subsubsection}{\numberline {6.4.1}Mô tả Dữ liệu}{44}{subsubsection.6.4.1}%
-\contentsline {subsubsection}{\numberline {6.4.2}Cài đặt Tích chập 1 Chiều - Từ cơ bản (NumPy)}{44}{subsubsection.6.4.2}%
-\contentsline {subsubsection}{\numberline {6.4.3}Triển khai trên Keras (Diabetes 1D)}{45}{subsubsection.6.4.3}%
-\contentsline {subsubsection}{\numberline {6.4.4}Triển khai trên PyTorch (Diabetes 1D)}{45}{subsubsection.6.4.4}%
-\contentsline {subsection}{\numberline {6.5}Đánh giá và So sánh}{47}{subsection.6.5}%
-\contentsline {section}{\numberline {7}Mạng Nơ-ron Hồi quy (RNN) và Xử lý Dữ liệu Chuỗi Thời gian}{48}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Cơ sở Lý thuyết cơ bản}{48}{subsection.7.1}%
-\contentsline {subsubsection}{\numberline {7.1.1}Mạng Nơ-ron Hồi quy (RNN)}{48}{subsubsection.7.1.1}%
-\contentsline {subsubsection}{\numberline {7.1.2}Lan truyền ngược qua thời gian (BPTT)}{48}{subsubsection.7.1.2}%
-\contentsline {subsubsection}{\numberline {7.1.3}Bộ nhớ Ngắn-Dài hạn (LSTM)}{49}{subsubsection.7.1.3}%
-\contentsline {subsubsection}{\numberline {7.1.4}Gated Recurrent Unit (GRU)}{49}{subsubsection.7.1.4}%
-\contentsline {subsection}{\numberline {7.2}Tập dữ liệu 1: Dự báo Giá Cổ phiếu Amazon (AMZN)}{50}{subsection.7.2}%
-\contentsline {subsubsection}{\numberline {7.2.1}Mô tả, Phân phối và Phân tích Dữ liệu}{50}{subsubsection.7.2.1}%
-\contentsline {subsubsection}{\numberline {7.2.2}Cài đặt mô hình bằng Python (From Scratch - NumPy)}{50}{subsubsection.7.2.2}%
-\contentsline {subsubsection}{\numberline {7.2.3}Cài đặt mô hình bằng Keras}{52}{subsubsection.7.2.3}%
-\contentsline {subsubsection}{\numberline {7.2.4}Cài đặt mô hình bằng PyTorch}{52}{subsubsection.7.2.4}%
-\contentsline {subsection}{\numberline {7.3}Tập dữ liệu 2: Dự báo Giá Vàng (Gold Price)}{54}{subsection.7.3}%
-\contentsline {subsubsection}{\numberline {7.3.1}Mô tả, Phân phối và Phân tích Dữ liệu}{54}{subsubsection.7.3.1}%
-\contentsline {subsubsection}{\numberline {7.3.2}Cài đặt mô hình bằng Python (From Scratch - NumPy)}{54}{subsubsection.7.3.2}%
-\contentsline {subsubsection}{\numberline {7.3.3}Cài đặt mô hình bằng Keras}{55}{subsubsection.7.3.3}%
-\contentsline {subsubsection}{\numberline {7.3.4}Cài đặt mô hình bằng PyTorch}{56}{subsubsection.7.3.4}%
-\contentsline {subsection}{\numberline {7.4}Tập dữ liệu 3: Dự báo Giá Bạc (Silver Price)}{57}{subsection.7.4}%
-\contentsline {subsubsection}{\numberline {7.4.1}Mô tả, Phân phối và Phân tích Dữ liệu}{57}{subsubsection.7.4.1}%
-\contentsline {subsubsection}{\numberline {7.4.2}Cài đặt mô hình bằng Python (From Scratch - NumPy)}{57}{subsubsection.7.4.2}%
-\contentsline {subsubsection}{\numberline {7.4.3}Cài đặt mô hình bằng Keras}{58}{subsubsection.7.4.3}%
-\contentsline {subsubsection}{\numberline {7.4.4}Cài đặt mô hình bằng PyTorch}{58}{subsubsection.7.4.4}%
-\contentsline {subsection}{\numberline {7.5}Đánh giá và So sánh Mô hình}{60}{subsection.7.5}%
-\contentsline {subsubsection}{\numberline {7.5.1}Phân tích kết quả}{60}{subsubsection.7.5.1}%
-\contentsline {subsubsection}{\numberline {7.5.2}Kết luận về việc lựa chọn Thư viện}{60}{subsubsection.7.5.2}%
-\contentsline {section}{\numberline {8}Triển khai Hệ thống (Deployment)}{61}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Tổng quan Kiến trúc Triển khai}{61}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Xây dựng Backend với FastAPI}{61}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Xây dựng Giao diện Người dùng (Web UI)}{63}{subsection.8.3}%
+\contentsline {section}{Danh mục thuật ngữ và từ viết tắt}{i}{section*.1}%
+\contentsline {section}{Mục lục}{ii}{section*.2}%
+\contentsline {section}{Danh mục bảng}{vi}{section*.3}%
+\contentsline {section}{Danh mục hình vẽ}{vii}{section*.4}%
+\contentsline {section}{LỜI MỞ ĐẦU}{1}{section*.5}%
+\contentsline {section}{\numberline {1}Lịch sử phát triển của Trí tuệ nhân tạo}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Khái niệm Trí tuệ nhân tạo và Bức tranh Tổng quan}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Sự ra đời của Trí tuệ nhân tạo (Trước 1956 và Hội nghị Dartmouth)}{6}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Kỳ vọng ban đầu và Mùa đông AI đầu tiên (1956 -- 1980)}{7}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Hệ chuyên gia và Mùa đông AI thứ hai (1980 -- 1993)}{8}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Sự trỗi dậy của Thuyết kết nối và Học máy thống kê (1990s -- 2010s)}{9}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}Kỷ nguyên bùng nổ của Học sâu (Deep Learning -- 2011 đến nay)}{10}{subsection.1.6}%
+\contentsline {subsection}{\textcolor {red}{\numberline {1.7}Bước chuyển dịch từ Mô hình Dự đoán sang Hệ thống Tác tử (Agentic AI)}}{11}{subsection.1.7}%
+\contentsline {subsection}{\textcolor {red}{\numberline {1.8}Những Thách thức Cốt lõi của AI Hiện đại}}{12}{subsection.1.8}%
+\contentsline {subsection}{\textcolor {red}{\numberline {1.9}Bài học Phương pháp luận cho Phát triển Hệ thống Thông minh}}{12}{subsection.1.9}%
+\contentsline {section}{\numberline {2}Các kỹ thuật Học máy Cơ bản (Machine Learning)}{13}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Giới thiệu chung về các kỹ thuật Học máy cơ bản}{13}{subsection.2.1}%
+\contentsline {subsection}{\textcolor {red}{\numberline {2.2}Phân biệt Lý thuyết Minh họa và Hiện trạng Thực nghiệm}}{13}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Bài toán 1: Phân loại Bệnh Tiểu đường (Diabetes Dataset)}{14}{subsection.2.3}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {2.3.1}Mô tả dữ liệu thực tế và Phân tích Rò rỉ Nhãn (Label Leakage)}}{14}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}Lý thuyết Hồi quy Logistic (Logistic Regression)}{15}{subsubsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}Cài đặt mô hình Logistic Regression}{15}{subsubsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.4}Bài toán 2: Dự đoán Giá Nhà tại Việt Nam (Housing Prices Dataset)}{17}{subsection.2.4}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {2.4.1}Mô tả dữ liệu thực tế và Vấn đề Tiền xử lý Dữ liệu Lớn}}{17}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}Lý thuyết Hồi quy Tuyến tính Đa biến (Multiple Linear Regression)}{18}{subsubsection.2.4.2}%
+\contentsline {subsubsection}{\numberline {2.4.3}Cài đặt mô hình Linear Regression}{18}{subsubsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.5}Bài toán 3: Phân loại Đánh giá Thương mại Điện tử (Ecommerce Reviews)}{20}{subsection.2.5}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {2.5.1}Mô tả dữ liệu và Phân tích Lỗi Rò rỉ Dữ liệu trong Tiền xử lý NLP}}{20}{subsubsection.2.5.1}%
+\contentsline {subsubsection}{\numberline {2.5.2}Lý thuyết Mạng Nơ-ron Đa tầng (Multilayer Perceptron -- MLP)}{20}{subsubsection.2.5.2}%
+\contentsline {subsubsection}{\numberline {2.5.3}Cài đặt mô hình MLP}{21}{subsubsection.2.5.3}%
+\contentsline {subsection}{\textcolor {red}{\numberline {2.6}Quy trình Huấn luyện và Đánh giá Có thể Tái lập (Reproducible ML Workflow)}}{23}{subsection.2.6}%
+\contentsline {subsection}{\textcolor {red}{\numberline {2.7}Hệ thống Thước đo Đánh giá Khoa học và Cách diễn giải}}{24}{subsection.2.7}%
+\contentsline {subsection}{\textcolor {red}{\numberline {2.8}Tổng kết Kiểm kê Dữ liệu Thực tế và Giới hạn}}{25}{subsection.2.8}%
+\contentsline {section}{\numberline {3}Mạng Nơ-ron Tích chập (CNN)}{25}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Cơ sở Lý thuyết của Mạng Nơ-ron Tích chập}{27}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Phép toán Tích chập (Convolution Operation)}{27}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Padding và Strides}{27}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}Hàm Kích hoạt Phi tuyến (Non-linear Activation)}{28}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.4}Lớp Gộp (Pooling Layer)}{28}{subsubsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.2}Tập dữ liệu 1: CIFAR-10}{29}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Mô tả Dữ liệu}{29}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Cài đặt Tích chập - Từ cơ bản (NumPy)}{29}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Triển khai trên Keras (CIFAR-10)}{30}{subsubsection.3.2.3}%
+\contentsline {subsubsection}{\numberline {3.2.4}Triển khai trên PyTorch (CIFAR-10)}{31}{subsubsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.3}Tập dữ liệu 2: MNIST}{34}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Mô tả Dữ liệu}{34}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Cài đặt Tích chập - Từ cơ bản (NumPy)}{34}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}Triển khai trên Keras (MNIST)}{34}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}Triển khai trên PyTorch (MNIST)}{35}{subsubsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.4}Tập dữ liệu 3: Diabetes 1D}{36}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Mô tả Dữ liệu}{36}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Cài đặt Tích chập 1 Chiều - Từ cơ bản (NumPy)}{36}{subsubsection.3.4.2}%
+\contentsline {subsubsection}{\numberline {3.4.3}Triển khai trên Keras (Diabetes 1D)}{37}{subsubsection.3.4.3}%
+\contentsline {subsubsection}{\numberline {3.4.4}Triển khai trên PyTorch (Diabetes 1D)}{37}{subsubsection.3.4.4}%
+\contentsline {subsection}{\numberline {3.5}Đánh giá và So sánh}{39}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Mạng Nơ-ron Hồi quy (RNN) và Xử lý Dữ liệu Chuỗi Thời gian}{40}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Cơ sở Lý thuyết cơ bản}{41}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}Mạng Nơ-ron Hồi quy (RNN)}{41}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}Lan truyền ngược qua thời gian (BPTT)}{41}{subsubsection.4.1.2}%
+\contentsline {subsubsection}{\numberline {4.1.3}Bộ nhớ Ngắn-Dài hạn (LSTM)}{42}{subsubsection.4.1.3}%
+\contentsline {subsubsection}{\numberline {4.1.4}Gated Recurrent Unit (GRU)}{42}{subsubsection.4.1.4}%
+\contentsline {subsection}{\numberline {4.2}Tập dữ liệu 1: Dự báo Giá Cổ phiếu Amazon (AMZN)}{43}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Mô tả, Phân phối và Phân tích Dữ liệu}{43}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Cài đặt mô hình bằng Python (From Scratch - NumPy)}{43}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Cài đặt mô hình bằng Keras}{45}{subsubsection.4.2.3}%
+\contentsline {subsubsection}{\numberline {4.2.4}Cài đặt mô hình bằng PyTorch}{46}{subsubsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.3}Tập dữ liệu 2: Dự báo Giá Vàng (Gold Price)}{48}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Mô tả, Phân phối và Phân tích Dữ liệu}{48}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Cài đặt mô hình bằng Python (From Scratch - NumPy)}{48}{subsubsection.4.3.2}%
+\contentsline {subsubsection}{\numberline {4.3.3}Cài đặt mô hình bằng Keras}{49}{subsubsection.4.3.3}%
+\contentsline {subsubsection}{\numberline {4.3.4}Cài đặt mô hình bằng PyTorch}{50}{subsubsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.4}Tập dữ liệu 3: Dự báo Giá Bạc (Silver Price)}{52}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Mô tả, Phân phối và Phân tích Dữ liệu}{52}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Cài đặt mô hình bằng Python (From Scratch - NumPy)}{52}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Cài đặt mô hình bằng Keras}{53}{subsubsection.4.4.3}%
+\contentsline {subsubsection}{\numberline {4.4.4}Cài đặt mô hình bằng PyTorch}{54}{subsubsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.5}Đánh giá và So sánh Mô hình}{55}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Phân tích kết quả}{55}{subsubsection.4.5.1}%
+\contentsline {subsubsection}{\numberline {4.5.2}Kết luận về việc lựa chọn Thư viện}{55}{subsubsection.4.5.2}%
+\contentsline {section}{\numberline {5}Triển khai Hệ thống (Deployment)}{56}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Tổng quan Kiến trúc Triển khai}{57}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Xây dựng Backend với FastAPI}{57}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Xây dựng Giao diện Người dùng (Web UI)}{60}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Xử lý Sự cố TensorFlow và Metal trên macOS}{62}{subsection.5.4}%
+\contentsline {section}{\textcolor {red}{\numberline {6}Hệ đa Agent (Multi-Agent Systems)}}{64}{section.6}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.1}Tổng quan và Cơ sở Lý luận về Tác tử và Hệ Đa Tác Tử}}{65}{subsection.6.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.1.1}Khái niệm Tác tử Thông minh (Intelligent Agent)}}{65}{subsubsection.6.1.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.1.2}Phân biệt Tác tử với các Khái niệm Công nghệ Liên quan}}{65}{subsubsection.6.1.2}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.2}Cơ sở Toán học và Lý thuyết Trò chơi trong Hệ Đa Tác Tử}}{66}{subsection.6.2}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.2.1}Mô hình hóa Hình thức Tác tử}}{66}{subsubsection.6.2.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.2.2}Lý thuyết Trò chơi và Cân bằng Nash}}{67}{subsubsection.6.2.2}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.3}Kiến trúc Tác tử và Các Mô hình Tổ chức Hệ thống}}{67}{subsection.6.3}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.3.1}Kiến trúc BDI (Beliefs -- Desires -- Intentions)}}{67}{subsubsection.6.3.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.3.2}So sánh các Mô hình Tổ chức Hệ thống Đa Tác Tử}}{68}{subsubsection.6.3.2}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.4}Giao tiếp, Thương lượng và Giao thức Contract Net}}{68}{subsection.6.4}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.4.1}Chuẩn Giao tiếp FIPA ACL}}{68}{subsubsection.6.4.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.4.2}Giao thức Đấu thầu Hợp đồng FIPA Contract Net Protocol}}{69}{subsubsection.6.4.2}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.4.3}Đặc tả Giao thức Thông điệp JSON cho Dịch vụ AI}}{69}{subsubsection.6.4.3}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.5}Học Củng cố Đa Tác Tử (Multi-Agent Reinforcement Learning -- MARL)}}{70}{subsection.6.5}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.5.1}Khung kiến trúc CTDE và Thuật toán MADDPG}}{70}{subsubsection.6.5.1}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.6}Hệ Đa Tác Tử Dựa trên Mô hình Ngôn ngữ Lớn (LLM-based Multi-Agent Systems)}}{71}{subsection.6.6}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.6.1}Cơ chế ReAct (Reasoning and Acting)}}{71}{subsubsection.6.6.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.6.2}Các Framework Đa Tác Tử Hiện Đại và Phân vai}}{71}{subsubsection.6.6.2}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.6.3}Nghiên cứu MAST: Phân loại Rủi ro và Lỗi Hệ thống trong LLM-MAS}}{71}{subsubsection.6.6.3}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.7}Đề xuất Kiến trúc Hệ Đa Tác Tử cho Dự án AI Model Deployment}}{72}{subsection.6.7}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.7.1}Hiện trạng Dự án và Động lực Mở rộng}}{72}{subsubsection.6.7.1}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.7.2}Đặc tả Chi tiết Bốn Vai trò Tác tử}}{72}{subsubsection.6.7.2}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.7.3}Quy trình Tương tác Tuần tự (Sequence Diagram)}}{73}{subsubsection.6.7.3}%
+\contentsline {subsubsection}{\textcolor {red}{\numberline {6.7.4}Máy Trạng thái Hữu hạn (Finite State Machine -- FSM)}}{73}{subsubsection.6.7.4}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.8}Phương pháp Luận Đánh giá và Đo lường Hiệu năng Hệ Đa Tác Tử}}{74}{subsection.6.8}%
+\contentsline {subsection}{\textcolor {red}{\numberline {6.9}Kết luận chương}}{75}{subsection.6.9}%
+\contentsline {section}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}{76}{section*.6}%
+\contentsline {section}{Tài liệu tham khảo}{78}{section*.7}%

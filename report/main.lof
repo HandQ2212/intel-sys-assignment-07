@@ -1,0 +1,4 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {figure}{\textcolor {red}{\numberline {1}{\ignorespaces Kiến trúc CTDE: Critic tập trung hỗ trợ cập nhật gradient khi huấn luyện, Actor phân tán thực thi theo quan sát cục bộ.}}}{70}{figure.1}%
+\contentsline {figure}{\textcolor {red}{\numberline {2}{\ignorespaces Sơ đồ Kiến trúc Hệ multi agent đề xuất cho Dịch vụ Triển khai Mô hình AI.}}}{72}{figure.2}%
+\contentsline {figure}{\textcolor {red}{\numberline {3}{\ignorespaces Biểu đồ tuần tự luồng phối hợp khép kín giữa các tác tử trong hệ thống đề xuất.}}}{73}{figure.3}%

@@ -119,6 +119,27 @@ Entity, Recommendation & \texttt{DESCRIBED\_IN} & Document\\
 \bottomrule
 \end{tabular}
 \end{center}
+\hinhvd[Đồ thị tri thức tiểu đường thu gọn]{Đồ thị tri thức tiểu đường thu gọn. Ô vàng là tri thức chung, ô trắng là dữ liệu cá nhân}{%
+\begin{tikzpicture}[k/.style={vdo,fill=nlVang,minimum width=2.4cm},c/.style={vdo,minimum width=2.4cm},q/.style={font=\ttfamily\scriptsize,midway,align=center,inner sep=2pt}]
+\node[k] (d) at (0,0) {Disease\\Đái tháo đường};
+\node[k] (r) at (-5.4,0) {RiskFactor\\Béo bụng};
+\node[k] (s) at (0,2.1) {Symptom\\Khát nhiều};
+\node[k] (c) at (5.4,0) {Complication\\Bệnh thận};
+\node[k] (t) at (5.4,-2.3) {Test\\HbA1c, UACR};
+\node[k] (g) at (0,-2.3) {Recommendation\\Giảm cân};
+\node[c] (p) at (-5.4,2.1) {Patient\\Người bệnh};
+\node[c] (m) at (5.4,2.1) {Measurement\\HbA1c 7,4\%};
+\draw[vdn] (r)--node[q,above]{INCREASES\_\\RISK\_OF}(d);
+\draw[vdn] (d)--node[q,right]{HAS\_SYMPTOM}(s);
+\draw[vdn] (d)--node[q,above]{CAN\_CAUSE}(c);
+\draw[vdn] (c)--node[q,left]{MONITORED\_BY}(t);
+\draw[vdn] (t)--node[q,below,sloped]{DIAGNOSES}(d);
+\draw[vdn] (g)--node[q,left]{REDUCES\_RISK\_OF}(d);
+\draw[vdn] (p)--node[q,above]{REPORTS}(s);
+\draw[vdn] (p)--node[q,left]{HAS\_RISK\_\\FACTOR}(r);
+\draw[vdn] (p) to[out=22,in=158] node[q,above]{HAS\_MEASUREMENT}(m);
+\draw[vdn] (m.east) to[out=0,in=0,looseness=1.1] node[q,left]{OF\_TEST}(t.east);
+\end{tikzpicture}}
 \textbf{Nguyên tắc thiết kế:}
 \begin{itemize}
     \item Xuất phát từ câu hỏi cần trả lời.
@@ -135,6 +156,7 @@ Neo4j hỗ trợ truy xuất bằng so khớp mẫu và hỗ trợ \emph{suy lu�
 
 \textbf{Các công cụ:} mẫu nhiều bước, đường đi độ dài thay đổi \texttt{-[*1..3]->}, \texttt{shortestPath}, tổng hợp (\texttt{count}, \texttt{collect}) và thư viện thuật toán đồ thị GDS (PageRank, cộng đồng).
 
+\par\noindent\begin{minipage}{\linewidth}\setlength{\parindent}{0pt}
 \textbf{Ví dụ 1, nhiều bước:} người hỏi ``béo bụng dẫn đến biến chứng gì và theo dõi bằng xét nghiệm nào?''
 \begin{lstlisting}[language={},numbers=none]
 MATCH (r:RiskFactor {id:'beo-bung'})
@@ -144,6 +166,7 @@ OPTIONAL MATCH (c)-[:MONITORED_BY]->(t:Test)
 RETURN d.name AS disease, c.name AS complication,
        collect(t.name) AS tests;
 \end{lstlisting}
+\end{minipage}\par
 \textbf{Đường đi:} Béo bụng $\rightarrow$ ĐTĐ típ 2 $\xrightarrow{\texttt{IS\_A}}$ Đái tháo đường $\rightarrow$ Bệnh thận ĐTĐ $\rightarrow$ UACR, eGFR.
 
 Không có cạnh trực tiếp ``béo bụng -- UACR'', nhưng đồ thị suy ra được qua bốn bước; \texttt{IS\_A} cho phép kế thừa: biến chứng của ``đái tháo đường'' cũng áp dụng cho ``típ 2''.
@@ -175,6 +198,25 @@ Ngược lại, truy xuất đơn thuần chỉ trả về tài liệu chứ kh�
 
 \vdhoi{26}{Mô tả kiến trúc đầy đủ của một hệ thống RAG. Giải thích nạp tài liệu, chia đoạn, sinh embedding, lưu trữ vector, truy xuất và sinh câu trả lời.}
 \begin{vdtraloi}
+RAG có hai giai đoạn: chuẩn bị kho một lần, rồi dùng kho đó cho mọi câu hỏi.
+\hinhvd{Hai giai đoạn của RAG}{%
+\begin{tikzpicture}[a/.style={vdo,minimum width=2.35cm},kho/.style={vdo,fill=nlVang,minimum width=2.6cm}]
+\node[vdc,anchor=west] at (-1.2,0.95) {\textbf{Chuẩn bị kho (offline)}};
+\node[a] (1) at (0,0) {Tài liệu\\PDF, web};
+\node[a] (2) at (3.2,0) {Chia đoạn};
+\node[a] (3) at (6.4,0) {Embedding\\thành vector};
+\node[kho] (4) at (10,-1.35) {Kho vector\\(Neo4j)};
+\node[vdc,anchor=west] at (-1.2,-1.75) {\textbf{Trả lời (online)}};
+\node[a] (5) at (0,-2.7) {Câu hỏi};
+\node[a] (6) at (3.2,-2.7) {Embedding\\câu hỏi};
+\node[a] (7) at (6.4,-2.7) {Truy xuất\\top-$k$ đoạn};
+\node[a] (8) at (6.4,-4.5) {Prompt: câu hỏi\\và các đoạn};
+\node[a,fill=nlNhat] (9) at (3.2,-4.5) {LLM viết,\\code soát lại};
+\node[a] (10) at (0,-4.5) {Câu trả lời};
+\draw[vdn] (1)--(2); \draw[vdn] (2)--(3); \draw[vdn] (3) -| (4);
+\draw[vdn] (5)--(6); \draw[vdn] (6)--(7); \draw[vdn] (4) |- (7);
+\draw[vdn] (7)--(8); \draw[vdn] (8)--(9); \draw[vdn] (9)--(10);
+\end{tikzpicture}}
 \textbf{Giai đoạn lập chỉ mục (offline):}
 \begin{enumerate}
     \item \textbf{Nạp tài liệu (ingestion):} thu thập PDF, trang web, văn bản; trích chữ, làm sạch (bỏ số trang, ghép chữ bị tách), lưu siêu dữ liệu: tiêu đề, URL, trang, ngày, giấy phép, mã băm SHA-256 để biết tài liệu có đổi không.

@@ -6,13 +6,20 @@
 \vdhoi{11}{Trình bày kiến trúc của mạng nơ-ron tích chập (CNN). Lớp tích chập, bộ lọc, bản đồ đặc trưng, hàm kích hoạt và lớp gộp là gì?}
 \begin{vdtraloi}
 Một CNN điển hình gồm các khối [Tích chập $\rightarrow$ Kích hoạt $\rightarrow$ Gộp] lặp lại, sau đó làm phẳng và đi qua các lớp kết nối đầy đủ để phân loại.
+\hinhvd[Kiến trúc VGG16]{Kiến trúc VGG16: các lớp tích chập (conv) xen lớp gộp (pool), cuối cùng là lớp kết nối đầy đủ (fc)}{\includegraphics[width=.95\linewidth]{sach/vgg.png}\nguonsach{Hình 8.11, trang 131}}
+
+Càng về sau, chiều rộng và cao càng nhỏ (224 xuống 7) còn số bản đồ đặc trưng càng nhiều (64 lên 512). Lớp cuối trong hình ghi 4096, còn VGG16 gốc có 1000 nút, ứng với 1000 lớp của ImageNet.
 \begin{itemize}
     \item \textbf{Lớp tích chập:} trượt nhiều bộ lọc nhỏ trên đầu vào, mỗi vị trí tính tích vô hướng giữa bộ lọc và vùng ảnh cục bộ. Hai tính chất chính là \emph{kết nối cục bộ} và \emph{chia sẻ trọng số}, nhờ đó số tham số ít hơn rất nhiều so với lớp đầy đủ.
     \item \textbf{Bộ lọc (kernel):} tensor trọng số kích thước $k\times k\times C_{in}$ học được, mỗi bộ lọc phát hiện một mẫu (cạnh, góc, kết cấu).
     \item \textbf{Bản đồ đặc trưng (feature map):} đầu ra của một bộ lọc trên toàn ảnh, cho biết mẫu đó xuất hiện mạnh ở đâu. Lớp có $F$ bộ lọc cho $F$ bản đồ đặc trưng.
-    \item \textbf{Hàm kích hoạt:} thường là ReLU $g(z)=\max(0,z)$, đưa tính phi tuyến vào và giảm hiện tượng gradient biến mất so với sigmoid.
+    \item \textbf{Hàm kích hoạt:} thường là ReLU $g(z)=\max(0,z)$, đưa tính phi tuyến vào và giảm hiện tượng gradient biến mất so với sigmoid. Nút luôn nhận giá trị âm sẽ ra 0 và ngừng học (``dying ReLU''), khi đó có thể dùng Leaky ReLU.
     \item \textbf{Lớp gộp (pooling):} max pooling $2\times2$ lấy giá trị lớn nhất trong mỗi ô, giảm kích thước không gian một nửa, giảm tính toán và tăng tính bất biến với dịch chuyển nhỏ. Lớp gộp không có tham số.
 \end{itemize}
+\hinhvd[Lớp gộp: max pooling và average pooling]{Lớp gộp giảm một nửa chiều rộng và cao (trái); max pooling và average pooling trên ô $2\times2$ (phải)}{\includegraphics[width=.88\linewidth]{sach/pool.png}\nguonsach{Hình 8.9 và 8.10, trang 130; Hình 8.9 sách dẫn lại từ khóa CS231n}}
+
+Ví dụ ô đầu gồm 12, 20, 8, 12: max pooling lấy 20, average pooling lấy trung bình 13.
+
 \textbf{Ví dụ CNN cho MNIST:} Conv(32, $3\times3$) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Conv(64, $3\times3$) $\rightarrow$ ReLU $\rightarrow$ MaxPool $\rightarrow$ Flatten $\rightarrow$ Dense(128) $\rightarrow$ Dense(10, softmax).
 \end{vdtraloi}
 
@@ -24,7 +31,9 @@ Y(i,j)=\sum_{u=0}^{k-1}\sum_{v=0}^{k-1}X(i\cdot s+u,\; j\cdot s+v)\,K(u,v)+b .
 \end{equation*}
 (Thư viện học sâu thực chất tính tương quan chéo, không lật kernel.)
 
-\textbf{Ví dụ:} vùng $\begin{psmallmatrix}1&2\\3&4\end{psmallmatrix}$ nhân từng phần tử với kernel $\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$ cho $1-4=-3$.
+\hinhvd[Một bước của phép tích chập]{Một bước của phép tích chập: ô cam là vùng ảnh đang xét, số đỏ là trọng số của kernel}{\includegraphics[width=.36\linewidth]{sach/conv.png}\nguonsach{Hình 7.12, trang 117}}
+
+\textbf{Ví dụ trong hình:} kernel $\begin{psmallmatrix}1&0&1\\0&1&0\\1&0&1\end{psmallmatrix}$ đặt lên góc trên bên trái. Nhân từng ô rồi cộng lại: $1+1+1+0+1=4$. Sau đó kernel trượt sang ô kế tiếp. Ảnh $5\times5$ với kernel $3\times3$ cho kết quả $3\times3$.
 
 \textbf{Kích thước đầu ra mỗi chiều:} $\;n_{out}=\left\lfloor\dfrac{n+2p-k}{s}\right\rfloor+1$.
 \begin{itemize}
@@ -33,6 +42,9 @@ Y(i,j)=\sum_{u=0}^{k-1}\sum_{v=0}^{k-1}X(i\cdot s+u,\; j\cdot s+v)\,K(u,v)+b .
     \item \textbf{Padding $p$:} thêm viền 0 để giữ kích thước (``same'': $p=(k-1)/2$ với $s=1$) và không bỏ mất thông tin ở biên.
     \item \textbf{Số bộ lọc $F$:} số bản đồ đặc trưng đầu ra, tức số mẫu khác nhau lớp có thể học. Số tham số của lớp: $(k\cdot k\cdot C_{in}+1)\cdot F$.
 \end{itemize}
+\hinhvd[Thêm viền 0 và bước trượt]{Thêm viền 0 với $p=1$ (trái) và bước trượt $s=2$ (phải): chỉ các ô cam được làm tâm}{\includegraphics[width=.33\linewidth]{sach/padding.png}\hspace{1.2cm}\includegraphics[width=.33\linewidth]{sach/stride.png}\nguonsach{Hình 7.13, trang 117 và Hình 7.15, trang 119}}
+Trong hình, ảnh $5\times5$: thêm viền thì đầu ra giữ nguyên $5\times5$; thêm viền và bước 2 thì đầu ra còn $\lfloor(5+2-3)/2\rfloor+1=3$, tức $3\times3$.
+
 \textbf{Ví dụ:} ảnh $32\times32\times3$ (CIFAR-10), 32 bộ lọc $3\times3$, $p=1$, $s=1$ cho đầu ra $32\times32\times32$ với $(3\cdot3\cdot3+1)\cdot32=896$ tham số.
 \end{vdtraloi}
 
@@ -45,12 +57,16 @@ Y(i,j)=\sum_{u=0}^{k-1}\sum_{v=0}^{k-1}X(i\cdot s+u,\; j\cdot s+v)\,K(u,v)+b .
     \item \textbf{Pooling} tạo khả năng bất biến với dịch chuyển và biến dạng nhỏ.
     \item \textbf{Học đặc trưng tự động} từ dữ liệu thay vì thiết kế đặc trưng thủ công (SIFT, HOG).
 \end{enumerate}
-\textbf{Học phân cấp:} vùng tiếp nhận tăng theo độ sâu, nên mỗi lớp tổ hợp đặc trưng của lớp trước:
+\textbf{Học phân cấp:} vùng tiếp nhận tăng theo độ sâu. Sau một lớp gộp, vùng $3\times3$ trên bản đồ $112\times112$ ứng với vùng $6\times6$ của ảnh $224\times224$. Vì vậy mỗi lớp tổ hợp đặc trưng của lớp trước:
 \begin{itemize}
     \item Lớp đầu: cạnh, đường thẳng theo các hướng, vết màu (giống bộ lọc Gabor).
     \item Lớp giữa: góc, đường cong, kết cấu, các phần như mắt, bánh xe.
     \item Lớp sâu: đối tượng hoặc phần lớn đối tượng (khuôn mặt, con mèo), đủ trừu tượng để phân loại.
 \end{itemize}
+\hinhvd{Bản đồ đặc trưng ở năm khối của VGG16 với ảnh một con mèo}{\includegraphics[width=.6\linewidth]{sach/featuremap.png}\nguonsach{Hình 8.14, trang 133}}
+
+\textbf{Đọc hình:} khối 1 còn thấy rõ con mèo, chủ yếu là viền và cạnh. Từ khối 3 trở đi rất khó nhận ra. Khối 5 nhiều ô trống, vì mỗi bộ lọc chỉ sáng lên khi gặp đúng chi tiết nó tìm, ví dụ tai hay mắt.
+
 Zeiler và Fergus (2014) trực quan hóa các bản đồ đặc trưng và xác nhận sự phân cấp này.
 
 \textbf{Ví dụ MNIST:} lớp đầu phát hiện nét ngang, dọc, cong; lớp sau tổ hợp thành vòng tròn của số 0 hay nét móc của số 2.
@@ -61,7 +77,13 @@ Zeiler và Fergus (2014) trực quan hóa các bản đồ đặc trưng và xá
 \begin{enumerate}
     \item \textbf{Dữ liệu:} thu thập và gán nhãn, kiểm tra cân bằng lớp, chia train/validation/test (CIFAR-10: 50.000 ảnh train, 10.000 ảnh test).
     \item \textbf{Tiền xử lý:} đưa về cùng kích thước, chuyển về tensor, chuẩn hóa điểm ảnh về $[0,1]$ hoặc theo trung bình và độ lệch chuẩn của tập train. \textbf{Tăng cường dữ liệu} chỉ trên train: lật ngang, cắt ngẫu nhiên, xoay nhẹ, không làm đổi nhãn (xoay số 6 dễ thành 9).
-    \item \textbf{Thiết kế mô hình:} CNN tự xây, hoặc tinh chỉnh từ ResNet, MobileNet có sẵn.
+
+\hinhvd[Tăng cường dữ liệu: lật và xoay ảnh]{Tăng cường dữ liệu: từ một ảnh tạo thêm ảnh lật (trái) và ảnh xoay 30 độ (phải)}{\includegraphics[width=.44\linewidth]{sach/flip1.png}\hfill\includegraphics[width=.44\linewidth]{sach/flip2.png}\nguonsach{Hình 11.7 và 11.8, trang 171}}
+    \item \textbf{Thiết kế mô hình:} CNN tự xây, hoặc \textbf{học chuyển giao} (transfer learning) từ mô hình có sẵn như VGG16, ResNet. Có hai cách:
+    \begin{itemize}
+        \item \emph{Chỉ trích đặc trưng:} giữ nguyên các lớp tích chập, chỉ học lớp phân loại mới. Hợp khi dữ liệu ít.
+        \item \emph{Tinh chỉnh (fine-tuning):} học lớp mới trước, rồi mở thêm các lớp tích chập để học tiếp với tốc độ học nhỏ. Hợp khi dữ liệu nhiều.
+    \end{itemize}
     \item \textbf{Huấn luyện:} categorical cross-entropy, Adam, mini-batch, có BatchNorm, dropout; theo dõi mất mát và accuracy trên train và validation.
     \item \textbf{Kiểm định:} chọn siêu tham số, dừng sớm theo validation; xem ma trận nhầm lẫn để biết lớp nào hay bị nhầm (mèo và chó trong CIFAR-10).
     \item \textbf{Kiểm thử:} đánh giá một lần trên test.

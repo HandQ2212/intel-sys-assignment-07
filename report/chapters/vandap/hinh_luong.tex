@@ -1,0 +1,30 @@
+% Giống hình ở Chương 3 báo cáo project (bao_cao_project/noi_dung/03_kien_truc.tex).
+\hinhvd[Đường đi của một câu hỏi]{Đường đi của một câu hỏi. Ô xám dùng luật, ô vàng nhạt dùng mô hình, ô vàng đậm đọc Neo4j. Nét đứt: chỉ chạy khi Planner chọn}{%
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[box/.style={draw=nlMuc,rounded corners=2pt,align=center,minimum width=2.6cm,minimum height=1cm,fill=white}, luat/.style={box,fill=nlXam}, may/.style={box,fill=nlNhat}, kho/.style={box,fill=nlVang}, arrow/.style={-{Latex},thick,draw=nlMuc}, lab/.style={font=\footnotesize,midway}]
+\node[box] (start) {Câu hỏi\\và chỉ số đã nói};
+\node[luat,right=1.0cm of start] (rule) {Rule Agent};
+\node[box,above=0.9cm of rule] (blk) {Gọi 115 hoặc\\từ chối};
+\node[luat,below=0.9cm of rule] (conv) {Conversation\\Agent};
+\node[luat,right=1.4cm of rule] (plan) {Planner Agent};
+\node[box,right=1.9cm of plan] (router) {Coordinator\\bước kế tiếp};
+\node[luat,above right=0.9cm and 1.4cm of router] (calc) {Máy tính y khoa,\\công cụ lập kế hoạch};
+\node[may,right=1.4cm of router] (pred) {Prediction Agent\\hai mô hình};
+\node[kho,below right=0.9cm and 1.4cm of router] (know) {Knowledge Agent\\vector};
+\node[kho,below=0.8cm of know] (graph) {Knowledge Graph\\Agent, Cypher};
+\node[may,below=0.8cm of graph] (learn) {Learning Agent\\DQN};
+\node[may,left=3.2cm of learn] (resp) {Response Agent\\LLM và soát số};
+\node[box,left=1.4cm of resp] (out) {Câu trả lời};
+\draw[arrow] (start)--(rule);
+\draw[arrow] (rule)--node[lab,right]{chặn}(blk);
+\draw[arrow] (rule)--node[lab,right]{chào hỏi}(conv);
+\draw[arrow] (rule)--node[lab,above]{qua}(plan);
+\draw[arrow] (plan)--node[lab,above]{kế hoạch}(router);
+\draw[arrow,dashed] (router)--(calc);
+\draw[arrow,dashed] (router)--(pred);
+\draw[arrow] (router)--(know);
+\draw[arrow] (know)--(graph);
+\draw[arrow] (graph)--(learn);
+\draw[arrow] (learn)--(resp);
+\draw[arrow] (resp)--(out);
+\end{tikzpicture}}}

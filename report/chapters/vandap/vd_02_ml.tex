@@ -58,31 +58,47 @@ Cùng một dữ liệu có thể đặt thành hai bài toán: dự đoán giá
 
 \vdhoi{4}{Trình bày kiến trúc của mạng nơ-ron nhân tạo. Vai trò của lớp đầu vào, lớp ẩn, lớp đầu ra, trọng số và hệ số chệch là gì?}
 \begin{vdtraloi}
-Mạng nơ-ron truyền thẳng (MLP) gồm các lớp nơ-ron nối đầy đủ. Lớp thứ $l$ tính
+Mạng nơ-ron truyền thẳng (MLP) gồm các lớp nơ-ron nối đầy đủ: mỗi nút nối với mọi nút của lớp trước.
+\hinhvd{Mạng nơ-ron có hai lớp ẩn: 2 nút vào, 4 và 5 nút ẩn, 1 nút ra}{\includegraphics[width=.5\linewidth]{sach/mang.png}\nguonsach{Hình 5.3, trang 86}}
+
+\textbf{Mỗi nút làm hai bước:} cộng có trọng số các đầu vào, rồi đưa qua hàm kích hoạt. Viết cho cả lớp thứ $l$:
 \begin{equation*}
 \mathbf{z}^{[l]} = \mathbf{W}^{[l]}\mathbf{a}^{[l-1]} + \mathbf{b}^{[l]},\qquad \mathbf{a}^{[l]} = g^{[l]}(\mathbf{z}^{[l]}).
 \end{equation*}
 \begin{itemize}
     \item \textbf{Lớp đầu vào:} nhận vector đặc trưng $\mathbf{x}=\mathbf{a}^{[0]}$, số nút bằng số đặc trưng (ví dụ 15 chỉ số NHANES); không có tham số.
-    \item \textbf{Lớp ẩn:} học biểu diễn trung gian phi tuyến nhờ hàm kích hoạt $g$ (ReLU, tanh). Không có hàm phi tuyến, nhiều lớp chỉ tương đương một phép biến đổi tuyến tính.
+    \item \textbf{Lớp ẩn:} học biểu diễn trung gian phi tuyến nhờ hàm kích hoạt $g$ (ReLU, tanh). Nếu hàm kích hoạt là đường thẳng thì xếp bao nhiêu lớp cũng chỉ bằng một mô hình hồi quy tuyến tính.
     \item \textbf{Lớp đầu ra:} kích thước và hàm kích hoạt theo bài toán: 1 nút sigmoid cho phân loại nhị phân, $K$ nút softmax cho $K$ lớp, 1 nút tuyến tính cho hồi quy.
     \item \textbf{Trọng số $\mathbf{W}$:} mức độ ảnh hưởng của mỗi đầu vào lên mỗi nơ-ron; là phần chính được học.
-    \item \textbf{Hệ số chệch $\mathbf{b}$:} dịch ngưỡng kích hoạt, cho phép nơ-ron hoạt động cả khi đầu vào bằng 0 (tương tự hệ số tự do trong hồi quy tuyến tính).
+    \item \textbf{Hệ số chệch $\mathbf{b}$:} dịch ngưỡng kích hoạt. Giống hệ số tự do của đường thẳng: bỏ nó đi thì đường $y=wx$ luôn phải qua gốc tọa độ, nhiều dữ liệu không khớp được.
 \end{itemize}
-Ví dụ: MLP của Project Diabetes có kiến trúc đầu vào $\rightarrow$ 64 $\rightarrow$ 32 $\rightarrow$ 1 (ReLU, dropout, đầu ra sigmoid). Với $n$ đặc trưng, số tham số là $(n\cdot 64+64)+(64\cdot32+32)+(32+1)$.
+\textbf{Cách đếm:} số lớp của mạng không tính lớp đầu vào, nên mạng trong hình là mạng 3 lớp, có $(2\cdot4+4)+(4\cdot5+5)+(5+1)=43$ tham số. Hồi quy logistic là mạng đơn giản nhất: chỉ có lớp vào và lớp ra.
+
+\textbf{Trong dự án:} MLP của Project Diabetes có kiến trúc đầu vào $\rightarrow$ 64 $\rightarrow$ 32 $\rightarrow$ 1 (ReLU, dropout, đầu ra sigmoid). Với $n$ đặc trưng, số tham số là $(n\cdot 64+64)+(64\cdot32+32)+(32+1)$.
 \end{vdtraloi}
 
 \vdhoi{5}{Giải thích lan truyền tiến và lan truyền ngược trong mạng nơ-ron. Gradient được tính và dùng để cập nhật tham số như thế nào?}
 \begin{vdtraloi}
 \textbf{Lan truyền tiến:} tính lần lượt $\mathbf{z}^{[l]},\mathbf{a}^{[l]}$ từ lớp đầu vào đến đầu ra, thu được dự đoán $\hat y$ và giá trị mất mát $J(\hat y,y)$. Các giá trị trung gian được lưu lại để dùng khi lan truyền ngược.
+\hinhvd{Lan truyền tiến: từ đầu vào $a^{(0)}$ tới dự đoán $\hat y$}{\includegraphics[width=.86\linewidth]{sach/feedforward.png}\nguonsach{Hình 5.4, trang 88}}
 
-\textbf{Lan truyền ngược:} áp dụng quy tắc chuỗi từ đầu ra về đầu vào. Định nghĩa sai số lớp $l$ là $\boldsymbol\delta^{[l]} = \partial J/\partial \mathbf{z}^{[l]}$:
+\textbf{Lan truyền ngược:} áp dụng quy tắc chuỗi từ đầu ra về đầu vào: nếu $z=f(y)$ và $y=g(x)$ thì $\frac{dz}{dx}=\frac{dz}{dy}\cdot\frac{dy}{dx}$. Đạo hàm của lớp sau được dùng lại để tính lớp trước nên không phải tính từ đầu.
+\hinhvd{Lan truyền ngược: đạo hàm đi từ $\hat y$ về lớp đầu}{\includegraphics[width=.86\linewidth]{sach/backprop.png}\nguonsach{Hình 12.7, trang 185}}
+
+Định nghĩa sai số lớp $l$ là $\boldsymbol\delta^{[l]} = \partial J/\partial \mathbf{z}^{[l]}$:
 \begin{align*}
 \boldsymbol\delta^{[L]} &= \hat{\mathbf{y}} - \mathbf{y} \quad\text{(sigmoid/softmax kết hợp cross-entropy)},\\
 \boldsymbol\delta^{[l]} &= \big(\mathbf{W}^{[l+1]}\big)^{T}\boldsymbol\delta^{[l+1]} \odot g'^{[l]}(\mathbf{z}^{[l]}),\\
 \frac{\partial J}{\partial \mathbf{W}^{[l]}} &= \boldsymbol\delta^{[l]}\big(\mathbf{a}^{[l-1]}\big)^{T},\qquad \frac{\partial J}{\partial \mathbf{b}^{[l]}} = \boldsymbol\delta^{[l]}.
 \end{align*}
 \textbf{Cập nhật:} $\mathbf{W}^{[l]} \leftarrow \mathbf{W}^{[l]} - \alpha\,\partial J/\partial \mathbf{W}^{[l]}$, tương tự cho $\mathbf{b}^{[l]}$, với $\alpha$ là tốc độ học.
+
+\textbf{Ví dụ một nơ-ron sigmoid:} $x=1$, $w=0{,}5$, $b=0$, nhãn $y=1$, $\alpha=0{,}1$.
+\begin{itemize}
+    \item \textbf{Tiến:} $z=0{,}5$ nên $\hat y=\sigma(0{,}5)=0{,}622$.
+    \item \textbf{Ngược:} $\partial J/\partial w=(\hat y-y)\,x=-0{,}378$, $\partial J/\partial b=-0{,}378$.
+    \item \textbf{Cập nhật:} $w=0{,}538$, $b=0{,}038$. Tính lại được $\hat y=0{,}640$, gần nhãn 1 hơn.
+\end{itemize}
 
 \textbf{Trong PyTorch:}
 \begin{itemize}
@@ -96,10 +112,14 @@ Ví dụ: MLP của Project Diabetes có kiến trúc đầu vào $\rightarrow$ 
 \begin{vdtraloi}
 Hàm mất mát đo khoảng cách giữa dự đoán và giá trị thật; huấn luyện là tối thiểu hóa trung bình mất mát trên dữ liệu.
 \begin{itemize}
-    \item \textbf{MSE:} $J=\frac1m\sum_i (y_i-\hat y_i)^2$. Phạt nặng sai số lớn; tương ứng giả định nhiễu Gauss. Dùng cho hồi quy: giá nhà, giá cổ phiếu.
-    \item \textbf{Binary Cross-Entropy:} $J=-\frac1m\sum_i\big[y_i\log\hat p_i+(1-y_i)\log(1-\hat p_i)\big]$, với $\hat p_i=\sigma(z_i)$. Là âm log-hợp lý của phân phối Bernoulli; phạt rất nặng khi mô hình tự tin nhưng sai. Dùng cho phân loại nhị phân: có/không mắc tiểu đường.
+    \item \textbf{MSE:} $J=\frac1m\sum_i (y_i-\hat y_i)^2$. Phạt nặng sai số lớn nên dễ bị điểm ngoại lai kéo lệch. Dùng cho hồi quy: giá nhà, giá cổ phiếu.
+
+    \emph{Ví dụ:} tìm một số đại diện cho 1, 2, 4, 33. MSE nhỏ nhất tại trung bình là 10, bị số 33 kéo đi. MAE (trung bình trị tuyệt đối của sai số) nhỏ nhất tại trung vị, từ 2 đến 4. Vì vậy dữ liệu có ngoại lai thì nên thử MAE.
+    \item \textbf{Binary Cross-Entropy:} $J=-\frac1m\sum_i\big[y_i\log\hat p_i+(1-y_i)\log(1-\hat p_i)\big]$, với $\hat p_i=\sigma(z_i)$. Phạt rất nặng khi mô hình tự tin nhưng sai: nhãn là 1 mà đoán 0,9 thì mất mát 0,11, đoán 0,1 thì mất mát 2,30. Dùng cho phân loại nhị phân: có/không mắc tiểu đường.
     \item \textbf{Categorical Cross-Entropy:} $J=-\frac1m\sum_i\sum_{k=1}^{K} y_{ik}\log\hat p_{ik}$, với $\hat{\mathbf p}=\mathrm{softmax}(\mathbf z)$ và $\mathbf y$ dạng one-hot. Dùng cho phân loại nhiều lớp: 10 chữ số MNIST, 10 lớp CIFAR-10.
 \end{itemize}
+\hinhvd[Binary Cross-Entropy khi nhãn là 1 và khi nhãn là 0]{Binary Cross-Entropy khi nhãn là 1 (trái) và khi nhãn là 0 (phải): đoán càng xa nhãn, mất mát càng lớn}{\includegraphics[width=.8\linewidth]{sach/bce.png}\nguonsach{Hình 4.4 và 4.5, trang 69--70}}
+
 \textbf{Lưu ý:} không nên dùng MSE cho phân loại với sigmoid vì gradient rất nhỏ khi sigmoid bão hòa, làm học chậm; cross-entropy kết hợp sigmoid/softmax cho gradient gọn $\hat p-y$.
 
 Khi dữ liệu mất cân bằng có thể dùng cross-entropy có trọng số lớp (\texttt{pos\_weight}).
@@ -107,17 +127,27 @@ Khi dữ liệu mất cân bằng có thể dùng cross-entropy có trọng số
 
 \vdhoi{7}{Giải thích Gradient Descent và các biến thể: Batch, Stochastic và Mini-Batch Gradient Descent. Vai trò của tốc độ học là gì?}
 \begin{vdtraloi}
-Gradient Descent cập nhật $\theta \leftarrow \theta - \alpha\nabla_\theta J(\theta)$, đi ngược hướng gradient để giảm mất mát.
+Gradient Descent cập nhật $\theta \leftarrow \theta - \alpha\nabla_\theta J(\theta)$, đi ngược hướng gradient để giảm mất mát. Khác nhau giữa các biến thể là mỗi lần cập nhật dùng bao nhiêu mẫu.
 \begin{itemize}
     \item \textbf{Batch GD:} gradient tính trên toàn bộ $m$ mẫu mỗi bước. Hướng chính xác, hội tụ mượt, nhưng mỗi bước tốn kém và cần nhiều bộ nhớ; không khả thi với hàng trăm nghìn mẫu như BRFSS.
     \item \textbf{Stochastic GD (SGD):} mỗi bước dùng một mẫu. Cập nhật nhanh, nhiễu lớn; nhiễu giúp thoát điểm yên ngựa nhưng làm đường hội tụ dao động.
-    \item \textbf{Mini-Batch GD:} mỗi bước dùng $B$ mẫu (32--512). Cân bằng giữa hai cách trên, tận dụng tính toán song song trên GPU; là cách dùng phổ biến nhất (\texttt{DataLoader(batch\_size=64)}).
+    \item \textbf{Mini-Batch GD:} mỗi bước dùng $B$ mẫu (32--512). Cân bằng giữa hai cách trên, tận dụng tính toán song song trên GPU; là cách dùng phổ biến nhất. Dự án học BRFSS với $B=256$: 683.070 mẫu thành 2.669 lần cập nhật mỗi epoch.
 \end{itemize}
-\textbf{Tốc độ học $\alpha$} quyết định độ dài bước:
+\hinhvd[Đường đi của Batch, Mini-Batch và Stochastic Gradient Descent]{Đường đi tới điểm thấp nhất: Batch đi thẳng, Mini-Batch hơi lệch, Stochastic đi vòng}{\includegraphics[width=.66\linewidth]{sach/minibatch.png}\nguonsach{Hình 12.2, trang 180, sách dẫn lại từ khóa Machine Learning trên Coursera}}
+
+\textbf{Dễ hình dung:} muốn biết điểm thi trung bình của một trường. Batch là tính cả trường, Mini-Batch là lấy ngẫu nhiên 32 học sinh, Stochastic là chỉ hỏi một học sinh. Hỏi càng ít thì càng nhanh nhưng càng dễ lệch.
+
+\textbf{Tốc độ học $\alpha$} quyết định độ dài bước.
+
+\textbf{Ví dụ:} tìm chỗ thấp nhất của $f(x)=x^2$, bắt đầu từ $x=10$, mỗi bước $x\leftarrow x-\alpha\cdot 2x$.
 \begin{itemize}
-    \item quá lớn làm mất mát dao động hoặc phân kỳ;
-    \item quá nhỏ làm hội tụ rất chậm hoặc kẹt.
+    \item \textbf{Quá nhỏ,} $\alpha=0{,}01$: sau 10 bước mới tới $x=8{,}17$.
+    \item \textbf{Vừa,} $\alpha=0{,}1$: $10\rightarrow8\rightarrow6{,}4\rightarrow5{,}12\rightarrow\dots$, sau 10 bước còn $1{,}07$.
+    \item \textbf{Quá lớn,} $\alpha=1{,}1$: $10\rightarrow-12\rightarrow14{,}4\rightarrow\dots$, càng đi càng xa.
 \end{itemize}
+Cách kiểm tra là vẽ mất mát theo epoch: giảm đều là hợp lý, tăng vọt là quá lớn.
+\hinhvd{Tốc độ học quá nhỏ, vừa phải và quá lớn}{\includegraphics[width=.8\linewidth]{sach/learning_rate.png}\nguonsach{Hình 3.8, trang 54, sách dẫn lại từ khóa Machine Learning trên Coursera}}
+
 Thực tế dùng lịch giảm tốc độ học (step decay, cosine) hoặc bộ tối ưu thích nghi như Momentum, RMSProp, Adam; Adam điều chỉnh bước riêng cho từng tham số dựa trên trung bình mô-men bậc một và bậc hai của gradient.
 \end{vdtraloi}
 
@@ -126,6 +156,22 @@ Thực tế dùng lịch giảm tốc độ học (step decay, cosine) hoặc b�
 \textbf{Chưa khớp (underfitting):} mô hình quá đơn giản, sai số cao trên cả train và validation (độ chệch lớn).
 
 \textbf{Quá khớp (overfitting):} mô hình học thuộc cả nhiễu, sai số train thấp nhưng validation cao (phương sai lớn).
+\hinhvd[Chưa khớp, vừa khớp và quá khớp]{Chưa khớp, vừa khớp và quá khớp. Điểm xanh là tập train, điểm đỏ là tập validation}{\includegraphics[width=.62\linewidth]{sach/fit.png}\nguonsach{Hình 12.3, trang 182}}
+
+\textbf{Dễ hình dung:} ôn thi mà chỉ làm một, hai đề thì chưa khớp; học thuộc 50 đề của một thầy cô rồi gặp đề lạ không làm được là quá khớp.
+
+\textbf{Nhìn hai sai số là biết:}
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+Sai số trên train & 1\% & 15\% & 15\% & 0,5\%\\
+Sai số trên validation & 11\% & 16\% & 30\% & 1\%\\
+\midrule
+Kết luận & Quá khớp & Chưa khớp & Cả hai & Tốt\\
+\bottomrule
+\end{tabular}
+\end{center}
+Chưa khớp thì tăng số lớp, số nút hoặc học lâu hơn. Quá khớp thì dùng các biện pháp bên dưới.
 
 \textbf{Ba tập dữ liệu:}
 \begin{itemize}
@@ -138,15 +184,28 @@ Nếu dùng test để chọn mô hình, kết quả test bị lạc quan.
 \textbf{Biện pháp chống quá khớp:}
 \begin{itemize}
     \item \textbf{Chính quy hóa L2:} $J' = J + \lambda\lVert\mathbf W\rVert_2^2$, kéo trọng số nhỏ lại (weight decay); \textbf{chính quy hóa L1:} $\lambda\lVert\mathbf W\rVert_1$, đẩy nhiều trọng số về 0.
-    \item \textbf{Dropout:} khi huấn luyện, mỗi nơ-ron bị tắt với xác suất $p$ (dự án dùng $p=0{,}1$ và $0{,}2$), buộc mạng không phụ thuộc vào một vài nơ-ron; khi suy luận tắt dropout (\texttt{model.eval()}).
+    \item \textbf{Dropout:} khi huấn luyện, mỗi nơ-ron bị tắt với xác suất $p$ (dự án dùng $p=0{,}1$ và $0{,}2$), buộc mạng không phụ thuộc vào một vài nơ-ron; khi suy luận tắt dropout (\texttt{model.eval()}). Thường chọn $p$ từ 0,2 đến 0,5; quá nhỏ thì không có tác dụng, quá lớn thì thành chưa khớp.
     \item \textbf{Dừng sớm:} theo dõi mất mát validation, dừng khi không cải thiện sau \texttt{patience} epoch và khôi phục trọng số tốt nhất.
     \item Thêm dữ liệu, tăng cường dữ liệu, giảm độ phức tạp mô hình.
 \end{itemize}
+\hinhvd[Mạng đầy đủ và mạng sau khi dropout]{Mạng đầy đủ (trái) và mạng sau khi dropout tắt ngẫu nhiên một số nút (phải)}{\includegraphics[width=.62\linewidth]{sach/dropout.png}\nguonsach{Hình 12.4, trang 183, sách dẫn lại từ Srivastava và cộng sự (2014)}}
 \end{vdtraloi}
 
 \vdhoi{9}{Đánh giá mô hình phân loại như thế nào? Giải thích accuracy, precision, recall, F1-score và ma trận nhầm lẫn. Vì sao accuracy có thể gây hiểu nhầm với dữ liệu tiểu đường mất cân bằng?}
 \begin{vdtraloi}
-\textbf{Ma trận nhầm lẫn} cho bài toán nhị phân gồm TP, FP, FN, TN. Từ đó:
+\textbf{Ma trận nhầm lẫn} cho bài toán nhị phân gồm TP, FP, FN, TN.
+\hinhvd{Ma trận nhầm lẫn của MLP trên tập kiểm tra BRFSS, ngưỡng 0,5}{%
+\begin{tikzpicture}[o/.style={draw=nlMuc,minimum width=4.3cm,minimum height=1.25cm,align=center,font=\small},n/.style={font=\small,align=center}]
+\node[o,fill=nlVang] (tp) at (0,0) {\textbf{TP} 45.239\\bắt đúng người bệnh};
+\node[o,fill=white] (fn) at (4.3,0) {\textbf{FN} 14.547\\bỏ sót người bệnh};
+\node[o,fill=white] (fp) at (0,-1.25) {\textbf{FP} 131.729\\báo nhầm};
+\node[o,fill=nlVang] (tn) at (4.3,-1.25) {\textbf{TN} 226.977\\đúng là không bệnh};
+\node[n] at (0,0.95) {Mô hình đoán: có};
+\node[n] at (4.3,0.95) {Mô hình đoán: không};
+\node[n,left=2mm of tp] {Thật: có};
+\node[n,left=2mm of fp] {Thật: không};
+\end{tikzpicture}}
+Từ đó:
 \begin{gather*}
 \text{Accuracy}=\frac{TP+TN}{N},\qquad \text{Precision}=\frac{TP}{TP+FP},\\
 \text{Recall}=\frac{TP}{TP+FN},\qquad F_1=\frac{2PR}{P+R}.

@@ -9,14 +9,21 @@ RNN là mạng nơ-ron xử lý dữ liệu tuần tự $x_1,\dots,x_T$ bằng c
 \begin{equation*}
 h_t=\tanh\!\big(W_{xh}x_t+W_{hh}h_{t-1}+b_h\big),\qquad \hat y_t=W_{hy}h_t+b_y .
 \end{equation*}
+\hinhvd{RNN trải theo thời gian: đọc 30 đầu vào, cho một kết quả ở bước cuối}{\includegraphics[width=.72\linewidth]{sach/rnn.png}\nguonsach{Hình 16.3, trang 229}}
+
+\textbf{Đọc hình:} $s_t$ là trạng thái ẩn $h_t$; $U$, $W$, $V$ là $W_{xh}$, $W_{hh}$, $W_{hy}$. Ba ma trận này giống nhau ở mọi bước. $s_0$ thường bằng 0 vì chưa đọc gì. Mô hình cổ phiếu của em cũng có dạng này: 30 ngày giá vào, một giá ra.
+
+\textbf{Vì sao cần RNN:} thứ tự mang ý nghĩa. Đảo các ảnh trong một đoạn phim hay đảo các ngày trong chuỗi giá là thành chuyện khác.
+
 \textbf{Lan truyền thông tin:} ở mỗi bước, $h_t$ kết hợp đầu vào hiện tại $x_t$ với trạng thái trước $h_{t-1}$; vì $h_{t-1}$ lại phụ thuộc $h_{t-2}$, nên $h_t$ về nguyên tắc chứa thông tin của toàn bộ $x_1..x_t$.
 
 Khi ``trải'' (unroll) theo thời gian, RNN là một mạng sâu $T$ lớp có chung trọng số, và được huấn luyện bằng lan truyền ngược theo thời gian (BPTT).
 
+\hinhvd[Các dạng bài toán của RNN]{Các dạng bài toán của RNN. Đỏ là đầu vào, xanh lá là trạng thái ẩn, xanh dương là đầu ra}{\includegraphics[width=.74\linewidth]{sach/rnn_dang.png}\nguonsach{Hình 16.1, trang 228}}
 \textbf{Các dạng:}
 \begin{itemize}
     \item nhiều--một: cửa sổ 30 ngày giá AMZN $\rightarrow$ giá ngày 31;
-    \item nhiều--nhiều: gán nhãn từng từ;
+    \item nhiều--nhiều: dịch câu, gán nhãn từng từ;
     \item một--nhiều: sinh chú thích ảnh.
 \end{itemize}
 \textbf{Ví dụ:} với cửa sổ giá đã chuẩn hóa $[0{,}52;\,0{,}55;\,0{,}53]$, RNN đọc lần lượt từng giá, cập nhật $h_1,h_2,h_3$ và dùng $h_3$ để dự báo giá tiếp theo.
@@ -32,7 +39,33 @@ Theo BPTT, gradient của mất mát ở bước $t$ đối với trạng thái 
     \item \textbf{Gradient biến mất:} nếu chuẩn của các thừa số nhỏ hơn 1 (giá trị kỳ dị lớn nhất của $W_{hh}$ nhỏ hơn 1, trong khi đạo hàm $\tanh'\le1$), tích giảm theo cấp số mũ, ví dụ $0{,}9^{50}\approx0{,}005$. Thông tin từ 50 bước trước gần như không đóng góp gradient, mô hình không học được phụ thuộc xa.
     \item \textbf{Gradient bùng nổ:} nếu chuẩn lớn hơn 1, ví dụ $1{,}1^{50}\approx117$, gradient rất lớn làm tham số nhảy mạnh, mất mát thành NaN.
 \end{itemize}
-\textbf{Ảnh hưởng tới phụ thuộc dài hạn:} để học quan hệ giữa $x_k$ và $y_t$ khi $t-k$ lớn, tín hiệu sai số phải đi ngược qua $t-k$ bước; tín hiệu này hoặc tắt dần hoặc bùng nổ, nên RNN cơ bản thực tế chỉ nhớ được khoảng vài chục bước.
+\hinhvd[Nhân liên tiếp 50 lần với 0,9 và với 1,1]{Nhân liên tiếp 50 lần: thừa số 0,9 thì tắt dần, thừa số 1,1 thì bùng nổ}{%
+\begin{tikzpicture}[font=\footnotesize]
+\fill[white] (-1.15,-0.95) rectangle (12.6,2.95);
+\foreach \dx/\ten in {0/Gradient biến mất: $0{,}9^{n}$,6.9/Gradient bùng nổ: $1{,}1^{n}$}{
+  \begin{scope}[xshift=\dx cm]
+  \draw[-{Latex}] (0,0)--(5.4,0); \draw[-{Latex}] (0,0)--(0,2.6);
+  \foreach \n in {10,20,30,40,50} \draw (\n*0.1,0.05)--(\n*0.1,-0.05) node[below]{\n};
+  \node at (2.6,-0.7) {số bước $n$}; \node at (2.7,2.7) {\textbf{\ten}};
+  \end{scope}}
+\draw[very thick] plot[domain=0:50,samples=70] (\x*0.1,{2.1*pow(0.9,\x)});
+\draw (0.05,2.1)--(-0.05,2.1) node[left]{1};
+\node at (3.7,0.4) {còn 0,005};
+\begin{scope}[xshift=6.9cm]
+\draw[very thick] plot[domain=0:50,samples=70] (\x*0.1,{2.1*pow(1.1,\x)/117.4});
+\draw (0.05,2.1)--(-0.05,2.1) node[left]{117};
+\node at (3.9,1.75) {lên 117};
+\end{scope}
+\end{tikzpicture}}
+\textbf{Với hàm sigmoid} càng nặng hơn: đạo hàm lớn nhất chỉ $1/4$, nhân 20 lần còn khoảng $9\cdot10^{-13}$. Mạng nhiều lớp dùng sigmoid cũng bị gradient biến mất vì lý do này.
+
+\textbf{Ảnh hưởng tới phụ thuộc dài hạn:} để học quan hệ giữa $x_k$ và $y_t$ khi $t-k$ lớn, tín hiệu sai số phải đi ngược qua $t-k$ bước; tín hiệu này hoặc tắt dần hoặc bùng nổ, nên RNN cơ bản thực tế chỉ nhớ được các bước gần.
+
+\textbf{Ví dụ:}
+\begin{itemize}
+    \item ``Mặt trời mọc ở hướng \dots'': đoán được ``đông'' từ vài chữ ngay trước, RNN làm được.
+    \item ``Tôi là người Việt Nam. Tôi đang sống ở nước ngoài. Tôi nói trôi chảy tiếng \dots'': từ cần nhớ nằm cách xa hai câu, RNN dễ quên.
+\end{itemize}
 
 \textbf{Khắc phục:}
 \begin{itemize}
@@ -43,7 +76,10 @@ Theo BPTT, gradient của mất mát ở bước $t$ đối với trạng thái 
 
 \vdhoi{17}{Trình bày kiến trúc LSTM. Mô tả chức năng của cổng quên, cổng vào, cổng ra, trạng thái ô nhớ (cell state) và trạng thái ẩn.}
 \begin{vdtraloi}
-LSTM (Hochreiter và Schmidhuber, 1997) thêm một \textbf{trạng thái ô nhớ} $c_t$ và ba cổng sigmoid điều khiển dòng thông tin. Với $[h_{t-1},x_t]$ là ghép hai vector:
+LSTM (Hochreiter và Schmidhuber, 1997) thêm một \textbf{trạng thái ô nhớ} $c_t$ và ba cổng sigmoid điều khiển dòng thông tin. Cổng cho giá trị từ 0 (chặn hết) đến 1 (cho qua hết).
+\hinhvd[Cấu tạo một ô LSTM]{Một ô LSTM: đường ngang phía trên là trạng thái ô nhớ, bên dưới là ba cổng $f_t$, $i_t$, $o_t$}{\includegraphics[width=.55\linewidth]{sach/lstm.png}\nguonsach{Hình 17.2, trang 234, sách dẫn lại từ bài viết của Saurabh Rathor}}
+
+Với $[h_{t-1},x_t]$ là ghép hai vector:
 \begin{align*}
 f_t&=\sigma(W_f[h_{t-1},x_t]+b_f) &&\text{cổng quên: giữ bao nhiêu phần của } c_{t-1}\\
 i_t&=\sigma(W_i[h_{t-1},x_t]+b_i) &&\text{cổng vào: ghi bao nhiêu thông tin mới}\\
@@ -53,13 +89,13 @@ o_t&=\sigma(W_o[h_{t-1},x_t]+b_o) &&\text{cổng ra: lộ ra bao nhiêu}\\
 h_t&=o_t\odot\tanh(c_t) &&\text{trạng thái ẩn}
 \end{align*}
 \begin{itemize}
-    \item \textbf{Cell state $c_t$:} ``băng chuyền'' bộ nhớ dài hạn, chỉ bị biến đổi bởi phép nhân và cộng từng phần tử.
-    \item \textbf{Hidden state $h_t$:} bộ nhớ ngắn hạn, là đầu ra tại bước $t$ và được dùng cho dự báo.
+    \item \textbf{Cell state $c_t$:} bộ nhớ dài hạn, như một băng chuyền chạy dọc các bước: thông tin quan trọng được đặt lên và lấy xuống khi cần.
+    \item \textbf{Hidden state $h_t$:} bộ nhớ ngắn hạn, giống trạng thái của RNN; là đầu ra tại bước $t$ và được dùng cho dự báo.
     \item \textbf{Cổng quên:} xóa thông tin cũ không còn liên quan (ví dụ xu hướng giá đã đảo chiều).
     \item \textbf{Cổng vào:} quyết định ghi thông tin mới.
     \item \textbf{Cổng ra:} quyết định phần bộ nhớ dùng cho đầu ra hiện tại.
 \end{itemize}
-\textbf{Vì sao giảm gradient biến mất:} $\partial c_t/\partial c_{t-1}=f_t$ (bỏ qua các đường gián tiếp); khi $f_t\approx1$, gradient đi qua nhiều bước mà gần như không suy giảm.
+\textbf{Vì sao giảm gradient biến mất:} $\partial c_t/\partial c_{t-1}=f_t$ (bỏ qua các đường gián tiếp); khi $f_t\approx1$, gradient đi qua nhiều bước mà gần như không suy giảm. LSTM giảm chứ không xóa hẳn hiện tượng này: $f_t$ nhỏ hơn 1 thì gradient vẫn nhỏ dần, chỉ là chậm hơn RNN nhiều.
 
 \textbf{Số tham số:} mỗi lớp LSTM có $4\big(n_h(n_h+n_x)+n_h\big)$ tham số, gấp 4 lần RNN cùng kích thước. GRU là biến thể gọn hơn với 2 cổng (cập nhật, đặt lại).
 \end{vdtraloi}
@@ -71,8 +107,8 @@ h_t&=o_t\odot\tanh(c_t) &&\text{trạng thái ẩn}
 \toprule
  & \textbf{Điểm mạnh} & \textbf{Hạn chế} & \textbf{Ứng dụng}\\
 \midrule
-RNN & Đơn giản, ít tham số, xử lý chuỗi độ dài thay đổi & Gradient biến mất/bùng nổ, nhớ ngắn, tính tuần tự khó song song & Chuỗi ngắn, cảm biến\\
-LSTM & Nhớ phụ thuộc dài nhờ cổng và cell state; ổn định hơn khi huấn luyện & Gấp 4 lần tham số RNN, chậm, vẫn tuần tự & Dự báo chuỗi thời gian, văn bản, giọng nói\\
+RNN & Đơn giản, ít tham số, xử lý chuỗi độ dài thay đổi & Gradient biến mất/bùng nổ, chỉ nhớ ngắn hạn, tính tuần tự khó song song & Chuỗi ngắn, cảm biến\\
+LSTM & Nhớ cả ngắn hạn lẫn dài hạn nhờ cổng và cell state; ổn định hơn khi huấn luyện & Gấp 4 lần tham số RNN, chậm, vẫn tuần tự & Dự báo chuỗi thời gian, văn bản, giọng nói\\
 CNN & Song song tốt, chia sẻ trọng số, trích đặc trưng cục bộ rất tốt & Vùng nhìn hữu hạn theo kernel và độ sâu; không có bộ nhớ trạng thái & Ảnh, tín hiệu 1D, mẫu ngắn hạn trong chuỗi\\
 \bottomrule
 \end{tabularx}

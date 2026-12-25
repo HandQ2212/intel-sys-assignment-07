@@ -11,6 +11,13 @@ Agent \textbf{thông minh (hợp lý)} chọn hành động được kỳ vọng
 
 Wooldridge và Jennings (1995) nêu bốn tính chất: tự chủ, phản ứng, chủ động hướng mục tiêu, và khả năng xã hội.
 
+\hinhvd{Agent và môi trường, với ví dụ Rule Agent}{%
+\begin{tikzpicture}
+\node[vdo,minimum width=3.4cm,minimum height=2.2cm] (m) at (0,0) {\textbf{Môi trường}\\người dùng và\\cuộc trò chuyện};
+\node[vdo,fill=nlNhat,minimum width=5.2cm,minimum height=2.2cm] (a) at (8.6,0) {\textbf{Agent}\\Trạng thái: có dấu hiệu cấp cứu\\Mục tiêu: an toàn\\Quyết định: chặn};
+\draw[vdn] ([yshift=6mm]m.east)--node[vdc,above]{nhận thức:\\``mẹ tôi hôn mê''}([yshift=6mm]a.west);
+\draw[vdn] ([yshift=-6mm]a.west)--node[vdc,below]{hành động:\\bảo gọi 115}([yshift=-6mm]m.east);
+\end{tikzpicture}}
 \textbf{Các khái niệm:}
 \begin{itemize}
     \item \textbf{Môi trường:} thế giới Agent hoạt động, được phân loại theo: quan sát đầy đủ hay một phần, tất định hay ngẫu nhiên, tĩnh hay động, rời rạc hay liên tục, một hay nhiều Agent.
@@ -92,6 +99,26 @@ Phân cấp & Cây quản lý: Agent cấp trên phân rã và giao cho nhóm c�
 \bottomrule
 \end{tabularx}
 \end{center}
+\hinhvd[Ba kiến trúc đa Agent]{Ba kiến trúc đa Agent. Ô vàng là nơi điều phối}{%
+\begin{tikzpicture}[a/.style={circle,draw=nlMuc,fill=white,minimum size=6.5mm,font=\footnotesize,inner sep=0pt},b/.style={a,fill=nlVang},l/.style={thick,draw=nlMuc}]
+\begin{scope}
+\node[b] (o) at (0,0) {C};
+\foreach \goc/\so in {90/1,18/2,-54/3,-126/4,162/5} {\node[a] (n\so) at (\goc:1.45) {A\so}; \draw[l] (o)--(n\so);}
+\node[vdc] at (0,-2.2) {\textbf{Tập trung}};
+\end{scope}
+\begin{scope}[xshift=4.9cm]
+\foreach \goc/\so in {90/1,18/2,-54/3,-126/4,162/5} \node[a] (p\so) at (\goc:1.45) {A\so};
+\foreach \x/\y in {1/2,2/3,3/4,4/5,5/1,1/3,2/5,1/4} \draw[l] (p\x)--(p\y);
+\node[vdc] at (0,-2.2) {\textbf{Phi tập trung}};
+\end{scope}
+\begin{scope}[xshift=10cm]
+\node[b] (q) at (0,1.35) {C};
+\node[b] (q1) at (-1.35,0) {T1}; \node[b] (q2) at (1.35,0) {T2};
+\foreach \x/\so/\cha in {-2/1/1,-0.7/2/1,0.7/3/2,2/4/2} {\node[a] (h\so) at (\x,-1.35) {A\so}; \draw[l] (q\cha)--(h\so);}
+\draw[l] (q)--(q1); \draw[l] (q)--(q2);
+\node[vdc] at (0,-2.2) {\textbf{Phân cấp}};
+\end{scope}
+\end{tikzpicture}}
 Project Diabetes chọn \textbf{tập trung} vì:
 \begin{itemize}
     \item số Agent nhỏ (9, kể cả Coordinator), luồng xử lý chủ yếu tuần tự;
@@ -126,6 +153,13 @@ Khi hệ lớn lên (nhiều nguồn dữ liệu, nhiều bệnh viện) có th�
 \vdhoi{35}{Học tăng cường là gì? Giải thích các khái niệm trạng thái, hành động, phần thưởng, chính sách và môi trường. Agent học qua tương tác như thế nào?}
 \begin{vdtraloi}
 Học tăng cường (Reinforcement Learning, RL) là cách Agent học hành vi tối ưu bằng \emph{thử và sai} khi tương tác với môi trường, chỉ dựa vào tín hiệu phần thưởng.
+\hinhvd{Vòng lặp của học tăng cường, với ví dụ Learning Agent}{%
+\begin{tikzpicture}
+\node[vdo,fill=nlNhat,minimum width=4.4cm,minimum height=1.8cm] (a) at (0,0) {\textbf{Agent}\\chính sách $\pi(a\mid s)$\\DQN chọn chủ đề};
+\node[vdo,minimum width=4.4cm,minimum height=1.8cm] (m) at (8.8,0) {\textbf{Môi trường}\\người học mô phỏng};
+\draw[vdn] ([yshift=5mm]a.east)--node[vdc,above]{hành động $a_t$\\(một trong 4 chủ đề)}([yshift=5mm]m.west);
+\draw[vdn] ([yshift=-5mm]m.west)--node[vdc,below]{thưởng $r_{t+1}$ và trạng\\thái mới $s_{t+1}$}([yshift=-5mm]a.east);
+\end{tikzpicture}}
 \begin{itemize}
     \item \textbf{Môi trường:} hệ thống Agent tác động vào, trả về trạng thái mới và phần thưởng.
     \item \textbf{Trạng thái $s_t$:} mô tả tình hình tại thời điểm $t$.
